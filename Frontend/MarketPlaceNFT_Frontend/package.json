@@ -1,0 +1,50 @@
+{
+  "name": "marketplacenft_frontend",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "lint": "eslint .",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@formspree/react": "^2.5.1",
+    "@heroicons/react": "^1.0.6",
+    "@metamask/detect-provider": "^2.0.0",
+    "axios": "^1.6.5",
+    "daisyui": "^1.24.3",
+    "ethers": "^6.15.0",
+    "immer": "^9.0.12",
+    "lucide-react": "^0.542.0",
+    "next": "12.0.8",
+    "next-compose-plugins": "^2.2.1",
+    "next-transpile-modules": "^9.0.0",
+    "preline": "^3.2.3",
+    "react": "^18.3.0",
+    "react-dom": "^18.3.0",
+    "react-icons": "^4.12.0",
+    "react-router-dom": "^6.30.1",
+    "react-spinners": "^0.13.5",
+    "zustand": "^3.6.9"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.36.0",
+    "@types/node": "^24.6.0",
+    "@types/react": "^19.1.16",
+    "@types/react-dom": "^19.1.9",
+    "@types/react-router-dom": "^5.3.3",
+    "@vitejs/plugin-react": "^5.0.4",
+    "autoprefixer": "^10.4.2",
+    "eslint": "^9.36.0",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "eslint-plugin-react-refresh": "^0.4.22",
+    "globals": "^16.4.0",
+    "postcss": "^8.4.5",
+    "tailwindcss": "^3.0.15",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.45.0",
+    "vite": "^7.1.7"
+  }
+}
