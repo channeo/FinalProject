@@ -16,7 +16,6 @@ public class NftMarketplaceBackendApplication {
 		SpringApplication.run(NftMarketplaceBackendApplication.class, args);
 	}
 
-	//Bean chỉ chạy 1 lần duy nhất khi bảng role rỗng
     @Bean
     CommandLineRunner initRoles(RoleRepository roleRepository) {
         return args -> {
