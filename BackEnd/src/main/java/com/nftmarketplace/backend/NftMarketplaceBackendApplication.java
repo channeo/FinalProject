@@ -1,7 +1,13 @@
 package com.nftmarketplace.backend;
 
+import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.Bean;
+
+import com.nftmarketplace.backend.repository.RoleRepository;
+import com.nftmarketplace.backend.service.dto.ERole;
+import com.nftmarketplace.backend.service.dto.Role;
 
 @SpringBootApplication
 public class NftMarketplaceBackendApplication {
@@ -10,4 +16,19 @@ public class NftMarketplaceBackendApplication {
 		SpringApplication.run(NftMarketplaceBackendApplication.class, args);
 	}
 
+	//Bean chỉ chạy 1 lần duy nhất khi bảng role rỗng
+    @Bean
+    CommandLineRunner initRoles(RoleRepository roleRepository) {
+        return args -> {
+            if (roleRepository.count() == 0) {
+                roleRepository.save(new Role(ERole.ROLE_USER));
+                roleRepository.save(new Role(ERole.ROLE_ADMIN));
+                roleRepository.save(new Role(ERole.ROLE_MODERATOR));
+                System.out.println("Đã chèn thành công các vai trò mặc định!");
+            } else {
+                System.out.println("Các vai trò đã tồn tại — bỏ qua bước khởi tạo.");
+            }
+        };
+
+}
 }
