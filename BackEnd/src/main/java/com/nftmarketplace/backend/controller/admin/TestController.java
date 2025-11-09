@@ -13,13 +13,13 @@ public class TestController {
 
     @GetMapping("/all")
     public String allAccess() {
-        return "Nội dung công khai ai cũng có thể thấy.";
+        return "Nội dung công khai.";
     }
 
     @GetMapping("/user")
-    @PreAuthorize("hasRole('ROLE_USER') or hasRole('MODERATOR') or hasRole('ADMIN')")
+    @PreAuthorize("hasRole('USER') or hasRole('MODERATOR') or hasRole('ADMIN')")
     public String userAccess() {
-        return "Nội dung người dùng.";
+        return "Nội dung người dùng, chỉ người có role cao hơn hoặc = USER mới nhìn thấy nội dung này.";
     }
 
     @GetMapping("/mod")

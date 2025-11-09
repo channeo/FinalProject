@@ -27,14 +27,11 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 @EnableWebSecurity
 public class SecurityConfig {
 
-    // @Autowired
-    // UserDetailsServiceImpl userDetailsService;
+    @Autowired
     private final UserDetailsService userDetailsService;
 
     @Autowired
     private AuthEntryPointJwt unauthorizedHandler;
-
-    
 
     public SecurityConfig(AuthEntryPointJwt unauthorizedHandler, UserDetailsService userDetailsService) {
         this.unauthorizedHandler = unauthorizedHandler;
@@ -69,7 +66,7 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-            .cors().and().csrf().disable()
+            .csrf(csrf -> csrf.disable())
             .exceptionHandling(exception -> exception.authenticationEntryPoint(unauthorizedHandler))
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
@@ -77,11 +74,8 @@ public class SecurityConfig {
                 .requestMatchers("/api/test/**").permitAll()
                 .anyRequest().authenticated()
             );
-        
-        http.authenticationProvider(authenticationProvider());
-
         http.addFilterBefore(authenticationJwtTokenFilter(), UsernamePasswordAuthenticationFilter.class);
-        
+        http.authenticationProvider(authenticationProvider());     
         return http.build();
     }
 
