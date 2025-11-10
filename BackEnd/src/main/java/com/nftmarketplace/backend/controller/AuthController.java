@@ -102,19 +102,25 @@ public class AuthController {
                 switch (role) {
                 case "admin":
                 Role adminRole = roleRepository.findByName(ERole.ROLE_ADMIN.toString())
-                    .orElseThrow(() -> new RuntimeException("Lỗi: Không tìm thấy vai trò ROLE"));
+                    .orElseThrow(() -> new RuntimeException("Lỗi: Không tìm thấy vai trò ROLE_ADMIN"));
                 roles.add(adminRole);
 
                 break;
                 case "mod":
                 Role modRole = roleRepository.findByName(ERole.ROLE_MODERATOR.toString())
-                    .orElseThrow(() -> new RuntimeException("Lỗi: Không tìm thấy vai trò ROLE."));
+                    .orElseThrow(() -> new RuntimeException("Lỗi: Không tìm thấy vai trò ROLE_MODERATOR."));
                 roles.add(modRole);
+
+                break;
+                case "creator":
+                Role creator = roleRepository.findByName(ERole.ROLE_CREATOR.toString())
+                    .orElseThrow(() -> new RuntimeException("Lỗi: Không tìm thấy vai trò CREATOR."));
+                roles.add(creator);
 
                 break;
                 default:
                 Role userRole = roleRepository.findByName(ERole.ROLE_USER.toString())
-                    .orElseThrow(() -> new RuntimeException("Lỗi: Không tìm thấy vai trò ROLE."));
+                    .orElseThrow(() -> new RuntimeException("Lỗi: Không tìm thấy vai trò ROLE_USER."));
                 roles.add(userRole);
                 }
             });
