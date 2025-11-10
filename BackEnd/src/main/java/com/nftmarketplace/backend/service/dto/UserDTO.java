@@ -44,6 +44,7 @@ public class UserDTO {
     @JoinTable(  name = "user_roles", 
             joinColumns = @JoinColumn(name = "user_id"), 
             inverseJoinColumns = @JoinColumn(name = "role_id"))
+
     private Set<Role> roles = new HashSet<>();
 
     public UserDTO() {
@@ -54,12 +55,13 @@ public class UserDTO {
         this.email = email;
         this.passwordHash = passwordHash;
     }
+
     public Set<Role> getRoles() {
         return roles;
     }
-
     public void setRoles(Set<Role> roles) {
         this.roles = roles;
     }
+
 }
 

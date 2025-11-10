@@ -1,4 +1,8 @@
 package com.nftmarketplace.backend.service.dto;
+import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.Set;
+
 import jakarta.persistence.*;
 @Entity
 @Table(name = "roles")
@@ -7,16 +11,27 @@ public class Role {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    @Enumerated(EnumType.STRING)
-    @Column(length = 20)
-    private ERole name;
+    // Tên vai trò, ví dụ: "admin", "user", "creator", "moderator"
+    @Column(unique = true, nullable = false, length = 50)
+    private String name;
+
+    @Column(columnDefinition = "TEXT")
+    private String description;
 
     public Role() {
 
     }
 
     public Role(ERole name) {
-        this.name = name;
+        this.name = name.toString();
+    }
+
+    public String getName() {
+        return name.toString(); 
+    }
+
+    public void setName(ERole name) {
+        this.name = name.toString();
     }
 
     public Integer getId() {
@@ -27,11 +42,15 @@ public class Role {
         this.id = id;
     }
 
-    public ERole getName() {
-        return name;
+    private LocalDateTime createdAt;
+
+    @PrePersist
+    protected void onCreate() {
+        createdAt = LocalDateTime.now();
     }
 
-    public void setName(ERole name) {
-        this.name = name;
-    }
+    @ManyToMany(mappedBy = "roles")
+    private Set<UserDTO> users = new HashSet<>();
+
+    
 }

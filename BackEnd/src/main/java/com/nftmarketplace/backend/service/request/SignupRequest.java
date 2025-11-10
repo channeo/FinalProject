@@ -2,7 +2,6 @@ package com.nftmarketplace.backend.service.request;
 
 import java.util.Set;
 
-import jakarta.persistence.Column;
 import jakarta.validation.constraints.*;
 
 public class SignupRequest {

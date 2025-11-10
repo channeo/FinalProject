@@ -94,26 +94,26 @@ public class AuthController {
         Set<Role> roles = new HashSet<>();
 
         if (strRoles == null) {
-            Role userRole = roleRepository.findByName(ERole.ROLE_USER)
+            Role userRole = roleRepository.findByName(ERole.ROLE_USER.toString())
                 .orElseThrow(() -> new RuntimeException("Lỗi: Không tìm thấy vai trò ROLE"));
             roles.add(userRole);
         } else {
             strRoles.forEach(role -> {
                 switch (role) {
                 case "admin":
-                Role adminRole = roleRepository.findByName(ERole.ROLE_ADMIN)
+                Role adminRole = roleRepository.findByName(ERole.ROLE_ADMIN.toString())
                     .orElseThrow(() -> new RuntimeException("Lỗi: Không tìm thấy vai trò ROLE"));
                 roles.add(adminRole);
 
                 break;
                 case "mod":
-                Role modRole = roleRepository.findByName(ERole.ROLE_MODERATOR)
+                Role modRole = roleRepository.findByName(ERole.ROLE_MODERATOR.toString())
                     .orElseThrow(() -> new RuntimeException("Lỗi: Không tìm thấy vai trò ROLE."));
                 roles.add(modRole);
 
                 break;
                 default:
-                Role userRole = roleRepository.findByName(ERole.ROLE_USER)
+                Role userRole = roleRepository.findByName(ERole.ROLE_USER.toString())
                     .orElseThrow(() -> new RuntimeException("Lỗi: Không tìm thấy vai trò ROLE."));
                 roles.add(userRole);
                 }

@@ -23,6 +23,7 @@ public class NftMarketplaceBackendApplication {
                 roleRepository.save(new Role(ERole.ROLE_USER));
                 roleRepository.save(new Role(ERole.ROLE_ADMIN));
                 roleRepository.save(new Role(ERole.ROLE_MODERATOR));
+                roleRepository.save(new Role(ERole.ROLE_CREATOR));
                 System.out.println("Đã chèn thành công các vai trò mặc định!");
             } else {
                 System.out.println("Các vai trò đã tồn tại — bỏ qua bước khởi tạo.");
