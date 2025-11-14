@@ -1,0 +1,26 @@
+.btn-login {
+    padding: 10px 20px;
+    background-color: rgba(79, 14, 94, 0.5);
+    /* Blue color */
+    color: white;
+    border-radius: 5px;
+    text-decoration: none;
+    font-weight: bold;
+    display: inline-block;
+    /* Ensure it behaves like a button */
+    cursor: pointer;
+    /* Show pointer on hover */
+    transition: background-color 0.3s ease;
+    /* Smooth transition for hover effect */
+}
+
+.btn-login:hover {
+    background-color: #357ABD;
+    /* Darker blue on hover */
+}
+
+.btn-login:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(72, 124, 216, 0.5);
+    /* Add focus ring */
+}

@@ -23,6 +23,7 @@
 .text-error {
   color: red;
 }
+
 .text-success {
   color: green;
 }
@@ -30,6 +31,7 @@
 .text-info {
   color: #7d3fde;
 }
+
 .upload {
   z-index: 111;
   width: 100%;
@@ -84,6 +86,7 @@
 .custum-file-upload input {
   display: none;
 }
+
 /* ??SWITCH */
 #checkbox {
   display: none;
@@ -106,14 +109,17 @@
   font-weight: 600;
   transition: all 0.3s;
 }
+
 .switch svg path {
   fill: white;
 }
+
 /* src/index.css hoặc globals.css */
 @keyframes marquee-up {
   from {
     transform: translateY(0);
   }
+
   to {
     transform: translateY(-50%);
   }
@@ -123,6 +129,7 @@
   from {
     transform: translateY(-50%);
   }
+
   to {
     transform: translateY(0);
   }
@@ -135,7 +142,8 @@
 .animate-marquee-down {
   animation: marquee-down 20s linear infinite;
 }
-#checkbox:checked + .switch {
+
+#checkbox:checked+.switch {
   background-color: rgb(174, 0, 255);
   box-shadow: 0px 0px 40px rgba(174, 0, 255, 0.438);
 }
@@ -152,4 +160,22 @@
     gap: 0.5rem;
     align-items: center;
   }
+}
+
+
+/* thêm mới */
+
+/* Reset nền tổng thể */
+body {
+  background-color: #260138 !important;
+  color: #f1f1f1;
+  --color-surface: #26262d;
+  /* dùng cho card, block */
+  --color-primary: #7d3fde;
+  /* giữ tông tím gốc */
+  --color-primary-light: #a16eff;
+  --color-text: #e8e8e8;
+  --color-text-dim: #b0b0b0;
+  --color-border: #2a2a33;
+  --color-shadow: rgba(0, 0, 0, 0.4);
 }

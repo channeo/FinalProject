@@ -6,9 +6,10 @@ import { FeatureView } from './views/feature';
 import { OfferView } from './views/offer';
 import { FaqView } from './views/faq';
 import { ContactView } from './views/contact';
+import ProductIndex from "./pages/product/index";
+import NFTDetail from "./pages/product/nftDetail";
 import type { FC } from 'react';
 import { useState } from 'react';
-
 const AppRouter: FC = () => {
   const [openCreateModal, setOpenCreateModal] = useState(false);
   const [openTokenMetadata, setOpenTokenMetadata] = useState(false);
@@ -58,6 +59,9 @@ const AppRouter: FC = () => {
             </>
           }
         />
+
+        <Route path="/product" element={<ProductIndex />} />
+        <Route path="/product/:id" element={<NFTDetail />} />
       </Routes>
     </BrowserRouter>
   );
