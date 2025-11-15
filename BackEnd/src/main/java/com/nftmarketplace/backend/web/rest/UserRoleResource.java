@@ -1,6 +1,6 @@
 package com.nftmarketplace.backend.web.rest;
 
-import com.nftmarketplace.backend.domain.dto.UserRoleDTO;
+import com.nftmarketplace.backend.domain.dto.user.UserRoleDTO;
 import com.nftmarketplace.backend.service.UserRoleService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;

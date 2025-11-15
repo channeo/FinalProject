@@ -3,9 +3,11 @@ package com.nftmarketplace.backend.web.rest;
 import com.nftmarketplace.backend.domain.dto.OrderDTO;
 import com.nftmarketplace.backend.service.OrderService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @RestController
@@ -39,6 +41,19 @@ public class OrderResource {
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         orderService.delete(id);
         return ResponseEntity.noContent().build();
+    }
+    @GetMapping("/filter")
+    public ResponseEntity<List<OrderDTO>> filter(
+            @RequestParam(required = false) String buyerWallet,
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime to,
+            @RequestParam(required = false) Double minPrice,
+            @RequestParam(required = false) Double maxPrice
+    ) {
+        return ResponseEntity.ok(
+                orderService.filter(buyerWallet, status, from, to, minPrice, maxPrice)
+        );
     }
 }
 

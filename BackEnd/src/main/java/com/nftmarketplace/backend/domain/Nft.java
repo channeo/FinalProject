@@ -5,15 +5,14 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.hibernate.search.mapper.pojo.mapping.definition.annotation.FullTextField;
-import org.hibernate.search.mapper.pojo.mapping.definition.annotation.Indexed;
+
 
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
 
 @Entity
-@Indexed
+
 @Table(name = "nfts")
 @Getter
 @Setter
@@ -39,15 +38,14 @@ public class Nft {
     @JoinColumn(name = "creator_id")
     private User creator;
 
-    @FullTextField
     private String name;
-    @FullTextField
+
     private String description;
 
     @Column(name = "image_url")
     private String imageUrl;
 
-    @FullTextField
+
     private String attributes;
 
     @Column(name = "metadata_url")

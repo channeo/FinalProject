@@ -30,7 +30,10 @@ public class NftQueryRepositoryImpl implements NftQueryRepository {
             params.put("name", name);
         }
         if (category != null && !category.isBlank()) {
-            jpql.append(" AND n.category = :category");
+            jpql.append(" AND EXISTS (");
+            jpql.append("     SELECT c FROM n.categories c ");
+            jpql.append("     WHERE LOWER(c.name) LIKE LOWER(CONCAT('%', :category, '%'))");
+            jpql.append(" )");
             params.put("category", category);
         }
         if (ownerWallet != null && !ownerWallet.isBlank()) {
