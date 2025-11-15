@@ -31,6 +31,11 @@ public class UserService {
     public List<UserDTO> getAll() {
         return userRepository.findAll()
                 .stream().map(userMapper::toDto).toList();
+    private final BCryptPasswordEncoder passwordEncoder;
+
+    public UserService(UserRepository userRepository, BCryptPasswordEncoder passwordEncoder) {
+        this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
     private final BCryptPasswordEncoder passwordEncoder;
 
