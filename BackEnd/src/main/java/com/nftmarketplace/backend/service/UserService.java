@@ -16,6 +16,13 @@ import java.io.File;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
+import com.nftmarketplace.backend.service.dto.*;
+import com.nftmarketplace.backend.repository.UserRepository;
+
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.stereotype.Service;
+import java.util.Optional;
+
 
 @Service
 @RequiredArgsConstructor
@@ -23,15 +30,20 @@ public class UserService {
     private final UserRepository userRepository;
     private final UserMapper userMapper;
     private final RoleRepository roleRepository;
-    private final PasswordEncoder passwordEncoder;
     public List<UserDTO> getAll() {
         return userRepository.findAll()
                 .stream().map(userMapper::toDto).toList();
+    private final BCryptPasswordEncoder passwordEncoder;
+
+    public UserService(UserRepository userRepository, BCryptPasswordEncoder passwordEncoder) {
+        this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
-    public UserDTO getById(Long id) {
-        return userRepository.findById(id).map(userMapper::toDto)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+    // Đăng ký user mới
+    public UserDTO register(UserDTO user) {
+        user.setPasswordHash(passwordEncoder.encode(user.getPasswordHash()));
+        return userRepository.save(user);
     }
 
     public UserDTO create(UserDTO dto) {
