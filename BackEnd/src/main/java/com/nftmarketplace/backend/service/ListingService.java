@@ -8,6 +8,7 @@ import com.nftmarketplace.backend.domain.mapper.ListingMapper;
 import com.nftmarketplace.backend.repository.jpa.ListingRepository;
 import com.nftmarketplace.backend.repository.jpa.NftRepository;
 import com.nftmarketplace.backend.repository.jpa.UserRepository;
+import com.nftmarketplace.backend.repository.query.ListingQueryRepositoryImpl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -23,6 +24,7 @@ public class ListingService {
     private final NftRepository nftRepository;
     private final UserRepository userRepository;
     private final ListingMapper listingMapper;
+    private final ListingQueryRepositoryImpl listingQueryRepository;
 
     // CREATE
     public ListingDTO create(ListingDTO dto) {
@@ -95,5 +97,15 @@ public class ListingService {
         if (!listingRepository.existsById(id))
             throw new RuntimeException("Listing not found");
         listingRepository.deleteById(id);
+    }
+    public List<ListingDTO> filter(String nftName,
+                                   String sellerWallet,
+                                   String status,
+                                   Double minPrice,
+                                   Double maxPrice) {
+        return listingQueryRepository.filter(nftName, sellerWallet, status, minPrice, maxPrice)
+                .stream()
+                .map(listingMapper::toDto)
+                .toList();
     }
 }

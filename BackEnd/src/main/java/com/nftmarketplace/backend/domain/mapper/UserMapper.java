@@ -1,7 +1,7 @@
 package com.nftmarketplace.backend.domain.mapper;
 
 import com.nftmarketplace.backend.domain.User;
-import com.nftmarketplace.backend.domain.dto.UserDTO;
+import com.nftmarketplace.backend.domain.dto.user.UserDTO;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -12,7 +12,6 @@ public class UserMapper {
         user.setWalletAddress(dto.getWalletAddress());
         user.setUsername(dto.getUsername());
         user.setEmail(dto.getEmail());
-        user.setPasswordHash(dto.getPasswordHash());
         user.setAvatarUrl(dto.getAvatarUrl());
         user.setBio(dto.getBio());
         user.setCreatedAt(dto.getCreatedAt());
@@ -26,7 +25,6 @@ public class UserMapper {
         dto.setWalletAddress(user.getWalletAddress());
         dto.setUsername(user.getUsername());
         dto.setEmail(user.getEmail());
-        dto.setPasswordHash(user.getPasswordHash());
         dto.setAvatarUrl(user.getAvatarUrl());
         dto.setBio(user.getBio());
         dto.setCreatedAt(user.getCreatedAt());

@@ -2,7 +2,7 @@ package com.nftmarketplace.backend.domain.mapper;
 
 import com.nftmarketplace.backend.domain.Role;
 import com.nftmarketplace.backend.domain.User;
-import com.nftmarketplace.backend.domain.dto.UserRoleDTO;
+import com.nftmarketplace.backend.domain.dto.user.UserRoleDTO;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;

@@ -1,4 +1,4 @@
-package com.nftmarketplace.backend.domain.dto;
+package com.nftmarketplace.backend.domain.dto.user;
 
 import lombok.Getter;
 import lombok.Setter;

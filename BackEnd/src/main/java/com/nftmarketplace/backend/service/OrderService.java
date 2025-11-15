@@ -8,6 +8,7 @@ import com.nftmarketplace.backend.domain.mapper.OrderMapper;
 import com.nftmarketplace.backend.repository.jpa.ListingRepository;
 import com.nftmarketplace.backend.repository.jpa.OrderRepository;
 import com.nftmarketplace.backend.repository.jpa.UserRepository;
+import com.nftmarketplace.backend.repository.query.OrderQueryRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -23,6 +24,7 @@ public class OrderService {
     private final ListingRepository listingRepository;
     private final UserRepository userRepository;
     private final OrderMapper orderMapper;
+    private final OrderQueryRepository orderQueryRepository;
 
     // CREATE
 
@@ -87,6 +89,17 @@ public class OrderService {
         if (!orderRepository.existsById(id))
             throw new RuntimeException("Order not found");
         orderRepository.deleteById(id);
+    }
+    public List<OrderDTO> filter(String buyerWallet,
+                                        String status,
+                                        LocalDateTime from,
+                                        LocalDateTime to,
+                                        Double minPrice,
+                                        Double maxPrice) {
+        return orderQueryRepository.filter(buyerWallet, status, from, to, minPrice, maxPrice)
+                .stream()
+                .map(orderMapper::toDto)
+                .toList();
     }
 }
 

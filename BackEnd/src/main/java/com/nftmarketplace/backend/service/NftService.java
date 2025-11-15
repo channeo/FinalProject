@@ -10,7 +10,7 @@ import com.nftmarketplace.backend.repository.jpa.CategoryRepository;
 import com.nftmarketplace.backend.repository.jpa.NftRepository;
 import com.nftmarketplace.backend.repository.jpa.UserRepository;
 import com.nftmarketplace.backend.repository.query.NftQueryRepository;
-import com.nftmarketplace.backend.repository.search.NftSearchRepository;
+
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -26,7 +26,7 @@ public class NftService {
     private final UserRepository userRepository;
     private final NftMapper nftMapper;
     private final NftQueryRepository nftQueryRepository;
-    private final NftSearchRepository nftSearchRepository;
+
     private final CategoryRepository categoryRepository;
     public NftDTO create(NftDTO dto) {
         Set<Category> categories = new HashSet<>(categoryRepository.findAllById(dto.getCategoryIds()));
@@ -82,10 +82,5 @@ public class NftService {
                 .map(nftMapper::toSummary)
                 .toList();
     }
-    public List<NftSummaryDTO> search(String keyword) {
-        return nftSearchRepository.searchByKeyword(keyword)
-                .stream()
-                .map(nftMapper::toSummary)
-                .toList();
-    }
+
 }
