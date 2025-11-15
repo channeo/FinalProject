@@ -17,7 +17,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
 import com.nftmarketplace.backend.service.dto.*;
-import com.nftmarketplace.backend.repository.UserRepository;
 
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -29,10 +28,10 @@ public class UserService {
     private final UserRepository userRepository;
     private final UserMapper userMapper;
     private final RoleRepository roleRepository;
-    private final PasswordEncoder passwordEncoder;
     public List<UserDTO> getAll() {
         return userRepository.findAll()
                 .stream().map(userMapper::toDto).toList();
+    }
     private final BCryptPasswordEncoder passwordEncoder;
 
     public UserService(UserRepository userRepository, BCryptPasswordEncoder passwordEncoder) {
