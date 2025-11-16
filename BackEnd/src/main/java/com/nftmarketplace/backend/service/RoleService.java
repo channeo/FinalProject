@@ -2,6 +2,7 @@ package com.nftmarketplace.backend.service;
 
 import com.nftmarketplace.backend.domain.Role;
 import com.nftmarketplace.backend.domain.dto.RoleDTO;
+import com.nftmarketplace.backend.domain.dto.user.ERole;
 import com.nftmarketplace.backend.domain.mapper.RoleMapper;
 import com.nftmarketplace.backend.repository.jpa.RoleRepository;
 import lombok.RequiredArgsConstructor;
@@ -40,7 +41,7 @@ public class RoleService {
         Role role = roleRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Role not found"));
 
-        role.setName(dto.getName());
+        role.setName(ERole.valueOf(dto.getName().toUpperCase()));
         role.setDescription(dto.getDescription());
         return roleMapper.toDto(roleRepository.save(role));
     }

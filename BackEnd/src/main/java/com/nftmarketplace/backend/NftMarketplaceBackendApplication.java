@@ -5,9 +5,9 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
 
-import com.nftmarketplace.backend.repository.RoleRepository;
-import com.nftmarketplace.backend.service.dto.ERole;
-import com.nftmarketplace.backend.service.dto.Role;
+import com.nftmarketplace.backend.domain.dto.user.ERole;
+import com.nftmarketplace.backend.repository.jpa.RoleRepository;
+import com.nftmarketplace.backend.domain.Role;
 
 @SpringBootApplication
 public class NftMarketplaceBackendApplication {

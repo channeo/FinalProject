@@ -1,4 +1,4 @@
-package com.nftmarketplace.backend.service.dto;
+package com.nftmarketplace.backend.domain.dto.user;
 
 public enum ERole {
   ROLE_USER,

@@ -10,7 +10,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Component;
 
 import com.nftmarketplace.backend.security.Impl.UserDetailsImpl;
-import com.nftmarketplace.backend.service.dto.UserDTO;
 
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.io.Decoders;

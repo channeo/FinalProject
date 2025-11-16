@@ -1,12 +1,11 @@
 package com.nftmarketplace.backend.domain;
-
-import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 @Entity
@@ -52,7 +51,15 @@ public class User {
             joinColumns = @JoinColumn(name = "user_id"),
             inverseJoinColumns = @JoinColumn(name = "role_id")
     )
-    private Set<Role> roles;
+
+    private Set<Role> roles = new HashSet<>();
+
+    public Set<Role> getRoles() {
+        return roles;
+    }
+    public void setRoles(Set<Role> roles) {
+        this.roles = roles;
+    }
 
     @OneToMany(mappedBy = "user")
     private List<Notification> notifications;
@@ -62,4 +69,7 @@ public class User {
 
     @OneToMany(mappedBy = "user")
     private List<LpPosition> lpPositions;
+
+
+
 }

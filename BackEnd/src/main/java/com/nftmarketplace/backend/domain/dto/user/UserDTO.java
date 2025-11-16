@@ -7,6 +7,8 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
+import java.util.Set;
+import com.nftmarketplace.backend.domain.dto.RoleDTO;
 
 @Getter
 @Setter
@@ -20,6 +22,8 @@ public class UserDTO {
     @Email(message = "Email không hợp lệ")
     private String email;
     private String avatarUrl;
+    private String passwordHash;
+    private Set<RoleDTO> roles;
     @Size(max = 255, message = "Bio tối đa 255 ký tự")
     private String bio;
     private LocalDateTime createdAt;
