@@ -24,7 +24,7 @@ export const Footer: FC = () => {
               </h5>
               {
                 menuOne.map((item, index) => (
-                  <li>
+                  <li key={index}>
                     <a href="#" className='text-default-300
                       text-base transition-all
                       hover:text-white'>
