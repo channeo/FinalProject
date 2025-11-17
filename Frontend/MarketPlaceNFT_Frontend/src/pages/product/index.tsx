@@ -30,6 +30,8 @@ const ProductPage: React.FC = () => {
         setProducts(mockProducts);
     }, []);
 
+    const duplicatedProducts = useMemo(() => [...mockProducts, ...mockProducts, ...mockProducts], []);
+
     const filtered = useMemo(() => {
         const q = query.trim().toLowerCase();
         if (!q) return products;
@@ -99,14 +101,14 @@ const ProductPage: React.FC = () => {
                 </div>
 
                 {/* Horizontal Scrolling Product List */}
-                <div className="marquee-container mb-8 overflow-hidden">
-                    <div className="marquee-items flex gap-6 animate-marquee">
-                        {mockProducts.map((p) => (
-                            <div key={p.id} className="marquee-item">
-                                <Link to={`/product/${p.id}`} className="relative bg-transparent rounded-2xl border border-white/6 backdrop-blur-sm">
-                                    <div className="relative bg-transparent rounded-2xl border border-white/6 backdrop-blur-sm">
+                <div className="marquee-container mb-8 overflow-hidden whitespace-nowrap">
+                    <div className="marquee-items inline-flex animate-marquee">
+                        {duplicatedProducts.map((p, index) => (
+                            <div key={`${p.id}-${index}`} className="marquee-item flex-shrink-0">
+                                <Link to={`/product/${p.id}`} className="block">
+                                    <div className="relative bg-transparent rounded-2xl border border-white/6 backdrop-blur-sm p-3">
                                         <img src={p.image} alt={p.title} className="w-32 h-32 object-cover rounded-xl" />
-                                        <p className="text-white text-sm">{p.title}</p>
+                                        <p className="text-white text-sm mt-2 text-center">{p.title}</p>
                                     </div>
                                 </Link>
                             </div>
@@ -136,8 +138,8 @@ const ProductPage: React.FC = () => {
                                     }}
                                 />
 
-                                <div className="relative bg-transparent rounded-2xl border border-white/6 backdrop-blur-sm">
-                                    <div className="relative h-64 w-full overflow-hidden rounded-t-2xl">
+                                <div className="relative bg-transparent rounded-2xl border border-white/6 backdrop-blur-sm overflow-hidden">
+                                    <div className="relative h-64 w-full rounded-t-2xl">
                                         <img
                                             src={p.image ?? "/assets/default.jpg"}
                                             alt={p.title}
@@ -207,6 +209,5 @@ const ProductPage: React.FC = () => {
         </main>
     );
 };
-
 
 export default ProductPage;
