@@ -6,8 +6,10 @@ import { FeatureView } from './views/feature';
 import { OfferView } from './views/offer';
 import { FaqView } from './views/faq';
 import { ContactView } from './views/contact';
+import Home from './pages/home';
 import ProductIndex from "./pages/product/index";
 import NFTDetail from "./pages/product/nftDetail";
+import MintNFTPage from './pages/mint';
 import type { FC } from 'react';
 import { useState } from 'react';
 const AppRouter: FC = () => {
@@ -59,9 +61,10 @@ const AppRouter: FC = () => {
             </>
           }
         />
-
+        <Route path='/home' element={<Home />} />
         <Route path="/product" element={<ProductIndex />} />
         <Route path="/product/:id" element={<NFTDetail />} />
+        <Route path='/mint' element={<MintNFTPage />} />
       </Routes>
     </BrowserRouter>
   );

@@ -26,7 +26,7 @@ export const AppBar: FC<AppBarProps> = ({ children }) => {
   const menu = [
     {
       name: "Home",
-      link: "/",
+      link: "/home",
     },
     {
       name: "Marketplace",
@@ -34,7 +34,7 @@ export const AppBar: FC<AppBarProps> = ({ children }) => {
     },
     {
       name: "Mint",
-      link: "#Mint",
+      link: "/mint",
     },
   ];
 
