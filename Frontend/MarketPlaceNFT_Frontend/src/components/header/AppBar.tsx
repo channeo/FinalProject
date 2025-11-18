@@ -29,16 +29,12 @@ export const AppBar: FC<AppBarProps> = ({ children }) => {
       link: "/",
     },
     {
-      name: "Product",
+      name: "Marketplace",
       link: "/product"
     },
     {
       name: "Mint",
       link: "#Mint",
-    },
-    {
-      name: "Create",
-      link: "#create",
     },
   ];
 
