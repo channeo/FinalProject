@@ -12,14 +12,14 @@ export interface Product {
 }
 
 const mockProducts: Product[] = [
-    { id: "1", title: "ETH #01", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "2.5 $", category: "ETH" },
-    { id: "2", title: "ETH #02", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "4.1 $", category: "ETH" },
-    { id: "3", title: "ETH #03", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "1.2 $", category: "ETH" },
-    { id: "4", title: "ETH #04", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "3.1 $", category: "ETH" },
-    { id: "5", title: "ETH #05", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "5.3 $", category: "ETH" },
-    { id: "6", title: "ETH #06", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "2.8 $", category: "ETH" },
-    { id: "7", title: "ETH #07", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "5.3 $", category: "ETH" },
-    { id: "8", title: "ETH #08", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "2.8 $", category: "ETH" },
+    { id: "1", title: "ETH #01", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "2.5 $", category: "ERC-20" },
+    { id: "2", title: "ETH #02", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "4.1 $", category: "ERC-721" },
+    { id: "3", title: "ETH #03", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "1.2 $", category: "ERC-20" },
+    { id: "4", title: "ETH #04", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "3.1 $", category: "ERC-721" },
+    { id: "5", title: "ETH #05", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "5.3 $", category: "ERC-721" },
+    { id: "6", title: "ETH #06", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "2.8 $", category: "ERC-20" },
+    { id: "7", title: "ETH #07", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "5.3 $", category: "ERC-20" },
+    { id: "8", title: "ETH #08", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "2.8 $", category: "ERC-20" },
 ];
 
 const ProductPage: React.FC = () => {

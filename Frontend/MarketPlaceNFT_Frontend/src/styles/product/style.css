@@ -173,3 +173,9 @@
 .marquee-container:hover .marquee-items {
     animation-play-state: paused;
 }
+
+/*category page*/
+.custom-category-spacing {
+    margin-bottom: 50px;
+    /* Adjust this value as needed */
+}

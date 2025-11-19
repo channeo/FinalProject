@@ -36,6 +36,10 @@ export const AppBar: FC<AppBarProps> = ({ children }) => {
       name: "Mint",
       link: "/mint",
     },
+    {
+      name: "Category",
+      link: "/category",
+    },
   ];
 
   const handleLogout = () => {

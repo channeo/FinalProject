@@ -300,7 +300,7 @@ const CreateNFTPage: React.FC = () => {
                     </div>
 
                     {/* ==================== RIGHT COLUMN - PREVIEW ==================== */}
-                    <div className="lg:fixed lg:top-24 lg:right-4 self-start">
+                    <div className="lg:sticky lg:top-24 self-start w-full">
                         <h3 className="text-lg font-semibold mb-4 text-white">Preview</h3>
                         <div className="rounded-xl overflow-hidden border border-white/10 bg-gradient-to-br from-purple-900/5 to-blue-900/5 p-12 min-h-96 flex flex-col items-center justify-center text-white/50">
                             {filePreview ? (

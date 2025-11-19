@@ -10,6 +10,7 @@ import Home from './pages/home';
 import ProductIndex from "./pages/product/index";
 import NFTDetail from "./pages/product/nftDetail";
 import MintNFTPage from './pages/mint';
+import CategoryPage from './pages/category';
 import type { FC } from 'react';
 import { useState } from 'react';
 const AppRouter: FC = () => {
@@ -65,6 +66,7 @@ const AppRouter: FC = () => {
         <Route path="/product" element={<ProductIndex />} />
         <Route path="/product/:id" element={<NFTDetail />} />
         <Route path='/mint' element={<MintNFTPage />} />
+        <Route path='/category' element={<CategoryPage />} />
       </Routes>
     </BrowserRouter>
   );
