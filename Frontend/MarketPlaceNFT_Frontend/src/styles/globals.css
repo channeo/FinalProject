@@ -2,24 +2,10 @@
 @import url("../../public/assets/css/style.min.css");
 @import url("../../public/assets/libs/aos/aos.css");
 @import url("../../public/assets/css/custom/_form.css");
-@import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
-body {
-  font-family: 'Courier New', monospace;
-}
-
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  font-family: 'Courier New', monospace;
-}
 
 .new_loader {
   z-index: 50;
@@ -192,6 +178,4 @@ body {
   --color-text-dim: #b0b0b0;
   --color-border: #2a2a33;
   --color-shadow: rgba(0, 0, 0, 0.4);
-  overflow-x: hidden;
-  width: 100vw;
 }
