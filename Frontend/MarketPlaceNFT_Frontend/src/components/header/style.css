@@ -24,3 +24,10 @@
     box-shadow: 0 0 0 3px rgba(72, 124, 216, 0.5);
     /* Add focus ring */
 }
+
+.nav-link.active {
+    font-weight: bold;
+    /* In đậm */
+    color: #a7b904;
+    /* Màu sắc khi trang đang được chọn, có thể thay đổi */
+}
