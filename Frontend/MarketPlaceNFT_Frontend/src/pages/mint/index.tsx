@@ -1,6 +1,6 @@
 import React, { useState, type ChangeEvent, type FormEvent } from "react";
 import WalletConnectedBar from "../../components/wallet/WalletConnectedBar";
-import "../../styles/product/style.css";
+import '../../styles/mint/style.css'
 
 interface NFTAttribute {
     trait_type: string;
@@ -92,20 +92,30 @@ const CreateNFTPage: React.FC = () => {
                                     className="absolute inset-0 opacity-0 cursor-pointer"
                                 />
                                 {filePreview ? (
-                                    <div className="relative">
-                                        {file?.type.startsWith("image/") && (
-                                            <img src={filePreview} alt="preview" className="max-h-64 mx-auto object-contain rounded-lg" />
-                                        )}
-                                        {file?.type.startsWith("video/") && (
-                                            <video src={filePreview} controls autoPlay loop muted className="max-h-64 mx-auto object-contain rounded-lg" />
-                                        )}
-                                        {(file?.type.startsWith("audio/") || file?.type === "audio/mpeg") && (
-                                            <div className="text-6xl">🎵</div>
-                                        )}
+                                    <div className="relative flex items-center gap-3 bg-gray-800/60 backdrop-blur-sm rounded-lg px-4 py-3 border border-gray-700">
+                                        {/* Icon theo loại file */}
+                                        <div className="text-3xl">
+                                            {file?.type.startsWith("image/") ? "🖼️" :
+                                                file?.type.startsWith("video/") ? "🎥" :
+                                                    file?.type.startsWith("audio/") || file?.type === "audio/mpeg" ? "🎵" :
+                                                        "📎"}
+                                        </div>
+
+                                        {/* Tên file - tự động xuống dòng nếu dài */}
+                                        <p className="text-white text-base flex-1 truncate">
+                                            {file?.name}
+                                        </p>
+
+                                        {/* Nút xóa */}
                                         <button
                                             type="button"
-                                            onClick={(e) => { e.stopPropagation(); setFile(null); setFilePreview(null); }}
-                                            className="bsolute top-3 right-3 w-8 h-8 bg-black/60 rounded-full flex items-center justify-center text-white hover:bg-black/80">
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                setFile(null);
+                                                setFilePreview(null);
+                                            }}
+                                            className="w-8 h-8 bg-black/60 rounded-full flex items-center justify-center text-white hover:bg-red-600 transition text-xl"
+                                        >
                                             ×
                                         </button>
                                     </div>
@@ -176,26 +186,26 @@ const CreateNFTPage: React.FC = () => {
                                 <h3 className="text-lg font-semibold text-purple-400">Unlock once purchased</h3>
                                 <p className="text-sm text-white/70">Content will be unlocked after successful transaction</p>
                             </div>
-                            <div className={`w-14 h-8 rounded-full relative cursor-pointer transition ${putOnMarketplace ? "bg-purple-600" : "bg-gray-600"}`} onClick={() => setPutOnMarketplace(!putOnMarketplace)}>
-                                <div className={`absolute top-1 left-1 w-6 h-6 bg-transparent border border-white rounded-full transition-all duration-300 ${putOnMarketplace ? "translate-x-6" : ""}`} />
+                            <div className={`w-14 h-8 rounded-full relative cursor-pointer transition ${unlockOncePurchased ? "bg-purple-600" : "bg-gray-600"}`} onClick={() => setUnlockOncePurchased(!unlockOncePurchased)}>
+                                <div className={`absolute top-1 left-1 w-6 h-6 bg-transparent border border-white rounded-full transition-all duration-300 ${unlockOncePurchased ? "translate-x-6" : ""}`} />
                             </div>
                         </div>
 
                         {unlockOncePurchased && (
-                            <div className="mb-8">
+                            <div className="flex flex-col mb-8">
                                 <label className="block text-sm text-white/70 mb-2">Unlockable content (optional)</label>
                                 <textarea
                                     placeholder="Secret link, password, file..."
                                     value={unlockableContent}
                                     onChange={(e) => setUnlockableContent(e.target.value)}
                                     rows={3}
-                                    className="w-full px-4 py-3 rounded-lg bg-white/5 border border-white/10 text-white placeholder-white/60"
+                                    className="z-10 w-full px-4 py-3 rounded-lg bg-transparent border border-white/10 text-white placeholder-white/60"
                                 />
                             </div>
                         )}
 
                         {/* Choose collection */}
-                        <div className="mb-10">
+                        {/* <div className="mb-10">
                             <label className="block text-lg font-semibold mb-4 text-white">Choose collection</label>
                             <div className="grid grid-cols-2 gap-6">
                                 <div className={`p-8 rounded-xl border-2 transition-all cursor-pointer ${selectedCollection === "create" ? "border-purple-500 bg-purple-900/20" : "border-white/20"}`} onClick={() => setSelectedCollection("create")}>
@@ -213,7 +223,7 @@ const CreateNFTPage: React.FC = () => {
                                     </div>
                                 </div>
                             </div>
-                        </div>
+                        </div> */}
 
                         {/* Free minting */}
                         <div className="flex items-center justify-between mb-10">
@@ -221,32 +231,32 @@ const CreateNFTPage: React.FC = () => {
                                 <h3 className="text-lg font-semibold text-white">Free minting <span className="text-purple-400">?</span></h3>
                                 <p className="text-sm text-white/70">Buyer will pay gas fees for minting</p>
                             </div>
-                            <div className={`w-14 h-8 rounded-full relative cursor-pointer transition ${putOnMarketplace ? "bg-purple-600" : "bg-gray-600"}`} onClick={() => setPutOnMarketplace(!putOnMarketplace)}>
-                                <div className={`absolute top-1 left-1 w-6 h-6 bg-transparent border border-white rounded-full transition-all duration-300 ${putOnMarketplace ? "translate-x-6" : ""}`} />
+                            <div className={`w-14 h-8 rounded-full relative cursor-pointer transition ${freeMinting ? "bg-purple-600" : "bg-gray-600"}`} onClick={() => setFreeMinting(!freeMinting)}>
+                                <div className={`absolute top-1 left-1 w-6 h-6 bg-transparent border border-white rounded-full transition-all duration-300 ${freeMinting ? "translate-x-6" : ""}`} />
                             </div>
                         </div>
 
                         {/* Name & Description & Royalties */}
                         <div className="space-y-8">
-                            <div>
+                            <div className="flex flex-col">
                                 <label className="block text-lg font-semibold mb-2 text-white">Name <span className="text-red-500">*</span></label>
                                 <input
                                     type="text"
                                     placeholder="e.g. “Redeemable T-Shirt with logo”"
                                     value={name}
                                     onChange={(e) => setName(e.target.value)}
-                                    className="w-full px-4 py-3 rounded-lg bg-transparent border border-white/20 text-white placeholder-white/60 z-10"
+                                    className="z-10 w-full px-4 py-3 rounded-lg bg-transparent border border-white/20 text-white placeholder-white/60"
                                 />
                             </div>
 
-                            <div>
+                            <div className="flex flex-col mt-8">
                                 <label className="block text-lg font-semibold mb-2 text-white">Description (Optional)</label>
                                 <textarea
                                     placeholder="e.g. “After purchasing you'll be able to get the real T-Shirt”"
                                     value={description}
                                     onChange={(e) => setDescription(e.target.value)}
                                     rows={4}
-                                    className="w-full px-4 py-3 rounded-lg bg-transparent border border-white/10 text-white placeholder-white/60 "
+                                    className="z-10 w-full px-4 py-3 rounded-lg bg-transparent border border-white/10 text-white placeholder-white/60 "
                                 />
                                 <p className="text-sm text-white/70 mt-2">With preserved line-breaks</p>
                             </div>
@@ -290,17 +300,30 @@ const CreateNFTPage: React.FC = () => {
                     </div>
 
                     {/* ==================== RIGHT COLUMN - PREVIEW ==================== */}
-                    <div className="lg:sticky lg:top-24 self-start">
+                    <div className="lg:fixed lg:top-24 lg:right-4 self-start">
                         <h3 className="text-lg font-semibold mb-4 text-white">Preview</h3>
                         <div className="rounded-xl overflow-hidden border border-white/10 bg-gradient-to-br from-purple-900/5 to-blue-900/5 p-12 min-h-96 flex flex-col items-center justify-center text-white/50">
-                            {filePreview && selectedCollection ? (
-                                <>
-                                    {file?.type.startsWith("image/") && <img src={filePreview} alt="NFT" className="max-h-96 object-contain rounded-lg shadow-2xl" />}
-                                    {file?.type.startsWith("video/") && <video src={filePreview} autoPlay loop muted playsInline className="max-h-96 object-contain rounded-lg shadow-2xl" />}
-                                    {(file?.type.startsWith("audio/") || file?.type === "audio/mpeg") && <div className="text-8xl">🎵</div>}
-                                    <p className="mt-10 text-2xl font-bold text-white">{name || "Your NFT name"}</p>
-                                    <p className="text-white/70">by 0x7cc...14ed</p>
-                                </>
+                            {filePreview ? (
+                                <div className="relative">
+                                    {file?.type.startsWith("image/") && (
+                                        <img src={filePreview} alt="preview" className="max-h-64 mx-auto object-contain rounded-lg" />
+                                    )}
+                                    {file?.type.startsWith("video/") && (
+                                        <video src={filePreview} controls autoPlay loop muted className="max-h-64 mx-auto object-contain rounded-lg" />
+                                    )}
+                                    {(file?.type.startsWith("audio/") || file?.type === "audio/mpeg") && (
+                                        <div className="text-6xl">🎵</div>
+                                    )}
+                                    <p className="text-white text-base flex-1 truncate">
+                                        {file?.name}
+                                    </p>
+                                    <button
+                                        type="button"
+                                        onClick={(e) => { e.stopPropagation(); setFile(null); setFilePreview(null); }}
+                                        className="bsolute top-3 right-3 w-8 h-8 bg-black/60 rounded-full flex items-center justify-center text-white hover:bg-black/80">
+                                        ×
+                                    </button>
+                                </div>
                             ) : (
                                 <p className="text-xl leading-tight">Upload file and choose collection to preview your brand new NFT</p>
                             )}

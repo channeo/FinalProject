@@ -13,6 +13,7 @@
     }
 }
 
+
 /* root input style target */
 #product-search.premium {
     background:
@@ -63,19 +64,22 @@
 .marquee-container {
     position: relative;
     width: auto;
+    justify-content: center;
+    display: flex;
     padding: 10px 0;
-    /* background-color: rgba(255, 255, 255, 0.05); */
     background-color: transparent;
+    /* trong suốt */
     /* Màu nền cho băng chuyền */
     overflow: hidden;
     /* Đảm bảo không có phần thừa ra ngoài */
+
 }
 
 /* Các mục trong băng chuyền */
 .marquee-items {
     display: flex;
-    gap: 1.5rem;
-    animation: marquee 15s linear infinite;
+    /* gap: 1.5rem; */
+    animation: marquee 25s linear infinite;
     /* Thêm hiệu ứng cuộn liên tục */
     flex-wrap: nowrap;
     /* Đảm bảo các thẻ không bị cuộn xuống dòng mới */
@@ -100,7 +104,8 @@
     flex-direction: column;
     align-items: center;
     width: 200px;
-    height: 210px;
+    height: 230px;
+    margin-right: 1.5rem;
 }
 
 /* Tùy chỉnh kích thước ảnh trong băng chuyền */
@@ -125,4 +130,46 @@
 .marquee-container .marquee-items {
     animation-play-state: running;
     /* Ensure animation runs by default */
+}
+
+.marquee-track {
+    display: flex;
+    width: fit-content;
+    animation: marquee 25s linear infinite;
+}
+
+@keyframes marquee {
+    0% {
+        transform: translateX(0);
+    }
+
+    100% {
+        transform: translateX(-33.33%);
+    }
+}
+
+.marquee-container {
+    overflow: hidden;
+    mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+}
+
+.marquee-items {
+    display: inline-flex;
+    animation: marquee 25s linear infinite;
+}
+
+@keyframes marquee {
+    from {
+        transform: translateX(0);
+    }
+
+    to {
+        transform: translateX(-33.33%);
+    }
+}
+
+/* Tùy chọn: hover tạm dừng animation */
+.marquee-container:hover .marquee-items {
+    animation-play-state: paused;
 }
