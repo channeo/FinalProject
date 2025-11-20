@@ -7,27 +7,36 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class NotificationMapper {
-    public  NotificationDTO toDTO(Notification entity) {
+    // -------- ENTITY → DTO (trả dữ liệu cho FE) --------
+    public NotificationDTO toDTO(Notification entity) {
         NotificationDTO dto = new NotificationDTO();
         dto.setId(entity.getId());
         dto.setTitle(entity.getTitle());
         dto.setMessage(entity.getMessage());
-        dto.setType(entity.getType().name());
+        dto.setType(entity.getType() != null ? entity.getType().name() : null);
         dto.setRead(entity.getRead());
         dto.setCreatedAt(entity.getCreatedAt());
         dto.setUserId(entity.getUser() != null ? entity.getUser().getId() : null);
         return dto;
     }
 
-    public  Notification toEntity(NotificationDTO dto, User user) {
+    // -------- DTO → ENTITY (user gửi message để trigger) --------
+    public Notification toEntity(NotificationDTO dto, User user) {
         Notification entity = new Notification();
-        entity.setId(dto.getId());
-        entity.setTitle(dto.getTitle());
-        entity.setMessage(dto.getMessage());
-        entity.setType(Notification.Type.valueOf(dto.getType()));
-        entity.setRead(dto.getRead());
-        entity.setCreatedAt(dto.getCreatedAt());
+
         entity.setUser(user);
+
+        // FE only sends message
+        entity.setMessage(dto.getMessage());
+
+        // Noti mới luôn là chưa đọc
+        entity.setRead(false);
+
+        // title, type, createdAt will be set in NotificationService
+        entity.setTitle(null);
+        entity.setType(null);
+        entity.setCreatedAt(null);
+
         return entity;
     }
 }

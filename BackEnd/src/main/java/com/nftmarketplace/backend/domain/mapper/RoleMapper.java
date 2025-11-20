@@ -22,7 +22,7 @@ public class RoleMapper {
         Role role = new Role();
         role.setId(dto.getId());
 
-        // ⭐ Chuyển String → Enum → String chính xác
+        //  Chuyển String → Enum → String chính xác
         if (dto.getName() != null) {
             ERole enumRole = ERole.valueOf(dto.getName().toUpperCase());
             role.setName(enumRole);

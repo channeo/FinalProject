@@ -6,6 +6,7 @@ import com.nftmarketplace.backend.domain.Nft;
 import com.nftmarketplace.backend.domain.User;
 import com.nftmarketplace.backend.domain.dto.nft.NftDTO;
 import com.nftmarketplace.backend.domain.dto.nft.NftSummaryDTO;
+import com.nftmarketplace.backend.domain.dto.nft.NftUpdateDTO;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -17,9 +18,10 @@ import java.util.stream.Collectors;
 public class NftMapper {
 
     // convert DTO → Entity (khi tạo hoặc cập nhật)
+    // CREATE
     public Nft toEntity(NftDTO dto, User owner, User creator, Set<Category> categories) {
         Nft nft = new Nft();
-        nft.setId(dto.getId());
+
         nft.setTokenId(dto.getTokenId());
         nft.setContractAddress(dto.getContractAddress());
         nft.setName(dto.getName());
@@ -33,7 +35,43 @@ public class NftMapper {
         nft.setOwner(owner);
         nft.setCreator(creator);
         nft.setCategories(categories);
+
+        // mintedAt được set trong service
         return nft;
+    }
+    // UPDATE (chỉ field cho phép sửa)
+    public void updateEntity(NftUpdateDTO dto, Nft nft, Set<Category> categories) {
+
+        if (dto.getName() != null)
+            nft.setName(dto.getName());
+
+        if (dto.getDescription() != null)
+            nft.setDescription(dto.getDescription());
+
+        if (dto.getImageUrl() != null)
+            nft.setImageUrl(dto.getImageUrl());
+
+        if (dto.getAttributes() != null)
+            nft.setAttributes(dto.getAttributes());
+
+        if (dto.getMetadataUrl() != null)
+            nft.setMetadataUrl(dto.getMetadataUrl());
+
+        if (dto.getPrice() != null)
+            nft.setPrice(dto.getPrice());
+
+        if (dto.getIsForSale() != null)
+            nft.setIsForSale(dto.getIsForSale());
+
+        if (categories != null)
+            nft.setCategories(categories);
+
+        // Các field sau KHÔNG BAO GIỜ được update:
+        // - tokenId
+        // - contractAddress
+        // - owner
+        // - creator
+        // - mintedAt
     }
 
     // convert Entity → DTO (trả về cho client)

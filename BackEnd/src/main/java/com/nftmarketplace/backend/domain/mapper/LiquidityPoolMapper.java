@@ -23,19 +23,5 @@ public class LiquidityPoolMapper {
         return dto;
     }
 
-    public LiquidityPool toEntity(LiquidityPoolDTO dto) {
-        LiquidityPool entity = new LiquidityPool();
-        entity.setId(dto.getId());
-        entity.setPoolAddress(dto.getPoolAddress());
-        entity.setToken0Address(dto.getToken0Address());
-        entity.setToken1Address(dto.getToken1Address());
-        entity.setToken0Name(dto.getToken0Name());
-        entity.setToken1Name(dto.getToken1Name());
-        entity.setReserve0(dto.getReserve0());
-        entity.setReserve1(dto.getReserve1());
-        entity.setLpTokenSupply(dto.getLpTokenSupply());
-        entity.setFeeTier(dto.getFeeTier());
-        entity.setCreatedAt(dto.getCreatedAt());
-        return entity;
-    }
+
 }

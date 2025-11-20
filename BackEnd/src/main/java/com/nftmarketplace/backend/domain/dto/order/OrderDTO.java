@@ -1,4 +1,4 @@
-package com.nftmarketplace.backend.domain.dto;
+package com.nftmarketplace.backend.domain.dto.order;
 
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -15,14 +15,12 @@ public class OrderDTO {
     private Long id;
     private String nftName;
     private String imageUrl;
-    @NotNull(message = "Giá không được để trống")
-    @Min(value = 0, message = "Giá phải >= 0")
     private Double price;
     private String status;
     @NotBlank(message = "Buyer wallet không được để trống")
     private String buyerWallet;
     private LocalDateTime createdAt;
     private LocalDateTime completedAt;
-    @NotNull(message = "ListingId không được để trống")
+    @NotNull(message = "ListingId là bắt buộc")
     private Long listingId;
 }

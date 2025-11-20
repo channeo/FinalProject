@@ -16,52 +16,87 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class NotificationService {
+
     private final NotificationRepository notificationRepository;
-    private final UserRepository userRepository;
     private final NotificationMapper notificationMapper;
 
-    public NotificationDTO create(NotificationDTO dto) {
-        User user = userRepository.findById(dto.getUserId())
-                .orElseThrow(() -> new RuntimeException("User not found"));
-
-        Notification entity = notificationMapper.toEntity(dto, user);
-        entity.setCreatedAt(LocalDateTime.now());
-        return notificationMapper.toDTO(notificationRepository.save(entity));
+    // --- INTERNAL: hàm tạo noti chung ---
+    private Notification createBase(User user, String title, String message, Notification.Type type) {
+        Notification noti = new Notification();
+        noti.setUser(user);
+        noti.setTitle(title);
+        noti.setMessage(message);
+        noti.setType(type);
+        noti.setRead(false);
+        noti.setCreatedAt(LocalDateTime.now());
+        return notificationRepository.save(noti);
     }
 
-    public List<NotificationDTO> getAll() {
-        return notificationRepository.findAll()
+    // ---------- CÁC HÀM TRIGGER (Web3 sau này gọi vào) ----------
+
+    public NotificationDTO notifyMint(User user, String nftName) {
+        Notification noti = createBase(
+                user,
+                "NFT Minted!",
+                "Your NFT " + nftName + " has been minted successfully.",
+                Notification.Type.mint
+        );
+        return notificationMapper.toDTO(noti);
+    }
+
+    public NotificationDTO notifySale(User seller, String nftName, double price) {
+        Notification noti = createBase(
+                seller,
+                "NFT Sold!",
+                "Your NFT " + nftName + " has been sold for " + price + " ETH.",
+                Notification.Type.sale
+        );
+        return notificationMapper.toDTO(noti);
+    }
+
+    public NotificationDTO notifyOffer(User owner, String nftName, double offerPrice) {
+        Notification noti = createBase(
+                owner,
+                "New Offer!",
+                "You received an offer of " + offerPrice + " ETH for " + nftName,
+                Notification.Type.offer
+        );
+        return notificationMapper.toDTO(noti);
+    }
+
+    public NotificationDTO notifyLiquidity(User user, String poolName) {
+        Notification noti = createBase(
+                user,
+                "Liquidity Added",
+                "You added liquidity to pool " + poolName,
+                Notification.Type.liquidity
+        );
+        return notificationMapper.toDTO(noti);
+    }
+
+    public NotificationDTO notifySystem(User user, String message) {
+        Notification noti = createBase(
+                user,
+                "System Message",
+                message,
+                Notification.Type.system
+        );
+        return notificationMapper.toDTO(noti);
+    }
+
+    // ---------- API phần FE cần ----------
+    public List<NotificationDTO> getUserNotifications(Long userId) {
+        return notificationRepository
+                .findByUserId(userId)
                 .stream()
                 .map(notificationMapper::toDTO)
                 .toList();
     }
 
-    public NotificationDTO getById(Long id) {
-        return notificationRepository.findById(id)
-                .map(notificationMapper::toDTO)
+    public void markRead(Long id) {
+        Notification n = notificationRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Notification not found"));
-    }
-
-    public NotificationDTO update(Long id, NotificationDTO dto) {
-        Notification entity = notificationRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Notification not found"));
-
-        entity.setTitle(dto.getTitle());
-        entity.setMessage(dto.getMessage());
-        entity.setType(Notification.Type.valueOf(dto.getType()));
-        entity.setRead(dto.getRead());
-
-        // Nếu có đổi user
-        if (dto.getUserId() != null) {
-            User user = userRepository.findById(dto.getUserId())
-                    .orElseThrow(() -> new RuntimeException("User not found"));
-            entity.setUser(user);
-        }
-
-        return notificationMapper.toDTO(notificationRepository.save(entity));
-    }
-
-    public void delete(Long id) {
-        notificationRepository.deleteById(id);
+        n.setRead(true);
+        notificationRepository.save(n);
     }
 }

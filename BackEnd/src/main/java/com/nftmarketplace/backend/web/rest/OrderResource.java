@@ -1,7 +1,9 @@
 package com.nftmarketplace.backend.web.rest;
 
-import com.nftmarketplace.backend.domain.dto.OrderDTO;
+import com.nftmarketplace.backend.domain.dto.order.OrderDTO;
+import com.nftmarketplace.backend.domain.dto.order.OrderUpdateDTO;
 import com.nftmarketplace.backend.service.OrderService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
@@ -18,7 +20,7 @@ public class OrderResource {
     private final OrderService orderService;
 
     @PostMapping
-    public ResponseEntity<OrderDTO> create(@RequestBody OrderDTO dto) {
+    public ResponseEntity<OrderDTO> create(@Valid @RequestBody OrderDTO dto) {
         return ResponseEntity.ok(orderService.create(dto));
     }
 
@@ -33,7 +35,7 @@ public class OrderResource {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<OrderDTO> update(@PathVariable Long id, @RequestBody OrderDTO dto) {
+    public ResponseEntity<OrderDTO> update(@PathVariable Long id,@Valid @RequestBody OrderUpdateDTO dto) {
         return ResponseEntity.ok(orderService.update(id, dto));
     }
 

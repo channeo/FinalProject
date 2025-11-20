@@ -1,5 +1,8 @@
 package com.nftmarketplace.backend.domain.dto;
 
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -8,6 +11,7 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 public class LiquidityPoolDTO {
+
     private Long id;
     private String poolAddress;
     private String token0Address;
@@ -20,3 +24,4 @@ public class LiquidityPoolDTO {
     private Integer feeTier;
     private LocalDateTime createdAt;
 }
+

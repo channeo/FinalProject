@@ -2,6 +2,7 @@ package com.nftmarketplace.backend.web.rest;
 
 import com.nftmarketplace.backend.domain.dto.LiquidityPoolDTO;
 import com.nftmarketplace.backend.service.LiquidityPoolService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -15,29 +16,40 @@ public class LiquidityPoolResource {
 
     private final LiquidityPoolService liquidityPoolService;
 
+    // FE: list tất cả pool
     @GetMapping
-    public ResponseEntity<List<LiquidityPoolDTO>> getAll() {
-        return ResponseEntity.ok(liquidityPoolService.getAll());
+    public List<LiquidityPoolDTO> getAll() {
+        return liquidityPoolService.getAll();
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<LiquidityPoolDTO> getById(@PathVariable Long id) {
-        return ResponseEntity.ok(liquidityPoolService.getById(id));
+    public LiquidityPoolDTO getById(@PathVariable Long id) {
+        return liquidityPoolService.getById(id);
     }
 
-    @PostMapping
-    public ResponseEntity<LiquidityPoolDTO> create(@RequestBody LiquidityPoolDTO dto) {
-        return ResponseEntity.ok(liquidityPoolService.create(dto));
+    // DEV / Web3 listener test: create pool from event
+    @PostMapping("/test/create")
+    public LiquidityPoolDTO testCreatePool(
+            @RequestParam String poolAddress,
+            @RequestParam String token0Address,
+            @RequestParam String token1Address,
+            @RequestParam String token0Name,
+            @RequestParam String token1Name,
+            @RequestParam(required = false) Integer feeTier
+    ) {
+        return liquidityPoolService.createFromEvent(
+                poolAddress, token0Address, token1Address, token0Name, token1Name, feeTier
+        );
     }
 
-    @PutMapping("/{id}")
-    public ResponseEntity<LiquidityPoolDTO> update(@PathVariable Long id, @RequestBody LiquidityPoolDTO dto) {
-        return ResponseEntity.ok(liquidityPoolService.update(id, dto));
-    }
-
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
-        liquidityPoolService.delete(id);
-        return ResponseEntity.noContent().build();
+    // DEV / cron test: update reserves
+    @PutMapping("/test/{poolAddress}/sync-reserves")
+    public LiquidityPoolDTO syncReserves(
+            @PathVariable String poolAddress,
+            @RequestParam Double reserve0,
+            @RequestParam Double reserve1,
+            @RequestParam Double lpTokenSupply
+    ) {
+        return liquidityPoolService.updateReserves(poolAddress, reserve0, reserve1, lpTokenSupply);
     }
 }

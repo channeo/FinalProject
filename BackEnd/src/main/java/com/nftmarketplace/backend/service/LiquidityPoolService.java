@@ -16,44 +16,56 @@ import java.util.stream.Collectors;
 public class LiquidityPoolService {
 
     private final LiquidityPoolRepository liquidityPoolRepository;
-    private final LiquidityPoolMapper mapper;
+    private final LiquidityPoolMapper liquidityPoolMapper;
+
+    // PairCreated event → create pool
+    public LiquidityPoolDTO createFromEvent(String poolAddress,
+                                            String token0Address,
+                                            String token1Address,
+                                            String token0Name,
+                                            String token1Name,
+                                            Integer feeTier) {
+
+        LiquidityPool pool = new LiquidityPool();
+        pool.setPoolAddress(poolAddress);
+        pool.setToken0Address(token0Address);
+        pool.setToken1Address(token1Address);
+        pool.setToken0Name(token0Name);
+        pool.setToken1Name(token1Name);
+        pool.setReserve0(0.0);
+        pool.setReserve1(0.0);
+        pool.setLpTokenSupply(0.0);
+        pool.setFeeTier(feeTier != null ? feeTier : 3000);
+        pool.setCreatedAt(LocalDateTime.now());
+
+        return liquidityPoolMapper.toDto(liquidityPoolRepository.save(pool));
+    }
+
+    // Cron sync reserves theo tài liệu
+    public LiquidityPoolDTO updateReserves(String poolAddress,
+                                           Double reserve0,
+                                           Double reserve1,
+                                           Double lpTokenSupply) {
+        LiquidityPool pool = liquidityPoolRepository.findByPoolAddress(poolAddress)
+                .orElseThrow(() -> new RuntimeException("Pool not found"));
+
+        pool.setReserve0(reserve0);
+        pool.setReserve1(reserve1);
+        pool.setLpTokenSupply(lpTokenSupply);
+
+        return liquidityPoolMapper.toDto(liquidityPoolRepository.save(pool));
+    }
 
     public List<LiquidityPoolDTO> getAll() {
         return liquidityPoolRepository.findAll().stream()
-                .map(mapper::toDto)
-                .collect(Collectors.toList());
+                .map(liquidityPoolMapper::toDto)
+                .toList();
     }
 
     public LiquidityPoolDTO getById(Long id) {
-        LiquidityPool entity = liquidityPoolRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Liquidity Pool not found"));
-        return mapper.toDto(entity);
-    }
-
-    public LiquidityPoolDTO create(LiquidityPoolDTO dto) {
-        LiquidityPool entity = mapper.toEntity(dto);
-        entity.setCreatedAt(LocalDateTime.now());
-        return mapper.toDto(liquidityPoolRepository.save(entity));
-    }
-
-    public LiquidityPoolDTO update(Long id, LiquidityPoolDTO dto) {
-        LiquidityPool entity = liquidityPoolRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Liquidity Pool not found"));
-
-        entity.setPoolAddress(dto.getPoolAddress());
-        entity.setToken0Address(dto.getToken0Address());
-        entity.setToken1Address(dto.getToken1Address());
-        entity.setToken0Name(dto.getToken0Name());
-        entity.setToken1Name(dto.getToken1Name());
-        entity.setReserve0(dto.getReserve0());
-        entity.setReserve1(dto.getReserve1());
-        entity.setLpTokenSupply(dto.getLpTokenSupply());
-        entity.setFeeTier(dto.getFeeTier());
-
-        return mapper.toDto(liquidityPoolRepository.save(entity));
-    }
-
-    public void delete(Long id) {
-        liquidityPoolRepository.deleteById(id);
+        return liquidityPoolRepository.findById(id)
+                .map(liquidityPoolMapper::toDto)
+                .orElseThrow(() -> new RuntimeException("Pool not found"));
     }
 }
+

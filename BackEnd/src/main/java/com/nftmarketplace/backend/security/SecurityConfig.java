@@ -79,9 +79,17 @@ public class SecurityConfig {
                 .anyRequest().authenticated()
             );
         http.addFilterBefore(authenticationJwtTokenFilter(), UsernamePasswordAuthenticationFilter.class);
-        http.authenticationProvider(authenticationProvider());     
+        http.authenticationProvider(authenticationProvider());
         return http.build();
     }
+//    @Bean
+//    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+//        http
+//                .csrf(AbstractHttpConfigurer::disable)
+//                .authorizeHttpRequests(auth -> auth.anyRequest().permitAll());
+//
+//        return http.build();
+//    }
 
 
 }

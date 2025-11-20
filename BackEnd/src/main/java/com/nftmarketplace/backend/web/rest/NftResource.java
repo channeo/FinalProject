@@ -2,6 +2,7 @@ package com.nftmarketplace.backend.web.rest;
 
 import com.nftmarketplace.backend.domain.dto.nft.NftDTO;
 import com.nftmarketplace.backend.domain.dto.nft.NftSummaryDTO;
+import com.nftmarketplace.backend.domain.dto.nft.NftUpdateDTO;
 import com.nftmarketplace.backend.service.NftService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -33,7 +34,7 @@ public class NftResource {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<NftDTO> update(@PathVariable Long id,@Valid @RequestBody NftDTO dto) {
+    public ResponseEntity<NftDTO> update(@PathVariable Long id, @Valid @RequestBody NftUpdateDTO  dto) {
         return ResponseEntity.ok(nftService.update(id, dto));
     }
 

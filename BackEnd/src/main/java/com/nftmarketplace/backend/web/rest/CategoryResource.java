@@ -2,6 +2,7 @@ package com.nftmarketplace.backend.web.rest;
 
 import com.nftmarketplace.backend.domain.dto.CategoryDTO;
 import com.nftmarketplace.backend.service.CategoryService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -23,11 +24,11 @@ public class CategoryResource {
         return ResponseEntity.ok(service.get(id));
     }
     @PostMapping
-    public ResponseEntity<CategoryDTO> create(@RequestBody CategoryDTO dto) {
+    public ResponseEntity<CategoryDTO> create(@Valid @RequestBody CategoryDTO dto) {
         return ResponseEntity.ok(service.create(dto));
     }
     @PutMapping("/{id}")
-    public ResponseEntity<CategoryDTO> update(@PathVariable Long id, @RequestBody CategoryDTO dto) {
+    public ResponseEntity<CategoryDTO> update(@PathVariable Long id,@Valid @RequestBody CategoryDTO dto) {
         return ResponseEntity.ok(service.update(id, dto));
     }
     @DeleteMapping("/{id}") public ResponseEntity<Void> delete(@PathVariable Long id) {

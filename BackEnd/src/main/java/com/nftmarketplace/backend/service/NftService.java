@@ -5,6 +5,7 @@ import com.nftmarketplace.backend.domain.Nft;
 import com.nftmarketplace.backend.domain.User;
 import com.nftmarketplace.backend.domain.dto.nft.NftDTO;
 import com.nftmarketplace.backend.domain.dto.nft.NftSummaryDTO;
+import com.nftmarketplace.backend.domain.dto.nft.NftUpdateDTO;
 import com.nftmarketplace.backend.domain.mapper.NftMapper;
 import com.nftmarketplace.backend.repository.jpa.CategoryRepository;
 import com.nftmarketplace.backend.repository.jpa.NftRepository;
@@ -21,7 +22,7 @@ import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
-public class NftService {
+    public class NftService {
     private final NftRepository nftRepository;
     private final UserRepository userRepository;
     private final NftMapper nftMapper;
@@ -29,7 +30,11 @@ public class NftService {
 
     private final CategoryRepository categoryRepository;
     public NftDTO create(NftDTO dto) {
-        Set<Category> categories = new HashSet<>(categoryRepository.findAllById(dto.getCategoryIds()));
+        //category là obtionnal tránh findAllById sẽ bị null khi không truyền id của category =>> null
+        Set<Category> categories = new HashSet<>();
+        if (dto.getCategoryIds() != null && !dto.getCategoryIds().isEmpty()) {
+            categories.addAll(categoryRepository.findAllById(dto.getCategoryIds()));
+        }
 
         User owner = userRepository.findById(dto.getOwnerId())
                 .orElseThrow(() -> new RuntimeException("Owner not found"));
@@ -54,22 +59,21 @@ public class NftService {
                 .orElseThrow(() -> new RuntimeException("NFT not found"));
     }
 
-    public NftDTO update(Long id, NftDTO dto) {
+    public NftDTO update(Long id, NftUpdateDTO dto) {
+
         Nft nft = nftRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("NFT not found"));
 
-        nft.setName(dto.getName());
-        nft.setDescription(dto.getDescription());
-        nft.setImageUrl(dto.getImageUrl());
-        nft.setPrice(dto.getPrice());
-        nft.setIsForSale(dto.getIsForSale());
-        nft.setAttributes(dto.getAttributes());
-        nft.setMetadataUrl(dto.getMetadataUrl());
-        nft.setContractAddress(dto.getContractAddress());
-        nft.setTokenId(dto.getTokenId());
+        Set<Category> categories = null;
+        if (dto.getCategoryIds() != null) {
+            categories = new HashSet<>(categoryRepository.findAllById(dto.getCategoryIds()));
+        }
+
+        nftMapper.updateEntity(dto, nft, categories);
 
         return nftMapper.toDto(nftRepository.save(nft));
     }
+
 
     public void delete(Long id) {
         nftRepository.deleteById(id);

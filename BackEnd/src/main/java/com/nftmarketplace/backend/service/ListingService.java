@@ -35,6 +35,7 @@ public class ListingService {
 
         Listing listing = listingMapper.toEntity(dto, nft, seller);
         listing.setListedAt(LocalDateTime.now());
+        listing.setStatus(Listing.Status.active);
         Listing saved = listingRepository.save(listing);
         return listingMapper.toDto(saved);
     }

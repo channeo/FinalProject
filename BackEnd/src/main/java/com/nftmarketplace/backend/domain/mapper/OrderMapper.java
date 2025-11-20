@@ -1,10 +1,9 @@
 package com.nftmarketplace.backend.domain.mapper;
 
 import com.nftmarketplace.backend.domain.Listing;
-import com.nftmarketplace.backend.domain.Nft;
 import com.nftmarketplace.backend.domain.Order;
 import com.nftmarketplace.backend.domain.User;
-import com.nftmarketplace.backend.domain.dto.OrderDTO;
+import com.nftmarketplace.backend.domain.dto.order.OrderDTO;
 import org.springframework.stereotype.Component;
 
 @Component

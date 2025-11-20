@@ -23,18 +23,22 @@ public class TransactionLogMapper {
         return dto;
     }
 
+    // Dùng khi BE nhận DTO (test/dev), không để FE điều khiển type/status...
     public TransactionLog toEntity(TransactionLogDTO dto, User user) {
         TransactionLog entity = new TransactionLog();
-        entity.setId(dto.getId());
+
         entity.setUser(user);
         entity.setTxHash(dto.getTxHash());
-        entity.setType(dto.getType() != null ? TransactionLog.TxType.valueOf(dto.getType()) : null);
         entity.setAmount(dto.getAmount());
         entity.setTokenAddress(dto.getTokenAddress());
         entity.setRelatedId(dto.getRelatedId());
-        entity.setBlockNumber(dto.getBlockNumber());
-        entity.setStatus(dto.getStatus() != null ? TransactionLog.TxStatus.valueOf(dto.getStatus()) : null);
-        entity.setCreatedAt(dto.getCreatedAt());
+
+        // BE sẽ set type/status/blockNumber/createdAt
+        entity.setType(null);
+        entity.setStatus(null);
+        entity.setBlockNumber(null);
+        entity.setCreatedAt(null);
+
         return entity;
     }
 }
