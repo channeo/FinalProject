@@ -1,16 +1,17 @@
 import React, { useEffect, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import type { Product } from "./index";
+import "../../styles/product/style.css";
 
 const mockProducts: Product[] = [
-    { id: "1", title: "Cool NFT #1", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "2.5 $", description: "First NFT" },
-    { id: "2", title: "Cool NFT #2", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "4.1 $", description: "Second NFT" },
-    { id: "3", title: "Cool NFT #3", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "1.2 $", description: "Third NFT" },
-    { id: "4", title: "Cool NFT #4", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "3.1 $", description: "First NFT" },
-    { id: "5", title: "Cool NFT #5", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "5.3 $", description: "Second NFT" },
-    { id: "6", title: "Cool NFT #6", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "2.8 $", description: "Third NFT" },
-    { id: "7", title: "Cool NFT #7", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "5.3 $", description: "First NFT" },
-    { id: "8", title: "Cool NFT #8", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "2.8 $", description: "Second NFT" },
+    { id: "1", title: "ETH #01", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "2.5 $", category: "ETH", description: "Description for ETH #01 NFT." },
+    { id: "2", title: "ETH #02", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "4.1 $", category: "ETH", description: "Description for ETH #02 NFT." },
+    { id: "3", title: "ETH #03", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "1.2 $", category: "ETH", description: "Description for ETH #03 NFT." },
+    { id: "4", title: "ETH #04", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "3.1 $", category: "ETH", description: "Description for ETH #04 NFT." },
+    { id: "5", title: "ETH #05", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "5.3 $", category: "ETH", description: "Description for ETH #05 NFT." },
+    { id: "6", title: "ETH #06", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "2.8 $", category: "ETH", description: "Description for ETH #06 NFT." },
+    { id: "7", title: "ETH #07", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "5.3 $", category: "ETH", description: "Description for ETH #07 NFT." },
+    { id: "8", title: "ETH #08", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "2.8 $", category: "ETH", description: "Description for ETH #08 NFT." },
 ];
 
 const NFTDetail: React.FC = () => {
@@ -162,6 +163,7 @@ const NFTDetail: React.FC = () => {
                                 className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl border border-transparent text-sm font-medium text-white/70 hover:text-white hover:bg-white/5 transition"
                             >
                                 ← Back to list
+
                             </Link>
                         </div>
                     </div>

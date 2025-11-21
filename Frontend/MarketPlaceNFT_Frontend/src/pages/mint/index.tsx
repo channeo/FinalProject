@@ -1,3 +1,4 @@
+//page/mint
 import React, { useState, type ChangeEvent, type FormEvent } from "react";
 import WalletConnectedBar from "../../components/wallet/WalletConnectedBar";
 import '../../styles/mint/style.css'
@@ -9,7 +10,7 @@ interface NFTAttribute {
 
 const CreateNFTPage: React.FC = () => {
     const [file, setFile] = useState<File | null>(null);
-    const [filePreview, setFilePreview] = useState<string | null>(null);
+    const [filePreview, setFilePreview] = useState<string | null>("");
     const [name, setName] = useState<string>("");
     const [description, setDescription] = useState<string>("");
     const [putOnMarketplace, setPutOnMarketplace] = useState<boolean>(true);
@@ -26,20 +27,6 @@ const CreateNFTPage: React.FC = () => {
     const [error, setError] = useState<string | null>(null);
 
     const SERVICE_FEE = 1.75;
-
-    const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
-        if (e.target.files && e.target.files[0]) {
-            const selectedFile = e.target.files[0];
-            if (selectedFile.size > 100 * 1024 * 1024) {
-                setError("File tối đa 100MB");
-                return;
-            }
-            setFile(selectedFile);
-            const reader = new FileReader();
-            reader.onloadend = () => setFilePreview(reader.result as string);
-            reader.readAsDataURL(selectedFile);
-        }
-    };
 
     const handleAttributeChange = (index: number, field: keyof NFTAttribute, value: string) => {
         const newAttrs = [...attributes];
@@ -78,55 +65,77 @@ const CreateNFTPage: React.FC = () => {
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
                     {/* ==================== LEFT COLUMN ==================== */}
                     <div>
-                        {/* Upload File */}
-                        <div className="mb-10 ">
+                        {/* Media URL Input - THAY THẾ CHO UPLOAD FILE */}
+                        <div className="mb-10">
                             <label className="block text-lg font-semibold mb-4 text-white">
-                                Upload file <span className="text-red-500">*</span>
+                                Media URL <span className="text-red-500">*</span>
                             </label>
-                            <div className="border-2 border-dashed border-white/20 rounded-xl p-12 text-center hover:border-white/40 transition-all cursor-pointer relative group">
+                            <p className="text-sm text-white/70 mb-4">
+                                Enter a direct link to your image, video, GIF, or audio file hosted on IPFS, Arweave, Pinata, etc.
+                            </p>
+                            <div className="relative">
                                 <input
-                                    type="file"
-                                    id="file-upload"
-                                    accept="image/png,image/jpeg,image/gif,image/webp,video/mp4,audio/mp3"
-                                    onChange={handleFileChange}
-                                    className="absolute inset-0 opacity-0 cursor-pointer"
+                                    type="url"
+                                    placeholder="https://ipfs.io/ipfs/Qm... hoặc https://arweave.net/..."
+                                    value={filePreview || ""}
+                                    onChange={(e) => {
+                                        const url = e.target.value.trim();
+                                        setFilePreview(url);
+                                        // Tự động detect loại để preview đúng
+                                        if (url) {
+                                            const ext = url.split('.').pop()?.toLowerCase();
+                                            const imageExts = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg'];
+                                            const videoExts = ['mp4', 'webm', 'ogg', 'mov'];
+                                            const audioExts = ['mp3', 'wav', 'ogg', 'flac'];
+
+                                            if (imageExts.some(e => url.includes(e)) || ext && imageExts.includes(ext)) {
+                                                setFile({ type: "image/jpeg", name: url.split('/').pop() || "NFT Image" } as File);
+                                            } else if (videoExts.some(e => url.includes(e)) || ext && videoExts.includes(ext)) {
+                                                setFile({ type: "video/mp4", name: url.split('/').pop() || "NFT Video" } as File);
+                                            } else if (audioExts.some(e => url.includes(e)) || ext && audioExts.includes(ext)) {
+                                                setFile({ type: "audio/mpeg", name: url.split('/').pop() || "NFT Audio" } as File);
+                                            } else {
+                                                setFile({ type: "unknown", name: url.split('/').pop() || "NFT Media" } as File);
+                                            }
+                                        } else {
+                                            setFile(null);
+                                        }
+                                    }}
+                                    className="z-10 w-full px-4 py-3 rounded-lg bg-transparent border border-white/20 text-white placeholder-white/60 focus:border-purple-500 transition"
                                 />
-                                {filePreview ? (
-                                    <div className="relative flex items-center gap-3 bg-gray-800/60 backdrop-blur-sm rounded-lg px-4 py-3 border border-gray-700">
-                                        {/* Icon theo loại file */}
-                                        <div className="text-3xl">
-                                            {file?.type.startsWith("image/") ? "🖼️" :
-                                                file?.type.startsWith("video/") ? "🎥" :
-                                                    file?.type.startsWith("audio/") || file?.type === "audio/mpeg" ? "🎵" :
-                                                        "📎"}
-                                        </div>
-
-                                        {/* Tên file - tự động xuống dòng nếu dài */}
-                                        <p className="text-white text-base flex-1 truncate">
-                                            {file?.name}
-                                        </p>
-
-                                        {/* Nút xóa */}
-                                        <button
-                                            type="button"
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                setFile(null);
-                                                setFilePreview(null);
-                                            }}
-                                            className="w-8 h-8 bg-black/60 rounded-full flex items-center justify-center text-white hover:bg-red-600 transition text-xl"
-                                        >
-                                            ×
-                                        </button>
-                                    </div>
-                                ) : (
-                                    <>
-                                        <p className="text-white/70 text-lg mb-6">PNG, GIF, WEBP, MP4 or MP3. Max 100MB.</p>
-                                        <p className="text-2xl font-semibold text-white group-hover:text-yellow-400 transition">Choose File</p>
-                                    </>
+                                {filePreview && (
+                                    <button
+                                        onClick={() => {
+                                            setFilePreview(null);
+                                            setFile(null);
+                                        }}
+                                        className="absolute right-3 top-3.5 text-white/70 hover:text-red-400 transition"
+                                    >
+                                        ✕
+                                    </button>
                                 )}
                             </div>
+                            <p className="text-xs text-white/50 mt-2">
+                                Supported: IPFS (ipfs:// or https://gateway.pinata.cloud/ipfs/...), Arweave, HTTPS direct links
+                            </p>
                         </div>
+
+                        {/* Hiển thị preview nhỏ ngay dưới input URL (tùy chọn) */}
+                        {filePreview && (
+                            <div className="mt-4 p-4 bg-white/5 rounded-xl border border-white/10">
+                                <p className="text-sm text-white/70 mb-3">Preview from URL:</p>
+                                <div className="flex items-center gap-4">
+                                    <div className="text-4xl">
+                                        {file?.type.startsWith("image/") ? "Image" :
+                                            file?.type.startsWith("video/") ? "Video" :
+                                                file?.type.startsWith("audio/") ? "Audio" : "File"}
+                                    </div>
+                                    <div className="flex-1">
+                                        <p className="text-white text-sm truncate max-w-md">{filePreview}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
 
                         {/* Put on marketplace */}
                         <div className="flex items-center justify-between mb-8">
