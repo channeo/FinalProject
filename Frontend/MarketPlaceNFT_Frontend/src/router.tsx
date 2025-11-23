@@ -11,6 +11,7 @@ import ProductIndex from "./pages/product/index";
 import NFTDetail from "./pages/product/nftDetail";
 import MintNFTPage from './pages/mint';
 import CategoryPage from './pages/category';
+import LoginPage from './components/auth/login';
 import type { FC } from 'react';
 import { useState } from 'react';
 const AppRouter: FC = () => {
@@ -21,54 +22,55 @@ const AppRouter: FC = () => {
   const [openSendTransaction, setOpenSendTransaction] = useState(false);
 
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route
-          path="/"
-          element={
-            <>
-              <HomeView setOpenCreateModal={setOpenCreateModal} />
-              <ToolView
-                setOpenAirdrop={setOpenAirdrop}
-                setOpenContact={setOpenContact}
-                setOpenCreateModal={setOpenCreateModal}
-                setOpenSendTransaction={setOpenSendTransaction}
-                setOpenTokenMetaData={setOpenTokenMetadata}
-              />
-              <FeatureView
-                setOpenAirdrop={setOpenAirdrop}
-                setOpenCreateModal={setOpenCreateModal}
-                setOpenSendTransaction={setOpenSendTransaction}
-                setOpenTokenMetaData={setOpenTokenMetadata}
-              />
-              <OfferView />
-              <FaqView />
+    // <BrowserRouter>
+    <Routes>
+      <Route
+        path="/"
+        element={
+          <>
+            <HomeView setOpenCreateModal={setOpenCreateModal} />
+            <ToolView
+              setOpenAirdrop={setOpenAirdrop}
+              setOpenContact={setOpenContact}
+              setOpenCreateModal={setOpenCreateModal}
+              setOpenSendTransaction={setOpenSendTransaction}
+              setOpenTokenMetaData={setOpenTokenMetadata}
+            />
+            <FeatureView
+              setOpenAirdrop={setOpenAirdrop}
+              setOpenCreateModal={setOpenCreateModal}
+              setOpenSendTransaction={setOpenSendTransaction}
+              setOpenTokenMetaData={setOpenTokenMetadata}
+            />
+            <OfferView />
+            <FaqView />
 
-              {/* MODAL DYNAMIC */}
-              {openContact && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-                  <div className="w-full max-w-2xl rounded-2xl bg-slate-900 p-6">
-                    <ContactView setOpenContact={setOpenContact} />
-                  </div>
+            {/* MODAL DYNAMIC */}
+            {openContact && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+                <div className="w-full max-w-2xl rounded-2xl bg-slate-900 p-6">
+                  <ContactView setOpenContact={setOpenContact} />
                 </div>
-              )}
-              {openAirdrop && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-                  <div className="w-full max-w-2xl rounded-2xl bg-slate-900 p-6">
-                    <div>Airdrop Mod     al Here</div>
-                  </div>
+              </div>
+            )}
+            {openAirdrop && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+                <div className="w-full max-w-2xl rounded-2xl bg-slate-900 p-6">
+                  <div>Airdrop Mod     al Here</div>
                 </div>
-              )}
-            </>
-          }
-        />
-        <Route path='/home' element={<Home />} />
-        <Route path="/product" element={<ProductIndex />} />
-        <Route path="/product/:id" element={<NFTDetail />} />
-        <Route path='/mint' element={<MintNFTPage />} />
-        <Route path='/category' element={<CategoryPage />} />
-      </Routes>
-    </BrowserRouter>
+              </div>
+            )}
+          </>
+        }
+      />
+      <Route path='/home' element={<Home />} />
+      <Route path="/product" element={<ProductIndex />} />
+      <Route path="/product/:id" element={<NFTDetail />} />
+      <Route path='/mint' element={<MintNFTPage />} />
+      <Route path='/category' element={<CategoryPage />} />
+      <Route path='/login' element={<LoginPage />} />
+    </Routes>
+    // </BrowserRouter>
   );
 };
 

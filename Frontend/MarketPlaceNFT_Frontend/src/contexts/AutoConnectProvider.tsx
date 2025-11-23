@@ -31,7 +31,7 @@ export const AutoConnectProvider: React.FC<{ children: React.ReactNode }> = ({ c
       const signer = await provider.getSigner();
       const addr = await signer.getAddress();
       setAccount(addr);
-      localStorage.setItem('walletAddress', addr);
+      // localStorage.setItem('walletAddress', addr);
     } catch (error) {
       console.error('Connect failed:', error);
     }
@@ -39,7 +39,7 @@ export const AutoConnectProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
   const disconnect = () => {
     setAccount(null);
-    localStorage.removeItem('walletAddress');
+    // localStorage.removeItem('walletAddress');
   };
 
   useEffect(() => {
@@ -58,12 +58,12 @@ export const AutoConnectProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
     return () => {
       window.ethereum?.removeListener('accountsChanged', handleAccountsChanged);
-      window.ethereum?.removeListener('chainChanged', () => {});
+      window.ethereum?.removeListener('chainChanged', () => { });
     };
   }, []);
 
   return (
-    <WalletContext.Provider value={{ account, connect, disconnect , connecting}}>
+    <WalletContext.Provider value={{ account, connect, disconnect, connecting }}>
       {children}
     </WalletContext.Provider>
   );
