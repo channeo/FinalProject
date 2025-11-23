@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@formspree/react": "^2.5.1",
+    "@fortawesome/fontawesome-free": "^7.1.0",
     "@heroicons/react": "^1.0.6",
     "@metamask/detect-provider": "^2.0.0",
     "axios": "^1.6.5",
