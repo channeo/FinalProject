@@ -2,14 +2,51 @@
 import React, { useState, type ChangeEvent, type FormEvent } from "react";
 import WalletConnectedBar from "../../components/wallet/WalletConnectedBar";
 import '../../styles/mint/style.css'
-
+import {FaUpload} from 'react-icons/fa'
 interface NFTAttribute {
     trait_type: string;
     value: string;
 }
+export const uploadToPinata = async (file: File): Promise<string> => {
+    const formData = new FormData();
+    formData.append('file', file);
+    const pinataApiKey = process.env.PINATA_API_KEY ; 
+    const pinataSecretApiKey = process.env.NPINATA_SECRET_API_KEY ;
+
+    if (!pinataApiKey || !pinataSecretApiKey) {
+        throw new Error('Pinata API keys không được thiết lập!');
+    }
+
+    try {
+        const res = await fetch('https://api.pinata.cloud/pinning/pinFileToIPFS', {
+            method: 'POST',
+            headers: {
+                'pinata_api_key': pinataApiKey,
+                'pinata_secret_api_key': pinataSecretApiKey,
+            },
+            body: formData,
+        });
+
+        if (!res.ok) {
+            const errorText = await res.text();
+            throw new Error(`Lỗi upload đến Pinata: ${res.status} - ${errorText}`);
+        }
+
+        const data = await res.json();
+        if (data.IpfsHash) {
+            return `https://gateway.pinata.cloud/ipfs/${data.IpfsHash}`;
+        } else {
+            throw new Error('Không nhận được IpfsHash từ Pinata');
+        }
+    } catch (error) {
+        console.error('Lỗi upload đến Pinata:', error);
+        throw error;
+    }
+};
 
 const CreateNFTPage: React.FC = () => {
     const [filePreview, setFilePreview] = useState<string | null>("");
+    const [selectedFile, setSelectedFile] = useState<File | null>(null); // Lưu file object để upload sau
     const [mediaType, setMediaType] = useState<'image' | 'video' | 'audio' | 'unknown'>('unknown');
     const [mediaName, setMediaName] = useState<string>("");
     const [name, setName] = useState<string>("");
@@ -27,6 +64,7 @@ const CreateNFTPage: React.FC = () => {
     const [mintSuccess, setMintSuccess] = useState<boolean>(false);
     const [error, setError] = useState<string | null>(null);
     const [walletAddress, setWalletAddress] = useState<string | null>(null);
+    const [isUrlInputDisabled, setIsUrlInputDisabled] = useState<boolean>(false); // Trạng thái disable input URL
     const SERVICE_FEE = 1.75;
 
     const handleAttributeChange = (index: number, field: keyof NFTAttribute, value: string) => {
@@ -41,6 +79,7 @@ const CreateNFTPage: React.FC = () => {
     const handleMediaUrlChange = (e: ChangeEvent<HTMLInputElement>) => {
         const url = e.target.value.trim();
         setFilePreview(url);
+        setSelectedFile(null); // Không có file nếu nhập URL
 
         if (url) {
             const ext = url.split('.').pop()?.toLowerCase() || '';
@@ -65,6 +104,46 @@ const CreateNFTPage: React.FC = () => {
         }
     };
 
+    const handleFileUpload = (e: ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        // Tạo preview local từ file
+        const localPreviewUrl = URL.createObjectURL(file);
+        setFilePreview(localPreviewUrl);
+        setSelectedFile(file); // Lưu file để upload sau
+        setIsUrlInputDisabled(true); // Disable input URL
+
+        // Cập nhật mediaType và mediaName
+        const ext = file.name.split('.').pop()?.toLowerCase() || '';
+        const imageExts = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg'];
+        const videoExts = ['mp4', 'webm', 'ogg', 'mov'];
+        const audioExts = ['mp3', 'wav', 'ogg', 'flac'];
+
+        if (imageExts.includes(ext)) {
+            setMediaType('image');
+        } else if (videoExts.includes(ext)) {
+            setMediaType('video');
+        } else if (audioExts.includes(ext)) {
+            setMediaType('audio');
+        } else {
+            setMediaType('unknown');
+        }
+
+        setMediaName(file.name);
+    };
+
+    const clearPreview = () => {
+        if (filePreview && filePreview.startsWith('blob:')) {
+            URL.revokeObjectURL(filePreview); // Revoke URL local nếu là preview từ file
+        }
+        setFilePreview(null);
+        setSelectedFile(null);
+        setMediaType('unknown');
+        setMediaName("");
+        setIsUrlInputDisabled(false); // Enable input URL trở lại
+    };
+
     const handleSubmit = async (e: FormEvent) => {
         e.preventDefault();
 
@@ -80,10 +159,17 @@ const CreateNFTPage: React.FC = () => {
         setLoading(true);
 
         try {
+            let imageUrl = filePreview;
+
+            // Nếu có file (tức là từ upload), upload lên Pinata trước
+            if (selectedFile) {
+                imageUrl = await uploadToPinata(selectedFile);
+            }
+
             const metadata = {
                 name: name.trim(),
                 description: description.trim() || "",
-                image: filePreview,
+                image: imageUrl,
                 attributes: attributes.filter(a => a.trait_type && a.value)
             };
             const metadataBlob = new Blob([JSON.stringify(metadata)], { type: "application/json" });
@@ -98,7 +184,7 @@ const CreateNFTPage: React.FC = () => {
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     to: walletAddress,
-                    imageUrl: filePreview,
+                    imageUrl: imageUrl,
                     metadataUrl: metadataBase64
                 })
             });
@@ -114,7 +200,7 @@ const CreateNFTPage: React.FC = () => {
             console.error(err);
             alert("Lỗi: " + err.message);
         } finally {
-            setLoading(false);  // Sửa từ true thành false để tắt loading sau khi hoàn thành
+            setLoading(false);
         }
     };
 
@@ -142,29 +228,38 @@ const CreateNFTPage: React.FC = () => {
                     {/* ==================== LEFT COLUMN ==================== */}
                     <form onSubmit={handleSubmit}>  {/* Thêm form bao quanh left column để handleSubmit hoạt động đúng */}
                         <div>
-                            {/* Media URL Input */}
+                            {/* Media URL Input - Thêm tùy chọn upload từ local */}
                             <div className="mb-10">
                                 <label className="block text-lg font-semibold mb-4 text-white">
                                     Media URL <span className="text-red-500">*</span>
                                 </label>
                                 <p className="text-sm text-white/70 mb-4">
-                                    Enter a direct link to your image, video, GIF, or audio file hosted on IPFS, Arweave, Pinata, etc.
+                                    Enter a direct link to your image, video, GIF, or audio file hosted on IPFS, Arweave, Pinata, etc. Or upload from local.
                                 </p>
-                                <div className="relative">
+                                <div className="relative flex items-center gap-4">
                                     <input
                                         type="url"
                                         placeholder="https://ipfs.io/ipfs/Qm... hoặc https://arweave.net/..."
                                         value={filePreview || ""}
                                         onChange={handleMediaUrlChange}  
-                                        className="z-10 w-full px-4 py-3 rounded-lg bg-transparent border border-white/20 text-white placeholder-white/60 focus:border-purple-500 transition"
+                                        disabled={isUrlInputDisabled} // Disable nếu đã upload file
+                                        className={`z-10 flex-1 px-4 py-3 rounded-lg bg-transparent border border-white/20 text-white placeholder-white/60 focus:border-purple-500 transition ${isUrlInputDisabled ? 'opacity-50 cursor-not-allowed' : ''}`}
                                     />
+                                    <label className="cursor-pointer">
+                                        <input
+                                            type="file"
+                                            accept="image/*,video/*,audio/*"
+                                            onChange={handleFileUpload}
+                                            className="hidden"
+                                        />
+                                        <span className="px-4 py-3 rounded-lg bg-purple-600 text-white font-medium hover:bg-purple-700 transition">
+                                            <FaUpload className="inline mr-2" />
+                                        </span>
+                                    </label>
                                     {filePreview && (
                                         <button
-                                            onClick={() => {
-                                                setFilePreview(null);
-                                                setMediaType('unknown');
-                                                setMediaName("");
-                                            }}
+                                            type="button"
+                                            onClick={clearPreview}
                                             className="absolute right-3 top-3.5 text-white/70 hover:text-red-400 transition"
                                         >
                                             ✕
@@ -172,7 +267,7 @@ const CreateNFTPage: React.FC = () => {
                                     )}
                                 </div>
                                 <p className="text-xs text-white/50 mt-2">
-                                    Supported: IPFS (ipfs:// or https://gateway.pinata.cloud/ipfs/...), Arweave, HTTPS direct links
+                                    Supported: IPFS (ipfs:// or https://gateway.pinata.cloud/ipfs/...), Arweave, HTTPS direct links. Upload will pin to Pinata.
                                 </p>
                             </div>
 
@@ -368,30 +463,64 @@ const CreateNFTPage: React.FC = () => {
                     {/* ==================== RIGHT COLUMN - PREVIEW ==================== */}
                     <div className="lg:sticky lg:top-24 self-start w-full">
                         <h3 className="text-lg font-semibold mb-4 text-white">Preview</h3>
-                        <div className="rounded-xl overflow-hidden border border-white/10 bg-gradient-to-br from-purple-900/5 to-blue-900/5 p-12 min-h-96 flex flex-col items-center justify-center text-white/50">
+                        <div className="rounded-xl overflow-hidden border border-white/10 bg-gradient-to-br from-purple-900/5 to-blue-900/5 p-12 min-h-96 flex flex-col items-center justify-center text-white/50 relative">
+
                             {filePreview ? (
-                                <div className="relative">
-                                    {mediaType === "image" && (
-                                        <img src={filePreview} alt="preview" className="max-h-64 mx-auto object-contain rounded-lg" />
-                                    )}
-                                    {mediaType === "video" && (
-                                        <video src={filePreview} controls autoPlay loop muted className="max-h-64 mx-auto object-contain rounded-lg" />
-                                    )}
-                                    {mediaType === "audio" && (
-                                        <div className="text-6xl">🎵</div>
-                                    )}
-                                    <p className="text-white text-base flex-1 truncate">
-                                        {mediaName}
-                                    </p>
+                                <div className="relative inline-block"> {/* Wrapper để định vị nút × */}
+
+                                    {/* Nút XÓA - GÓC TRÊN BÊN TRÁI của ảnh */}
                                     <button
-                                        type="button"
-                                        onClick={() => { setFilePreview(null); setMediaType('unknown'); setMediaName(""); }}
-                                        className="absolute top-3 right-3 w-8 h-8 bg-black/60 rounded-full flex items-center justify-center text-white hover:bg-black/80">
+                                        onClick={clearPreview}
+                                        className="absolute -top-4 -left-4 z-50
+                                                bg-red-600 hover:bg-red-700 active:scale-95
+                                                text-white w-12 h-12 rounded-full 
+                                                flex items-center justify-center 
+                                                text-3xl font-bold 
+                                                shadow-2xl border-4 border-black/50
+                                                transition-all duration-200 
+                                                hover:scale-110"
+                                        title="Xóa media"
+                                    >
                                         ×
                                     </button>
+
+                                    {/* Ảnh / Video / Audio */}
+                                    {mediaType === "image" && (
+                                        <img 
+                                            src={filePreview} 
+                                            alt="NFT Preview" 
+                                            className="max-h-80 mx-auto object-contain rounded-lg shadow-2xl border-4 border-white/10" 
+                                        />
+                                    )}
+                                    {mediaType === "video" && (
+                                        <video 
+                                            src={filePreview} 
+                                            controls 
+                                            autoPlay 
+                                            loop 
+                                            muted 
+                                            className="max-h-80 mx-auto object-contain rounded-lg shadow-2xl border-4 border-white/10"
+                                        />
+                                    )}
+                                    {mediaType === "audio" && (
+                                        <div className="text-center">
+                                            <div className="text-9xl mb-6">Music</div>
+                                            <audio controls src={filePreview} className="mt-4 w-64" />
+                                        </div>
+                                    )}
+                                    {mediaType === "unknown" && (
+                                        <div className="text-9xl mb-6">File</div>
+                                    )}
+
+                                    {/* Tên file bên dưới */}
+                                    <p className="mt-6 text-white text-lg font-medium text-center truncate max-w-xs px-4">
+                                        {mediaName || "Unnamed NFT"}
+                                    </p>
                                 </div>
                             ) : (
-                                <p className="text-xl leading-tight">Upload file and choose collection to preview your brand new NFT</p>
+                                <p className="text-xl leading-tight text-center max-w-md">
+                                    Upload file hoặc dán link để xem trước NFT của bạn
+                                </p>
                             )}
                         </div>
                     </div>
