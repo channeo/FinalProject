@@ -3,8 +3,10 @@
 
 import { useState, useEffect } from 'react';
 import { LogOut } from 'lucide-react';
-
-export default function WalletConnectedBar() {
+type WalletConnectedBarProps = {
+  onConnect?: (address: string) => void;
+};
+export default function WalletConnectedBar({ onConnect }: WalletConnectedBarProps = {}) {
     const [account, setAccount] = useState<string | null>(null);
     const [chainId, setChainId] = useState<string | null>(null);
     const [isConnected, setIsConnected] = useState(false);
@@ -44,6 +46,7 @@ export default function WalletConnectedBar() {
                 const chain = await window.ethereum.request({ method: 'eth_chainId' });
                 setChainId(chain);
                 setIsConnected(true);
+                onConnect?.(accounts[0]);
             }
         } catch (error: any) {
             console.error('Connect error:', error);
@@ -72,6 +75,7 @@ export default function WalletConnectedBar() {
                     const chain = await eth.request({ method: 'eth_chainId' });
                     setChainId(chain);
                     setIsConnected(true);
+                    onConnect?.(accounts[0]);
                 }
             } catch (err) {
                 console.error('Auto check connection error:', err);
@@ -98,7 +102,7 @@ export default function WalletConnectedBar() {
         return () => {
             eth.removeAllListeners?.();
         };
-    }, []);
+    }, [[onConnect]]);
 
     // Nếu chưa kết nối → hiện button Connect
     if (!isConnected) {

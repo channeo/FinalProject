@@ -12,6 +12,7 @@
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.5",
     "@types/mocha": "^10.0.10",
+    "@types/multer": "^2.0.0",
     "@types/node": "^22.19.0",
     "chai": "^5.3.3",
     "dotenv": "^17.2.3",
@@ -24,9 +25,14 @@
   },
   "dependencies": {
     "@openzeppelin/contracts": "^5.4.0",
+    "@pinata/sdk": "^2.1.0",
     "@uniswap/v3-core": "^1.0.1",
     "@uniswap/v3-periphery": "^1.4.4",
     "axios": "^1.13.2",
-    "cors": "^2.8.5"
+    "buffer": "^6.0.3",
+    "cors": "^2.8.5",
+    "multer": "^2.0.2",
+    "nft.storage": "^7.2.0",
+    "pinata": "^2.5.1"
   }
 }

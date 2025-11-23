@@ -42,13 +42,13 @@ public class Nft {
 
     private String description;
 
-    @Column(name = "image_url")
+    @Column(name = "image_url",columnDefinition = "LONGTEXT")
     private String imageUrl;
 
 
     private String attributes;
 
-    @Column(name = "metadata_url")
+    @Column(name = "metadata_url", columnDefinition = "LONGTEXT")
     private String metadataUrl;
 
     private Double price;

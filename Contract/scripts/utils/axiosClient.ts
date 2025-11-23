@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const JAVA_URL = process.env.JAVA_BACKEND_URL!;
+const JAVA_URL = process.env.JAVA_BACKEND_URL;
 
 export const syncToJava = async (endpoint: string, data: any) => {
   try {
