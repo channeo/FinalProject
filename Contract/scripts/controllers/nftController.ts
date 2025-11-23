@@ -1,19 +1,25 @@
 import { Request, Response } from "express";
 import { mintNft } from "../services/nftService.ts";
-
+import multer from "multer";
+const upload = multer({ storage: multer.memoryStorage() }).single("image");
 export const mintController = async (req: Request, res: Response) => {
   try {
-    const { to, imageUrl, metadataUrl } = req.body;
+    const { to, name, description, imageUrl } = req.body;
+    const imageBuffer = req.file?.buffer;
+    const imageMimeType = req.file?.mimetype || "image/jpeg";
 
-    if (!to || !imageUrl || !metadataUrl) {
-      return res.status(400).json({ error: "Missing required fields" });
-    }
-
-    const result = await mintNft(to, imageUrl, metadataUrl);
+    const result = await mintNft(
+      to,
+      name,
+      description,
+      imageBuffer,       // nếu upload file → có buffer
+      imageUrl,          // nếu gửi link → có imageUrl
+      imageMimeType,
+      
+    );
 
     res.json(result);
   } catch (error: any) {
-    console.error("Mint error:", error);
     res.status(500).json({ error: error.message });
   }
 };

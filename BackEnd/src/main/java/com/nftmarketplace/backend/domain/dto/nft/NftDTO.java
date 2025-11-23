@@ -33,7 +33,7 @@ public class NftDTO {
     private Long ownerId;
     @NotNull(message = "creatorId không được để trống")
     private Long creatorId;
-
+    private String OwnerWalletAddress;
     private Set<Long> categoryIds;
 }
 

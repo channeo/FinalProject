@@ -8,13 +8,17 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.slf4j.Logger;           // thêm import này
+import org.slf4j.LoggerFactory;
 
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/nfts")
+@RequestMapping("/api")
 @RequiredArgsConstructor
+@CrossOrigin(origins = "*")
 public class NftResource {
+    private static final Logger log = LoggerFactory.getLogger(NftResource.class);
     private final NftService nftService;
 
     @PostMapping
@@ -53,6 +57,24 @@ public class NftResource {
         return ResponseEntity.ok(
                 nftService.filter(name, category, ownerWallet, minPrice, maxPrice)
         );
+    }
+    @PostMapping("sync/nft-mint")
+    public ResponseEntity<String> syncNftMint(@RequestBody NftDTO dto) {
+        try {
+            log.info("Sync NFT mint: tokenId={}, owner={}, categories={}",
+                    dto.getTokenId(), dto.getContractAddress(), dto.getCategoryIds());
+
+            // Hardcode contract nếu Node.js không gửi
+            if (dto.getContractAddress() == null || dto.getContractAddress().isBlank()) {
+                dto.setContractAddress("0x7Ac2FF9b8B4F8c0eF3dE6c8728B7BE880563bC2C"); // THAY BẰNG CONTRACT CỦA ANH
+            }
+
+            nftService.syncFromBlockchain(dto);
+            return ResponseEntity.ok("Synced NFT #" + dto.getTokenId());
+        } catch (Exception e) {
+            log.error("Sync NFT failed", e);
+            return ResponseEntity.badRequest().body("Sync failed: " + e.getMessage());
+        }
     }
 
 }
