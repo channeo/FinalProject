@@ -4,7 +4,7 @@
 import { useState, useEffect } from 'react';
 import { LogOut } from 'lucide-react';
 type WalletConnectedBarProps = {
-  onConnect?: (address: string) => void;
+    onConnect?: (address: string) => void;
 };
 export default function WalletConnectedBar({ onConnect }: WalletConnectedBarProps = {}) {
     const [account, setAccount] = useState<string | null>(null);
@@ -56,10 +56,23 @@ export default function WalletConnectedBar({ onConnect }: WalletConnectedBarProp
         }
     };
 
-    const disconnectWallet = () => {
+    const disconnectWallet = async () => {
         setAccount(null);
         setChainId(null);
         setIsConnected(false);
+        try {
+            const eth = (window as any).ethereum;
+            if (!eth) {
+                // nothing to revoke
+                return;
+            }
+            await eth.request({
+                method: 'wallet_revokePermissions',
+                params: [{ eth_accounts: {} }],
+            });
+        } catch (err) {
+            console.log('Revoke failed (có thể người dùng từ chối hoặc MetaMask cũ)', err);
+        }
     };
 
     // Tự động kiểm tra nếu đã kết nối sẵn khi reload trang

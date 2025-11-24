@@ -11,25 +11,51 @@ export interface Product {
     [k: string]: any;
 }
 
+// ----- CATEGORY MỚI (PFP, Art, Game, Music, Collectible) -----
 const mockProducts: Product[] = [
-    { id: "1", title: "ETH #01", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "2.5 $", category: "ERC-20" },
-    { id: "2", title: "ETH #02", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "4.1 $", category: "ERC-721" },
-    { id: "3", title: "ETH #03", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "1.2 $", category: "ERC-20" },
-    { id: "4", title: "ETH #04", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "3.1 $", category: "ERC-721" },
-    { id: "5", title: "ETH #05", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "5.3 $", category: "ERC-721" },
-    { id: "6", title: "ETH #06", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "2.8 $", category: "ERC-20" },
-    { id: "7", title: "ETH #07", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "5.3 $", category: "ERC-20" },
-    { id: "8", title: "ETH #08", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "2.8 $", category: "ERC-20" },
+    { id: "1", title: "Neon Ape #01", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "2.5 ETH", category: "PFP" },
+    { id: "2", title: "Cyber Punk #02", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "4.1 ETH", category: "PFP" },
+    { id: "3", title: "Abstract Waves", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "1.2 ETH", category: "Art" },
+    { id: "4", title: "Galaxy Dreams", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "3.1 ETH", category: "Art" },
+    { id: "5", title: "Racing Kart #05", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "5.3 ETH", category: "Game" },
+    { id: "6", title: "Mystic Sword", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "2.8 ETH", category: "Game" },
+    { id: "7", title: "Lo-fi Track #01", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "0.8 ETH", category: "Music" },
+    { id: "8", title: "Retro Card #08", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "2.2 ETH", category: "Collectible" },
 ];
 
 const CategoryPage: React.FC = () => {
     const [products, setProducts] = useState<Product[]>([]);
     const [query, setQuery] = useState<string>("");
-    const [selectedCategory, setSelectedCategory] = useState<"all" | "ERC-20" | "ERC-721">("all");
+    const [selectedCategory, setSelectedCategory] = useState<string>("all");
 
     useEffect(() => {
         setProducts(mockProducts);
     }, []);
+
+    // Danh sách category động dựa trên products
+    const categories = useMemo(() => {
+        const unique = Array.from(
+            new Set(
+                products
+                    .map((p) => p.category)
+                    .filter((c): c is string => Boolean(c))
+            )
+        );
+        return ["all", ...unique];
+    }, [products]);
+
+    // Tính số lượng sản phẩm theo category để hiển thị trên tab
+    const categoryCounts = useMemo(() => {
+        const counts: Record<string, number> = {};
+        counts["all"] = products.length;
+
+        products.forEach((p) => {
+            const cat = p.category || "Unknown";
+            counts[cat] = (counts[cat] || 0) + 1;
+        });
+
+        return counts;
+    }, [products]);
 
     const filtered = useMemo(() => {
         let filteredProducts = products;
@@ -52,16 +78,6 @@ const CategoryPage: React.FC = () => {
         return filteredProducts;
     }, [products, query, selectedCategory]);
 
-    // Tính số lượng sản phẩm theo category để hiển thị trên tab (tùy chọn đẹp hơn)
-    const categoryCounts = useMemo(() => {
-        const counts = {
-            all: products.length,
-            "ERC-20": products.filter(p => p.category === "ERC-20").length,
-            "ERC-721": products.filter(p => p.category === "ERC-721").length,
-        };
-        return counts;
-    }, [products]);
-
     return (
         <main
             className="pt-20 min-h-screen text-gray-100"
@@ -79,7 +95,7 @@ const CategoryPage: React.FC = () => {
                                 NFT Categories
                             </h1>
                             <p className="mt-3 text-lg text-white/70">
-                                Explore token-based collections
+                                Explore curated NFT collections by category
                             </p>
                         </div>
 
@@ -124,7 +140,7 @@ const CategoryPage: React.FC = () => {
 
                 {/* Category Tabs / Filter */}
                 <div className="flex justify-center gap-4 mb-32 flex-wrap custom-category-spacing">
-                    {(["all", "ERC-20", "ERC-721"] as const).map((cat) => (
+                    {categories.map((cat) => (
                         <button
                             key={cat}
                             onClick={() => setSelectedCategory(cat)}
@@ -134,7 +150,9 @@ const CategoryPage: React.FC = () => {
                                     : "bg-white/5 border border-white/10 text-white/80 hover:bg-white/10"
                                 }`}
                         >
-                            {cat === "all" ? `All NFTs (${categoryCounts.all})` : `${cat} (${categoryCounts[cat]})`}
+                            {cat === "all"
+                                ? `All NFTs (${categoryCounts["all"] ?? 0})`
+                                : `${cat} (${categoryCounts[cat] ?? 0})`}
                         </button>
 
                     ))}

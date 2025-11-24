@@ -1,8 +1,8 @@
 // page/mint
-import React, { useState, type ChangeEvent, type FormEvent } from "react";
+import React, { useState, type ChangeEvent, type FormEvent, useEffect } from "react";
 import WalletConnectedBar from "../../components/wallet/WalletConnectedBar";
 import '../../styles/mint/style.css'
-import {FaUpload} from 'react-icons/fa'
+import { FaUpload } from 'react-icons/fa'
 interface NFTAttribute {
     trait_type: string;
     value: string;
@@ -10,8 +10,8 @@ interface NFTAttribute {
 export const uploadToPinata = async (file: File): Promise<string> => {
     const formData = new FormData();
     formData.append('file', file);
-    const pinataApiKey = process.env.PINATA_API_KEY ; 
-    const pinataSecretApiKey = process.env.NPINATA_SECRET_API_KEY ;
+    const pinataApiKey = process.env.PINATA_API_KEY;
+    const pinataSecretApiKey = process.env.NPINATA_SECRET_API_KEY;
 
     if (!pinataApiKey || !pinataSecretApiKey) {
         throw new Error('Pinata API keys không được thiết lập!');
@@ -50,6 +50,7 @@ const CreateNFTPage: React.FC = () => {
     const [mediaType, setMediaType] = useState<'image' | 'video' | 'audio' | 'unknown'>('unknown');
     const [mediaName, setMediaName] = useState<string>("");
     const [name, setName] = useState<string>("");
+    const [category, setCategory] = useState<string>("");
     const [description, setDescription] = useState<string>("");
     const [putOnMarketplace, setPutOnMarketplace] = useState<boolean>(true);
     const [price, setPrice] = useState<string>("");
@@ -103,6 +104,10 @@ const CreateNFTPage: React.FC = () => {
             setMediaName("");
         }
     };
+
+    useEffect(() => {
+        window.scrollTo(0, 0);
+    }, []);
 
     const handleFileUpload = (e: ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
@@ -215,7 +220,7 @@ const CreateNFTPage: React.FC = () => {
         }}>
             <div className="mx-auto max-w-screen-xl px-6 py-12">
                 <h1 className="text-4xl sm:text-5xl font-extrabold text-white text-center mb-4">
-                    Create single collectible
+                    Create Token collectible
                 </h1>
                 <p className="text-center text-white/70 mb-8">Single edition on Ethereum</p>
 
@@ -241,7 +246,7 @@ const CreateNFTPage: React.FC = () => {
                                         type="url"
                                         placeholder="https://ipfs.io/ipfs/Qm... hoặc https://arweave.net/..."
                                         value={filePreview || ""}
-                                        onChange={handleMediaUrlChange}  
+                                        onChange={handleMediaUrlChange}
                                         disabled={isUrlInputDisabled} // Disable nếu đã upload file
                                         className={`z-10 flex-1 px-4 py-3 rounded-lg bg-transparent border border-white/20 text-white placeholder-white/60 focus:border-purple-500 transition ${isUrlInputDisabled ? 'opacity-50 cursor-not-allowed' : ''}`}
                                     />
@@ -256,7 +261,7 @@ const CreateNFTPage: React.FC = () => {
                                             <FaUpload className="inline mr-2" />
                                         </span>
                                     </label>
-                                    {filePreview && (
+                                    {/* {filePreview && (
                                         <button
                                             type="button"
                                             onClick={clearPreview}
@@ -264,7 +269,7 @@ const CreateNFTPage: React.FC = () => {
                                         >
                                             ✕
                                         </button>
-                                    )}
+                                    )} */}
                                 </div>
                                 <p className="text-xs text-white/50 mt-2">
                                     Supported: IPFS (ipfs:// or https://gateway.pinata.cloud/ipfs/...), Arweave, HTTPS direct links. Upload will pin to Pinata.
@@ -273,13 +278,13 @@ const CreateNFTPage: React.FC = () => {
 
                             {/* Hiển thị preview nhỏ ngay dưới input URL */}
                             {filePreview && (
-                                <div className="mt-4 p-4 bg-white/5 rounded-xl border border-white/10">
+                                <div className="mt-4 p-4 bg-white/5 rounded-xl border border-white/10 relative">
                                     <p className="text-sm text-white/70 mb-3">Preview from URL:</p>
                                     <div className="flex items-center gap-4">
                                         <div className="text-4xl">
                                             {mediaType === "image" ? "Image" :
-                                             mediaType === "video" ? "Video" :
-                                             mediaType === "audio" ? "Audio" : "File"}
+                                                mediaType === "video" ? "Video" :
+                                                    mediaType === "audio" ? "Audio" : "File"}
                                         </div>
                                         <div className="flex-1">
                                             <p className="text-white text-sm truncate max-w-md">{filePreview}</p>
@@ -327,14 +332,25 @@ const CreateNFTPage: React.FC = () => {
 
                                     <div className="p-6 mb-8 rounded-xl bg-white/5 border border-white/10">
                                         <div className="flex justify-between items-center">
-                                            <span className="text-white">Date of listing expiration</span>
+                                            {/* <span className="text-white">Date of listing expiration</span>
                                             <select className="bg-transparent text-black border border-white/20 px-4 py-2 rounded-lg z-10">
                                                 <option>1 day</option>
                                                 <option>3 days</option>
                                                 <option>7 days</option>
                                                 <option selected>30 days</option>
                                                 <option>6 months</option>
-                                            </select>
+                                            </select> */}
+                                            <label className="text-lg font-medium">Category</label>
+                                            <div className="flex items-center gap-3 z-10">
+                                                <input
+                                                    type="text"
+                                                    placeholder="Enter category"
+                                                    value={category}
+                                                    onChange={(e) => setCategory(e.target.value)}
+                                                    className="w-32 px-4 py-3 rounded-lg bg-transparent border border-white/10 text-white text-right"
+                                                />
+
+                                            </div>
                                         </div>
                                     </div>
                                 </>
@@ -453,7 +469,7 @@ const CreateNFTPage: React.FC = () => {
                             {/* Create button */}
                             <button
                                 type="submit"
-                                disabled={loading || !filePreview || !name.trim()}  
+                                disabled={loading || !filePreview || !name.trim()}
                                 className="w-full mt-12 py-5 bg-transparent border border-white/20 text-white text-xl font-bold rounded-full hover:bg-gray-900 transition transform hover:scale-105 disabled:opacity-50">
                                 {loading ? "Creating item..." : "Create item"}
                             </button>
@@ -479,26 +495,26 @@ const CreateNFTPage: React.FC = () => {
                                                 shadow-2xl border-4 border-black/50
                                                 transition-all duration-200 
                                                 hover:scale-110"
-                                        title="Xóa media"
+                                        title="remove media"
                                     >
                                         ×
                                     </button>
 
                                     {/* Ảnh / Video / Audio */}
                                     {mediaType === "image" && (
-                                        <img 
-                                            src={filePreview} 
-                                            alt="NFT Preview" 
-                                            className="max-h-80 mx-auto object-contain rounded-lg shadow-2xl border-4 border-white/10" 
+                                        <img
+                                            src={filePreview}
+                                            alt="NFT Preview"
+                                            className="max-h-80 mx-auto object-contain rounded-lg shadow-2xl border-4 border-white/10"
                                         />
                                     )}
                                     {mediaType === "video" && (
-                                        <video 
-                                            src={filePreview} 
-                                            controls 
-                                            autoPlay 
-                                            loop 
-                                            muted 
+                                        <video
+                                            src={filePreview}
+                                            controls
+                                            autoPlay
+                                            loop
+                                            muted
                                             className="max-h-80 mx-auto object-contain rounded-lg shadow-2xl border-4 border-white/10"
                                         />
                                     )}

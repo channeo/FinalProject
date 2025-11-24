@@ -37,9 +37,22 @@ export const AutoConnectProvider: React.FC<{ children: React.ReactNode }> = ({ c
     }
   };
 
-  const disconnect = () => {
+  const disconnect = async () => {
     setAccount(null);
     // localStorage.removeItem('walletAddress');
+    try {
+      const eth = (window as any).ethereum;
+      if (!eth) {
+        // nothing to revoke
+        return;
+      }
+      await eth.request({
+        method: 'wallet_revokePermissions',
+        params: [{ eth_accounts: {} }],
+      });
+    } catch (err) {
+      console.log('Revoke failed (có thể người dùng từ chối hoặc MetaMask cũ)', err);
+    }
   };
 
   useEffect(() => {

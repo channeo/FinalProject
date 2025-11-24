@@ -4,15 +4,16 @@ import type { Product } from "./index";
 import "../../styles/product/style.css";
 
 const mockProducts: Product[] = [
-    { id: "1", title: "ETH #01", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "2.5 $", category: "ETH", description: "Description for ETH #01 NFT." },
-    { id: "2", title: "ETH #02", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "4.1 $", category: "ETH", description: "Description for ETH #02 NFT." },
-    { id: "3", title: "ETH #03", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "1.2 $", category: "ETH", description: "Description for ETH #03 NFT." },
-    { id: "4", title: "ETH #04", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "3.1 $", category: "ETH", description: "Description for ETH #04 NFT." },
-    { id: "5", title: "ETH #05", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "5.3 $", category: "ETH", description: "Description for ETH #05 NFT." },
-    { id: "6", title: "ETH #06", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "2.8 $", category: "ETH", description: "Description for ETH #06 NFT." },
-    { id: "7", title: "ETH #07", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "5.3 $", category: "ETH", description: "Description for ETH #07 NFT." },
-    { id: "8", title: "ETH #08", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "2.8 $", category: "ETH", description: "Description for ETH #08 NFT." },
+    { id: "1", title: "Neon Ape #01", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "2.5 ETH", category: "PFP", description: "A futuristic neon-styled ape avatar from the exclusive PFP collection." },
+    { id: "2", title: "Cyber Punk #02", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "4.1 ETH", category: "PFP", description: "A cyberpunk-inspired character with glitch aesthetics and neon lights." },
+    { id: "3", title: "Abstract Waves", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "1.2 ETH", category: "Art", description: "An abstract art composition featuring fluid waves and digital textures." },
+    { id: "4", title: "Galaxy Dreams", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "3.1 ETH", category: "Art", description: "A cosmic dreamscape artwork inspired by deep space and star clusters." },
+    { id: "5", title: "Racing Kart #05", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "5.3 ETH", category: "Game", description: "A high-speed NFT kart from a futuristic racing universe." },
+    { id: "6", title: "Mystic Sword", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "2.8 ETH", category: "Game", description: "A legendary sword NFT infused with ancient magical power." },
+    { id: "7", title: "Lo-fi Track #01", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "5.3 ETH", category: "Music", description: "A chill lo-fi music NFT with nostalgic beats and calming melodies." },
+    { id: "8", title: "Retro Card #08", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "2.8 ETH", category: "Collectible", description: "A vintage-style digital collectible card with retro arcade vibes." },
 ];
+
 
 const NFTDetail: React.FC = () => {
     const { id } = useParams<{ id: string }>();
@@ -152,15 +153,16 @@ const NFTDetail: React.FC = () => {
 
                         {/* Actions */}
                         <div className="flex flex-wrap gap-4">
-                            <button className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl text-lg font-medium text-black bg-gradient-to-r from-amber-300 via-yellow-300 to-amber-400 shadow-[0_14px_40px_rgba(251,191,36,0.35)] hover:brightness-110 active:scale-95 transition">
+                            <button className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl border border-white/20 bg-white/5 text-sm font-medium text-white/90 hover:bg-white/10 hover:border-white/40 transition">
                                 Buy now
                             </button>
-                            <button className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl border border-white/20 bg-white/5 text-sm font-medium text-white/90 hover:bg-white/10 hover:border-white/40 transition">
+                            {/* <button className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl border border-white/20 bg-white/5 text-sm font-medium text-white/90 hover:bg-white/10 hover:border-white/40 transition">
                                 Add to wishlist
-                            </button>
+                            </button> */}
                             <Link
                                 to="/product"
-                                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl border border-transparent text-sm font-medium text-white/70 hover:text-white hover:bg-white/5 transition"
+                                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl border border-white/20 bg-white/5 text-sm font-medium text-white/90 hover:bg-white/10 hover:border-white/40 transition"
+                            // className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl border border-transparent text-sm font-medium text-white/70 hover:text-white hover:bg-white/5 transition"
                             >
                                 ← Back to list
 

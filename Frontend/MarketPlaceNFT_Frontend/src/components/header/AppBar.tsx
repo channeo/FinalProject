@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { LuMenu } from "react-icons/lu";
 import NetworkSwitcher from "../network/NetworkSwitcher";
 import { useState, useEffect } from "react";
+import { NavLink } from "react-router-dom";
 import './style.css'
 
 interface AppBarProps {
@@ -69,14 +70,20 @@ export const AppBar: FC<AppBarProps> = ({ children }) => {
             <div className="hs-collapse mx-auto mt-2 hidden grow basis-full items-center justify-center transition-all duration-300 lg:mt-0 lg:flex lg:basis-auto"
               id="mobileMenu">
               <ul id="navbar-navlist" className="navbar-nav">
-                {
-                  menu.map((list, index) => (
-                    <li className="nav-item" key={index}>
-                      <a href={list.link} className="nav-link">{list.name}</a>
-                    </li>
-                  ))
-                }
+                {menu.map((list, index) => (
+                  <li className="nav-item" key={index}>
+                    <NavLink
+                      to={list.link}
+                      className={({ isActive }) =>
+                        `nav-link${isActive ? " active" : ""}`
+                      }
+                    >
+                      {list.name}
+                    </NavLink>
+                  </li>
+                ))}
               </ul>
+
             </div>
             <NetworkSwitcher />
             {/* Conditionally render the Login button or username */}

@@ -111,13 +111,13 @@ export const Footer: FC = () => {
       <div className='border-t border-white/10 py-6'>
         <div className='md:text-start container flex h-full flex-wrap items-center justify-center gap-4 text-center md:justify-between lg:px-20 '>
           <p className='text-default-400 text-base font-medium'>
-            @Solana AI -
+            @Solana web -
             <a href='#'>
-              Design & Created{" "}
+              {" "}NFTs{" "}
               <i data-lucide="heart" className='inline h-4 w-4 fill-red-500 text-red-500' >
 
               </i>
-              by @channeo
+              Marketplace
             </a>
           </p>
           <p className='text-default-400 text-base font-medium'>
