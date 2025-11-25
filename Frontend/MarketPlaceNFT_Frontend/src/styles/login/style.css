@@ -413,3 +413,89 @@ input:focus-visible {
     height: 22px;
     filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3));
 }
+
+/* ======== Back to Home Link ======== */
+.back-to-home {
+    margin-top: 40px;
+    /* khoảng cách thoải mái với nút Sign Up / Login */
+    text-align: center;
+}
+
+.back-to-home.left {
+    position: absolute;
+    bottom: 60px;
+    /* cách đáy panel một chút */
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+}
+
+.back-to-home.right {
+    position: absolute;
+    bottom: 60px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+}
+
+.back-link {
+    color: rgba(255, 255, 255, 0.8);
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    padding: 8px 16px;
+    border-radius: 50px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.back-link:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.15);
+    text-decoration: none;
+}
+
+
+/* ============= REALTIME VALIDATION ============= */
+.input-box {
+    position: relative;
+    margin-bottom: 26px;
+    /* đủ chỗ cho chữ lỗi */
+}
+
+.input-box input {
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* Chỉ đổi viền khi có lỗi */
+.input-box.error input {
+    border-color: #ff3b6b;
+    box-shadow: 0 0 10px rgba(255, 59, 107, 0.4);
+}
+
+/* Chữ lỗi bên dưới */
+.error-text {
+    position: absolute;
+    left: 0;
+    bottom: -20px;
+    color: #ff6b9d;
+    font-size: 12.5px;
+    font-weight: 500;
+    text-shadow: 0 0 8px rgba(255, 107, 155, 0.5);
+    animation: fadeIn 0.3s ease;
+    white-space: nowrap;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

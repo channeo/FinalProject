@@ -34,12 +34,11 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-
 @CrossOrigin(origins = "*", maxAge = 3600)
 @RestController
 @RequestMapping("/api/auth")
 @RequiredArgsConstructor
-public class AuthResource{
+public class AuthResource {
 
     @Autowired
     AuthenticationManager authenticationManager;
@@ -55,29 +54,29 @@ public class AuthResource{
 
     @Autowired
     JwtUtils jwtUtils;
-    
 
     // ------------------- LOGIN -------------------
     @PostMapping("/signin")
     public ResponseEntity<?> authenticateUser(@Valid @RequestBody LoginRequest loginRequest) {
 
         Authentication authentication = authenticationManager.authenticate(
-            new UsernamePasswordAuthenticationToken(loginRequest.getEmail(), loginRequest.getPassword()));
+                new UsernamePasswordAuthenticationToken(loginRequest.getEmail(), loginRequest.getPassword()));
 
         SecurityContextHolder.getContext().setAuthentication(authentication);
         String jwt = jwtUtils.generateJwtToken(authentication);
-        
-        UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();    
-        List<String> roles = userDetails.getAuthorities().stream()
-            .map(item -> item.getAuthority())
-            .collect(Collectors.toList());
 
-        return ResponseEntity.ok(new JwtResponse(jwt, 
-                            userDetails.getId(), 
-                            userDetails.getUsername(), 
-                            userDetails.getEmail(), 
-                            roles));
+        UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
+        List<String> roles = userDetails.getAuthorities().stream()
+                .map(item -> item.getAuthority())
+                .collect(Collectors.toList());
+
+        return ResponseEntity.ok(new JwtResponse(jwt,
+                userDetails.getId(),
+                userDetails.getUsername(),
+                userDetails.getEmail(),
+                roles));
     }
+
     // ------------------- REGISTER -------------------
     @PostMapping("/signup")
     public ResponseEntity<?> registerUser(@Valid @RequestBody SignupRequest signUpRequest) {
@@ -105,41 +104,40 @@ public class AuthResource{
 
         if (strRoles == null) {
             Role userRole = roleRepository.findByName(ERole.ROLE_USER)
-                .orElseThrow(() -> new RuntimeException("Lỗi: Không tìm thấy vai trò ROLE"));
+                    .orElseThrow(() -> new RuntimeException("Lỗi: Không tìm thấy vai trò ROLE"));
             roles.add(userRole);
         } else {
             strRoles.forEach(role -> {
                 switch (role) {
-                case "admin":
-                Role adminRole = roleRepository.findByName(ERole.ROLE_ADMIN)
-                    .orElseThrow(() -> new RuntimeException("Lỗi: Không tìm thấy vai trò ROLE_ADMIN"));
-                roles.add(adminRole);
+                    case "admin":
+                        Role adminRole = roleRepository.findByName(ERole.ROLE_ADMIN)
+                                .orElseThrow(() -> new RuntimeException("Lỗi: Không tìm thấy vai trò ROLE_ADMIN"));
+                        roles.add(adminRole);
 
-                break;
-                case "mod":
-                Role modRole = roleRepository.findByName(ERole.ROLE_MODERATOR)
-                    .orElseThrow(() -> new RuntimeException("Lỗi: Không tìm thấy vai trò ROLE_MODERATOR."));
-                roles.add(modRole);
+                        break;
+                    case "mod":
+                        Role modRole = roleRepository.findByName(ERole.ROLE_MODERATOR)
+                                .orElseThrow(() -> new RuntimeException("Lỗi: Không tìm thấy vai trò ROLE_MODERATOR."));
+                        roles.add(modRole);
 
-                break;
-                case "creator":
-                Role creator = roleRepository.findByName(ERole.ROLE_CREATOR)
-                    .orElseThrow(() -> new RuntimeException("Lỗi: Không tìm thấy vai trò CREATOR."));
-                roles.add(creator);
+                        break;
+                    case "creator":
+                        Role creator = roleRepository.findByName(ERole.ROLE_CREATOR)
+                                .orElseThrow(() -> new RuntimeException("Lỗi: Không tìm thấy vai trò CREATOR."));
+                        roles.add(creator);
 
-                break;
-                default:
-                Role userRole = roleRepository.findByName(ERole.ROLE_USER)
-                    .orElseThrow(() -> new RuntimeException("Lỗi: Không tìm thấy vai trò ROLE_USER."));
-                roles.add(userRole);
+                        break;
+                    default:
+                        Role userRole = roleRepository.findByName(ERole.ROLE_USER)
+                                .orElseThrow(() -> new RuntimeException("Lỗi: Không tìm thấy vai trò ROLE_USER."));
+                        roles.add(userRole);
                 }
             });
-            }
+        }
 
-            user.setRoles(roles);
-            userRepository.save(user);
+        user.setRoles(roles);
+        userRepository.save(user);
 
-            return ResponseEntity.ok(new MessageResponse("Đăng ký thành công!"));
+        return ResponseEntity.ok(new MessageResponse("Đăng ký thành công!"));
     }
 }
-
