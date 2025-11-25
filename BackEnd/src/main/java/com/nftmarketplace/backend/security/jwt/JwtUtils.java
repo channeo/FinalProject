@@ -39,7 +39,14 @@ public class JwtUtils {
 
     
     private Key key() {
-        return Keys.hmacShaKeyFor(Decoders.BASE64.decode(jwtSecret));
+        // Nếu secret là Base64, decode nó. Nếu không, dùng trực tiếp bytes
+        try {
+            return Keys.hmacShaKeyFor(Decoders.BASE64.decode(jwtSecret.trim()));
+        } catch (IllegalArgumentException e) {
+            // Nếu không phải Base64, dùng trực tiếp string bytes
+            logger.warn("JWT secret không phải Base64, sử dụng plain text. Nên chuyển sang Base64 để bảo mật hơn.");
+            return Keys.hmacShaKeyFor(jwtSecret.trim().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        }
     }
 
 

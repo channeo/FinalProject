@@ -1,39 +1,62 @@
+// utils/axiosClient.ts
 import axios from "axios";
+import * as dotenv from "dotenv";
+dotenv.config();
 
-const JAVA_URL = process.env.JAVA_BACKEND_URL;
+const JAVA_URL = process.env.JAVA_BACKEND_URL || "http://localhost:8085";
 
-export const syncToJava = async (endpoint: string, data: any) => {
+// Tạo instance chung để tái sử dụng
+const javaApi = axios.create({
+  baseURL: JAVA_URL,
+  timeout: 30000,
+});
+
+// Hàm helper chung – quan trọng nhất!
+const requestToJava = async (
+  method: "get" | "post" | "put" | "delete",
+  endpoint: string,
+  data: any = {},
+  authHeader?: string 
+) => {
   try {
-    await axios.post(`${JAVA_URL}/${endpoint}`, data);
-    console.log("Synced to Java:", endpoint, data.tokenId || "");
+    const headers: any = {
+      "Content-Type": "application/json",
+    };
+
+    // Nếu có token từ frontend → forward sang Java
+    if (authHeader && authHeader.startsWith("Bearer ")) {
+      headers.Authorization = authHeader;
+    }
+
+    const response = await javaApi({
+      method,
+      url: endpoint.startsWith('/') ? endpoint : `/${endpoint}`,
+      data: method !== "get" ? data : undefined,
+      params: method === "get" ? data : undefined,
+      headers,
+});
+
+    return response.data;
   } catch (error: any) {
-    console.error("Lỗi sync Java:", error.message);
+    const msg = error.response?.data?.message || error.message;
+    console.error(`Lỗi ${method.toUpperCase()} Java /${endpoint}:`, msg);
+    throw error; 
   }
 };
-export const putToJava = async (endpoint: string, data: any) => {
-  try {
-    await axios.put(`${JAVA_URL}/${endpoint}`, data);
-    console.log("PUT to Java:", endpoint, data.tokenId || "");
-  }catch (error: any) {
-    console.error("Lỗi PUT Java:", error.message);
-  }
-}
-export const getFromJava = async (endpoint: string, data: any) => {
-  try {
-    const response = await axios.get(`${JAVA_URL}/${endpoint}`,data);
-    console.log("GET from Java:", endpoint);
-    return response.data;
-  }
-  catch (error: any) {
-    console.error("Lỗi GET Java:", error.message);
-  }
-}
-export const deleteFromJava = async (endpoint: string, data: any) => {
-  try {
-    await axios.delete(`${JAVA_URL}/${endpoint}`,data);
-    console.log("DELETE from Java:", endpoint);
-  }
-  catch (error: any) {
-    console.error("Lỗi DELETE Java:", error.message);
-  }
-}
+
+// Các hàm export – giờ đều hỗ trợ forward token
+export const syncToJava = async (endpoint: string, data: any, authHeader?: string) => {
+  return await requestToJava("post", endpoint, data, authHeader);
+};
+
+export const putToJava = async (endpoint: string, data: any, authHeader?: string) => {
+  return await requestToJava("put", endpoint, data, authHeader);
+};
+
+export const getFromJava = async (endpoint: string, data: any = {}, authHeader?: string) => {
+  return await requestToJava("get", endpoint, data, authHeader);
+};
+
+export const deleteFromJava = async (endpoint: string, data: any = {}, authHeader?: string) => {
+  return await requestToJava("delete", endpoint, data, authHeader);
+};

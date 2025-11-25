@@ -1,8 +1,9 @@
-// page/mint
 import React, { useState, type ChangeEvent, type FormEvent, useEffect } from "react";
 import WalletConnectedBar from "../../components/wallet/WalletConnectedBar";
 import '../../styles/mint/style.css'
 import { FaUpload } from 'react-icons/fa'
+import apiContract from "../../api/axiosInstanceForContract";
+
 interface NFTAttribute {
     trait_type: string;
     value: string;
@@ -10,8 +11,8 @@ interface NFTAttribute {
 export const uploadToPinata = async (file: File): Promise<string> => {
     const formData = new FormData();
     formData.append('file', file);
-    const pinataApiKey = process.env.PINATA_API_KEY;
-    const pinataSecretApiKey = process.env.NPINATA_SECRET_API_KEY;
+    const pinataApiKey = '056f7b11d4dbffd5f307';
+    const pinataSecretApiKey = 'ae5ec0ac746dd17b21bb85b21fc13486f0b01b328e61f6f889207d7559cf8bdf'
 
     if (!pinataApiKey || !pinataSecretApiKey) {
         throw new Error('Pinata API keys không được thiết lập!');
@@ -184,17 +185,20 @@ const CreateNFTPage: React.FC = () => {
                 reader.readAsDataURL(metadataBlob);
             });
 
-            const res = await fetch("http://localhost:3000/api/nft/mint", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
+            const token = localStorage.getItem("token");
+            const res = await apiContract.post(
+                '/api/nft/mint',
+                {
                     to: walletAddress,
                     imageUrl: imageUrl,
                     metadataUrl: metadataBase64
-                })
-            });
+                },
+                {
+                    headers: token ? { Authorization: `Bearer ${token}` } : {}
+                }
+            );
 
-            const data = await res.json();
+            const data = res.data;
 
             if (data.success) {
                 alert(`MINT THÀNH CÔNG!\nToken ID: ${data.tokenId}\nTx: https://sepolia.etherscan.io/tx/${data.txHash}`);

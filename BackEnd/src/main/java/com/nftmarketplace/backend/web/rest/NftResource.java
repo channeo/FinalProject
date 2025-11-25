@@ -58,7 +58,7 @@ public class NftResource {
                 nftService.filter(name, category, ownerWallet, minPrice, maxPrice)
         );
     }
-    @PostMapping("sync/nft-mint")
+    @PostMapping("/sync/nft-mint")
     public ResponseEntity<String> syncNftMint(@RequestBody NftDTO dto) {
         try {
             log.info("Sync NFT mint: tokenId={}, owner={}, categories={}",

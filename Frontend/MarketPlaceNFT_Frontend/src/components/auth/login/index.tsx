@@ -2,10 +2,10 @@ import React, { useState } from 'react';
 import '@fortawesome/fontawesome-free/css/all.min.css';
 import '../../../styles/login/style.css';
 import axios from 'axios';
+import api from '../../../api/axiosInstance';
 import { useNavigate, Link } from 'react-router-dom';
-import { toast, Toaster } from 'react-hot-toast'; // Optional: đẹp hơn alert
+import { toast, Toaster } from 'react-hot-toast'; 
 
-// Cấu hình base URL backend (thay bằng localhost hoặc domain thật)
 const API_URL = 'http://localhost:8085/api/auth';
 
 const LoginPage: React.FC = () => {
@@ -34,7 +34,6 @@ const LoginPage: React.FC = () => {
     const handleRegisterClick = () => setIsActive(true);
     const handleLoginClick = () => setIsActive(false);
 
-    // Kiểm tra form có hợp lệ hoàn toàn không (để bật/tắt nút Register)
     const isFormValid = () => {
         return (
             regUsername.trim().length >= 3 &&
@@ -55,7 +54,7 @@ const LoginPage: React.FC = () => {
 
         setLoading(true);
         try {
-            const response = await axios.post(`${API_URL}/signin`, {
+            const response = await api.post(`${API_URL}/signin`, {
                 email: loginEmail,
                 password: loginPassword,
             });

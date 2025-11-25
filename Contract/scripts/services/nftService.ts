@@ -5,13 +5,15 @@ import { ethers } from "ethers";
 import { NFTStorage, File } from "nft.storage";
 import * as dotenv from "dotenv";
 dotenv.config();
+// nftService.ts – thêm tham số authHeader
 export const mintNft = async (
   to: string,
   name: string,
   description: string,
-  imageBuffer?: Buffer,         
-  imageUrl?: string,        
-  imageMimeType: string = "image/jpeg"
+  imageBuffer?: Buffer,
+  imageUrl?: string,
+  imageMimeType: string = "image/jpeg",
+  authHeader?: string  // ← THÊM DÒNG NÀY
 ) => {
   const metadataUrl = await uploadToIPFS(
     name,
@@ -25,17 +27,20 @@ export const mintNft = async (
   await tx.wait();
   const tokenId = await nftContract.tokenCounter();
 
-  // Sync Java
-  await syncToJava("sync/nft-mint", {
-    tokenId: tokenId.toString(),
-    ownerAddress: to.toLowerCase(),
-    txHash: tx.hash,
-    blockNumber: (await tx.wait()).blockNumber,
-    imageUrl: imageUrl || metadataUrl,  
-    metadataUrl,
-    contractAddress: process.env.NFT_CONTRACT_ADDRESS,
-    categoryIds: [1],
-  });
+  await syncToJava(
+    "/sync/nft-mint",
+    {
+      tokenId: tokenId.toString(),
+      ownerAddress: to.toLowerCase(),
+      txHash: tx.hash,
+      blockNumber: (await tx.getBlock()).number,
+      imageUrl: imageUrl || metadataUrl,
+      metadataUrl,
+      contractAddress: process.env.NFT_CONTRACT_ADDRESS,
+      categoryIds: [1],
+    },
+    authHeader  // ← TRUYỀN VÀO ĐÂY!!!
+  );
 
   return {
     success: true,

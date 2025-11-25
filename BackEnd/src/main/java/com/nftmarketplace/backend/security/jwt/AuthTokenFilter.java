@@ -35,9 +35,10 @@ public class AuthTokenFilter extends OncePerRequestFilter {
     throws ServletException, IOException {
     try {
       String jwt = parseJwt(request);
-      logger.info("JWT token raw: '{}'", jwt);
+      logger.info("Request URI: {}, JWT token raw: '{}'", request.getRequestURI(), jwt != null ? jwt.substring(0, Math.min(20, jwt.length())) + "..." : "null");
       if (jwt != null && jwtUtils.validateJwtToken(jwt)) {
         String email = jwtUtils.getEmailFromJwtToken(jwt);
+        logger.info("JWT validated successfully, email: {}", email);
 
         UserDetails userDetails = userDetailsService.loadUserByUsername(email);
         logger.info("UserDetails loaded: {}", userDetails);
@@ -48,9 +49,16 @@ public class AuthTokenFilter extends OncePerRequestFilter {
                 userDetails.getAuthorities());
         authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
         SecurityContextHolder.getContext().setAuthentication(authentication);
+        logger.info("Authentication set in SecurityContext");
+      } else {
+        if (jwt != null) {
+          logger.warn("JWT token validation failed for URI: {}", request.getRequestURI());
+        } else {
+          logger.info("No JWT token found for URI: {}", request.getRequestURI());
+        }
       }
     } catch (Exception e) {
-      logger.error("Cannot set user authentication: {}", e);
+      logger.error("Cannot set user authentication: {}", e.getMessage(), e);
     }
 
     filterChain.doFilter(request, response);
