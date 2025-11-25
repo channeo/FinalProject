@@ -43,5 +43,14 @@ public class UserProfileService {
         return dto;
 
     }
+    public boolean updateOwnerAddress(Long userId, String newWalletAddress) {
+        return userRepository.findById(userId)
+            .map(user -> {
+                user.setWalletAddress(newWalletAddress);
+                userRepository.save(user);
+                return true;
+            })
+            .orElse(false);
+    }
 }
 
