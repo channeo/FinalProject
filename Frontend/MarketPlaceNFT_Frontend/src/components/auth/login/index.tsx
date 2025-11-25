@@ -221,13 +221,13 @@ const LoginPage: React.FC = () => {
                             <i className="fa-solid fa-lock"></i>
                         </div>
                         <div className="forget-link">
-                            <a href="#">Quên mật khẩu?</a>
+                            <a href="#">Forgot password?</a>
                         </div>
                         <button type="submit" className="login-btn" disabled={loading}>
                             {loading ? 'Đang đăng nhập...' : 'Login'}
                         </button>
 
-                        <div className="social-divider"><span>HOẶC</span></div>
+                        <div className="social-divider"><span>OR</span></div>
                         <button type="button" className="login-btn google-btn" onClick={() => toast('Chưa làm Google Login')}>
                             <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" />
                             <span>Sign in with Google</span>
@@ -323,7 +323,7 @@ const LoginPage: React.FC = () => {
                 <div className="toggle-box">
                     <div className="toggle-panel toggle-left">
                         <h1>Hello, welcome!</h1>
-                        <p>Chưa có tài khoản? Đăng ký ngay!</p>
+                        <p>Don't have an account? Sign up now!</p>
                         <button className="login-btn register-btn" onClick={handleRegisterClick}>
                             Sign Up
                         </button>
@@ -336,7 +336,7 @@ const LoginPage: React.FC = () => {
 
                     <div className="toggle-panel toggle-right">
                         <h1>Welcome Back!</h1>
-                        <p>Đã có tài khoản? Đăng nhập ngay!</p>
+                        <p>Already have an account? Sign in now!</p>
                         <button className="login-btn login-btn" onClick={handleLoginClick}>
                             Login
                         </button>
