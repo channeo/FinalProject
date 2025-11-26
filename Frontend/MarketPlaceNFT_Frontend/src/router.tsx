@@ -11,7 +11,7 @@ import ProductIndex from "./pages/product/index";
 import NFTDetail from "./pages/product/nftDetail";
 import MintNFTPage from './pages/mint';
 import CategoryPage from './pages/category';
-import LoginPage from './components/auth/login';
+import LoginPage from './pages/login';
 import type { FC } from 'react';
 import { useState } from 'react';
 const AppRouter: FC = () => {
