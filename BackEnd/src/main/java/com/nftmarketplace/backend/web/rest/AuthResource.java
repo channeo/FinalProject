@@ -81,23 +81,42 @@ public class AuthResource {
     @PostMapping("/signup")
     public ResponseEntity<?> registerUser(@Valid @RequestBody SignupRequest signUpRequest) {
         if (userRepository.existsByUsername(signUpRequest.getUsername())) {
-            return ResponseEntity.badRequest().body(new MessageResponse("Lỗi: Tên người dùng đã được sử dụng!"));
+            return ResponseEntity
+                    .badRequest()
+                    .body(new MessageResponse("Lỗi: Tên người dùng đã được sử dụng!"));
         }
 
         if (userRepository.existsByEmail(signUpRequest.getEmail())) {
-            return ResponseEntity.badRequest().body(new MessageResponse("Lỗi: Email đã được sử dụng!"));
+            return ResponseEntity
+                    .badRequest()
+                    .body(new MessageResponse("Lỗi: Email đã được sử dụng!"));
         }
 
-        if (userRepository.existsByWalletAddress(signUpRequest.getWalletAddress())) {
-            return ResponseEntity.badRequest().body(new MessageResponse("Lỗi: Địa chỉ ví đã được đăng ký!"));
+        // Lấy ví từ request – có thể null hoặc rỗng
+        String wallet = signUpRequest.getWalletAddress();
+        if (wallet != null) {
+            wallet = wallet.trim();
+        }
+
+        // CHỈ check trùng ví nếu user thực sự nhập ví
+        if (wallet != null && !wallet.isEmpty()
+                && userRepository.existsByWalletAddress(wallet)) {
+            return ResponseEntity
+                    .badRequest()
+                    .body(new MessageResponse("Lỗi: Địa chỉ ví đã được đăng ký!"));
         }
 
         // Tạo mới user
         User user = new User();
         user.setUsername(signUpRequest.getUsername());
         user.setEmail(signUpRequest.getEmail());
-        user.setWalletAddress(signUpRequest.getWalletAddress());
         user.setPasswordHash(encoder.encode(signUpRequest.getPasswordHash()));
+
+        // Ví tùy chọn: nếu có nhập thì set, còn không thì để mặc định null
+        if (wallet != null && !wallet.isEmpty()) {
+            user.setWalletAddress(wallet);
+        }
+        // không set gì → walletAddress trong entity sẽ là null
 
         Set<String> strRoles = signUpRequest.getRole();
         Set<Role> roles = new HashSet<>();
@@ -113,19 +132,16 @@ public class AuthResource {
                         Role adminRole = roleRepository.findByName(ERole.ROLE_ADMIN)
                                 .orElseThrow(() -> new RuntimeException("Lỗi: Không tìm thấy vai trò ROLE_ADMIN"));
                         roles.add(adminRole);
-
                         break;
                     case "mod":
                         Role modRole = roleRepository.findByName(ERole.ROLE_MODERATOR)
                                 .orElseThrow(() -> new RuntimeException("Lỗi: Không tìm thấy vai trò ROLE_MODERATOR."));
                         roles.add(modRole);
-
                         break;
                     case "creator":
                         Role creator = roleRepository.findByName(ERole.ROLE_CREATOR)
                                 .orElseThrow(() -> new RuntimeException("Lỗi: Không tìm thấy vai trò CREATOR."));
                         roles.add(creator);
-
                         break;
                     default:
                         Role userRole = roleRepository.findByName(ERole.ROLE_USER)
