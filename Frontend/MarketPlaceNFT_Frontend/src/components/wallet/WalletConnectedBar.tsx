@@ -3,6 +3,7 @@
 
 import { useState, useEffect } from 'react';
 import { LogOut } from 'lucide-react';
+import api from '../../api/axiosInstance';
 type WalletConnectedBarProps = {
     onConnect?: (address: string) => void;
 };
@@ -11,6 +12,41 @@ export default function WalletConnectedBar({ onConnect }: WalletConnectedBarProp
     const [chainId, setChainId] = useState<string | null>(null);
     const [isConnected, setIsConnected] = useState(false);
 
+    const updateWalletInDatabase = async (address: string) => {
+        const userJson = localStorage.getItem("user");
+        const token = localStorage.getItem("token");
+        if (!userJson) {
+            console.log("Chưa đăng nhập, không cập nhật ví");
+            return;
+        }
+
+        let userId: number;
+        try {
+            const user = JSON.parse(userJson);
+            userId = user.id; 
+            if (!userId) return;
+        } catch {
+            console.log("Lỗi parse user từ localStorage");
+            return;
+        }
+
+        try {
+            await api.put(
+            `/api/users/${userId}/walletAddress`,
+            null,
+            {
+                params: {
+                    id: userId,
+                    walletAddress: address.toLowerCase(),
+                },
+                headers: token ? { Authorization: `Bearer ${token}` } : {},
+            }
+            );
+            console.log("Đã cập nhật ví vào DB:", address);
+        } catch (err) {
+            console.error("Lỗi cập nhật ví vào DB:", err);
+        }
+        };
     const shortenAddress = (address: string) => {
         return `${address.slice(0, 6)}...${address.slice(-4)}`;
     };
@@ -47,6 +83,7 @@ export default function WalletConnectedBar({ onConnect }: WalletConnectedBarProp
                 setChainId(chain);
                 setIsConnected(true);
                 onConnect?.(accounts[0]);
+                await updateWalletInDatabase(accounts[0]);
             }
         } catch (error: any) {
             console.error('Connect error:', error);
@@ -74,8 +111,6 @@ export default function WalletConnectedBar({ onConnect }: WalletConnectedBarProp
             console.log('Revoke failed (có thể người dùng từ chối hoặc MetaMask cũ)', err);
         }
     };
-
-    // Tự động kiểm tra nếu đã kết nối sẵn khi reload trang
     useEffect(() => {
         const eth = (window as any).ethereum;
         if (!eth) return;
@@ -92,13 +127,10 @@ export default function WalletConnectedBar({ onConnect }: WalletConnectedBarProp
                 }
             } catch (err) {
                 console.error('Auto check connection error:', err);
-                // Optional: disconnectWallet();
             }
         };
 
-        checkConnection(); // vẫn có thể thêm .catch nếu muốn
-
-        // Lắng nghe sự kiện thay đổi tài khoản hoặc mạng
+        checkConnection(); 
         eth.on('accountsChanged', (accounts: string[]) => {
             if (accounts.length === 0) {
                 disconnectWallet();

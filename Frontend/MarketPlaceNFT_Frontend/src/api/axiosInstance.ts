@@ -3,7 +3,7 @@ import { toast } from 'react-hot-toast';
 
 const api = axios.create({
   baseURL: 'http://localhost:8085', 
-  timeout: 10000,
+  timeout: 40000,
 });
 
 api.interceptors.request.use(
