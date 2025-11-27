@@ -15,42 +15,45 @@ import java.util.List;
 @RequiredArgsConstructor
 public class UserProfileService {
 
-    private final UserRepository userRepository;
-    private final UserProfileQueryRepository profileQueryRepo;
-    private final NftMapper nftMapper;
+        private final UserRepository userRepository;
+        private final UserProfileQueryRepository profileQueryRepo;
+        private final NftMapper nftMapper;
 
-    public UserProfileDTO getProfile(Long userId) {
+        public UserProfileDTO getProfile(Long userId) {
 
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                User user = userRepository.findById(userId)
+                                .orElseThrow(() -> new RuntimeException("User not found"));
 
-        List<NftSummaryDTO> created = profileQueryRepo.findCreatedNfts(userId)
-                .stream().map(nftMapper::toSummary).toList();
+                List<NftSummaryDTO> created = profileQueryRepo.findCreatedNfts(userId)
+                                .stream().map(nftMapper::toSummary).toList();
 
-        List<NftSummaryDTO> owned = profileQueryRepo.findOwnedNfts(userId)
-                .stream().map(nftMapper::toSummary).toList();
+                List<NftSummaryDTO> owned = profileQueryRepo.findOwnedNfts(userId)
+                                .stream().map(nftMapper::toSummary).toList();
 
-        List<NftSummaryDTO> listed = profileQueryRepo.findListedNfts(userId)
-                .stream().map(nftMapper::toSummary).toList();
+                List<NftSummaryDTO> listed = profileQueryRepo.findListedNfts(userId)
+                                .stream().map(nftMapper::toSummary).toList();
 
-        UserProfileDTO dto = new UserProfileDTO();
-        dto.setUserId(user.getId());
-        dto.setWalletAddress(user.getWalletAddress());
-        dto.setUsername(user.getUsername());
-        dto.setCreatedNfts(created);
-        dto.setOwnedNfts(owned);
-        dto.setListedNfts(listed);
-        return dto;
+                UserProfileDTO dto = new UserProfileDTO();
+                dto.setUserId(user.getId());
+                dto.setWalletAddress(user.getWalletAddress());
+                dto.setUsername(user.getUsername());
+                dto.setBio(user.getBio());
+                dto.setAvatarUrl(user.getAvatarUrl());
+                dto.setEmail(user.getEmail());
+                dto.setCreatedNfts(created);
+                dto.setOwnedNfts(owned);
+                dto.setListedNfts(listed);
+                return dto;
 
-    }
-    public boolean updateOwnerAddress(Long userId, String newWalletAddress) {
-        return userRepository.findById(userId)
-            .map(user -> {
-                user.setWalletAddress(newWalletAddress);
-                userRepository.save(user);
-                return true;
-            })
-            .orElse(false);
-    }
+        }
+
+        public boolean updateOwnerAddress(Long userId, String newWalletAddress) {
+                return userRepository.findById(userId)
+                                .map(user -> {
+                                        user.setWalletAddress(newWalletAddress);
+                                        userRepository.save(user);
+                                        return true;
+                                })
+                                .orElse(false);
+        }
 }
-

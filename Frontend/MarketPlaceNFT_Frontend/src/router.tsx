@@ -14,6 +14,7 @@ import CategoryPage from './pages/category';
 import LoginPage from './pages/login';
 import type { FC } from 'react';
 import { useState } from 'react';
+import ProfilePage from './pages/profile';
 const AppRouter: FC = () => {
   const [openCreateModal, setOpenCreateModal] = useState(false);
   const [openTokenMetadata, setOpenTokenMetadata] = useState(false);
@@ -69,6 +70,7 @@ const AppRouter: FC = () => {
       <Route path='/mint' element={<MintNFTPage />} />
       <Route path='/category' element={<CategoryPage />} />
       <Route path='/login' element={<LoginPage />} />
+      <Route path="/profile" element={<ProfilePage />} />
     </Routes>
     // </BrowserRouter>
   );

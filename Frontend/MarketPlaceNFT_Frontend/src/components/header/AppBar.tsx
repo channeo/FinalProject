@@ -20,6 +20,7 @@ interface UserInfo {
 export const AppBar: FC<AppBarProps> = ({ children }) => {
   const [user, setUser] = useState<UserInfo | null>(null);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  // const navigate = useNavigate();
 
   useEffect(() => {
     const storedUser = localStorage.getItem("user");
@@ -40,6 +41,12 @@ export const AppBar: FC<AppBarProps> = ({ children }) => {
     localStorage.removeItem("token");
     setUser(null);
     setShowLogoutConfirm(false); // Đóng dialog sau khi logout
+
+    // navigate("/login");
+
+    setTimeout(() => {
+      window.location.reload();
+    }, 100); // Thêm độ trễ nhỏ để đảm bảo reload sau khi state được cập nhật
   };
 
   const openConfirm = () => setShowLogoutConfirm(true);
@@ -50,6 +57,7 @@ export const AppBar: FC<AppBarProps> = ({ children }) => {
     { name: "Marketplace", link: "/product" },
     { name: "Mint", link: "/mint" },
     { name: "Category", link: "/category" },
+    { name: "Profile", link: "/profile" },
   ];
 
   return (

@@ -72,42 +72,45 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
-    @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        http
-                .csrf(csrf -> csrf.disable())
-                .exceptionHandling(exception -> exception.authenticationEntryPoint(unauthorizedHandler))
-                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/**").permitAll()
-                        .requestMatchers("/api/test/**").permitAll()
-                        .requestMatchers("/api/sync/**").authenticated()
-                        .anyRequest().authenticated());
-        http.addFilterBefore(authenticationJwtTokenFilter(), UsernamePasswordAuthenticationFilter.class);
-        http.authenticationProvider(authenticationProvider());
-        return http.build();
-    }
     // @Bean
     // public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
     // http
     // .csrf(csrf -> csrf.disable())
-    // .cors(cors -> cors.configurationSource(request -> new
-    // org.springframework.web.cors.CorsConfiguration().applyPermitDefaultValues()))
-    // .authorizeHttpRequests(auth -> auth.anyRequest().permitAll()); // TẮT AUTH
-    // HOÀN TOÀN
+    // .exceptionHandling(exception ->
+    // exception.authenticationEntryPoint(unauthorizedHandler))
+    // .sessionManagement(session ->
+    // session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+    // .authorizeHttpRequests(auth -> auth
+    // .requestMatchers("/api/auth/**").permitAll()
+    // .requestMatchers("/api/test/**").permitAll()
+    // .requestMatchers("/api/sync/**").authenticated()
+    // .anyRequest().authenticated());
+    // http.addFilterBefore(authenticationJwtTokenFilter(),
+    // UsernamePasswordAuthenticationFilter.class);
+    // http.authenticationProvider(authenticationProvider());
     // return http.build();
     // }
+
+    @Bean
+    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+        http
+                .csrf(csrf -> csrf.disable())
+                .cors(cors -> cors.configurationSource(
+                        request -> new org.springframework.web.cors.CorsConfiguration().applyPermitDefaultValues()))
+                .authorizeHttpRequests(auth -> auth.anyRequest().permitAll()); // TẮT AUTH HOÀN TOÀN
+        return http.build();
+    }
+
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOriginPatterns(Arrays.asList("*")); 
+        configuration.setAllowedOriginPatterns(Arrays.asList("*"));
         configuration.setAllowedOrigins(Arrays.asList(
-            "http://localhost:3000",   
-            "http://localhost:5173"    
-        ));
-        configuration.setAllowedMethods(Arrays.asList("GET","POST","PUT","DELETE","OPTIONS"));
+                "http://localhost:3000",
+                "http://localhost:5173"));
+        configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(Arrays.asList("*"));
-        configuration.setAllowCredentials(true); 
+        configuration.setAllowCredentials(true);
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);
         return source;
