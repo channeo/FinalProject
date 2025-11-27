@@ -12,18 +12,13 @@ const LoginPage: React.FC = () => {
     const [isActive, setIsActive] = useState(false);
     const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
-
-    // Login state
     const [loginEmail, setLoginEmail] = useState('');
     const [loginPassword, setLoginPassword] = useState('');
-
-    // Register state
     const [regUsername, setRegUsername] = useState('');
     const [regEmail, setRegEmail] = useState('');
     const [regPassword, setRegPassword] = useState('');
     const [regConfirmPassword, setRegConfirmPassword] = useState('');
-    const [regWallet, setRegWallet] = useState(''); // Nếu bạn có ví thì thêm, không thì bỏ
-    // Error states cho realtime validation
+    const [regWallet, setRegWallet] = useState(''); 
     const [errors, setErrors] = useState({
         username: '',
         email: '',
@@ -167,12 +162,10 @@ const LoginPage: React.FC = () => {
                 username: regUsername.trim(),
                 email: regEmail.trim(),
                 passwordHash: regPassword,
-                ...(regWallet.trim() !== '' && { walletAddress: regWallet.trim() }),
+                walletAddress: "0x0000000000000000000000"
             });
 
             toast.success(response.data.message || 'Đăng ký thành công! Vui lòng đăng nhập');
-
-            // Tự động chuyển về form login
             setIsActive(false);
 
             // Reset form
@@ -265,17 +258,6 @@ const LoginPage: React.FC = () => {
                             />
                             <i className="fa-solid fa-envelope"></i>
                             {errors.email && <span className="error-text">{errors.email}</span>}
-                        </div>
-
-                        {/* Wallet (tùy chọn - không validate) */}
-                        <div className="input-box">
-                            <input
-                                type="text"
-                                placeholder="Wallet Address (tùy chọn)"
-                                value={regWallet}
-                                onChange={(e) => setRegWallet(e.target.value)}
-                            />
-                            <i className="fa-solid fa-wallet"></i>
                         </div>
 
                         {/* Password */}

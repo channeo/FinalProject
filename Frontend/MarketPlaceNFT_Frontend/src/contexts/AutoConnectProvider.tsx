@@ -1,7 +1,7 @@
 // src/providers/AutoConnectProvider.tsx
 import React, { useEffect, useContext, createContext, useState } from 'react';
 import { ethers } from 'ethers';
-
+import api from '../api/axiosInstance';
 interface WalletContextType {
   account: string | null;
   connect: () => Promise<void>;
@@ -31,11 +31,39 @@ export const AutoConnectProvider: React.FC<{ children: React.ReactNode }> = ({ c
       const signer = await provider.getSigner();
       const addr = await signer.getAddress();
       setAccount(addr);
-      // localStorage.setItem('walletAddress', addr);
+      updateWalletInDatabase(addr);
     } catch (error) {
       console.error('Connect failed:', error);
     }
   };
+  const updateWalletInDatabase = async (address: string) => {
+        const userJson = localStorage.getItem("user");
+        const token = localStorage.getItem("token");
+        if (!userJson) {
+            console.log("Chưa đăng nhập, không cập nhật ví");
+            return;
+        }
+
+        let userId: number;
+        try {
+            const user = JSON.parse(userJson);
+            userId = user.id; 
+            if (!userId) return;
+        } catch {
+            console.log("Lỗi parse user từ localStorage");
+            return;
+        }
+
+        try {
+            await api.put(`/api/users/${userId}/walletAddress`, 
+              { walletAddress: address.toLowerCase() },
+              { headers: { Authorization: `Bearer ${token}` } }
+            );
+            console.log("Đã cập nhật ví vào DB:", address);
+        } catch (err) {
+            console.error("Lỗi cập nhật ví vào DB:", err);
+        }
+      };
 
   const disconnect = async () => {
     setAccount(null);
