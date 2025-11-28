@@ -6,6 +6,8 @@ import com.nftmarketplace.backend.domain.dto.nft.NftSummaryDTO;
 import com.nftmarketplace.backend.domain.mapper.NftMapper;
 import com.nftmarketplace.backend.repository.jpa.UserRepository;
 import com.nftmarketplace.backend.repository.query.UserProfileQueryRepository;
+
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -43,6 +45,7 @@ public class UserProfileService {
         return dto;
 
     }
+    @Transactional
     public boolean updateOwnerAddress(Long userId, String newWalletAddress) {
         return userRepository.findById(userId)
             .map(user -> {
