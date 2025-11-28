@@ -37,34 +37,42 @@ export const AutoConnectProvider: React.FC<{ children: React.ReactNode }> = ({ c
     }
   };
   const updateWalletInDatabase = async (address: string) => {
-        const userJson = localStorage.getItem("user");
-        const token = localStorage.getItem("token");
-        if (!userJson) {
-            console.log("Chưa đăng nhập, không cập nhật ví");
-            return;
-        }
+    const userJson = localStorage.getItem("user");
+    const token = localStorage.getItem("token");
+    if (!userJson) return;
 
-        let userId: number;
-        try {
-            const user = JSON.parse(userJson);
-            userId = user.id; 
-            if (!userId) return;
-        } catch {
-            console.log("Lỗi parse user từ localStorage");
-            return;
-        }
+    let userId: number;
+    try {
+      const user = JSON.parse(userJson);
+        userId = user.id;
+      if (user.walletAddress && user.walletAddress.toLowerCase() === address.toLowerCase()) {
+        console.log("Ví đã đúng trong DB, không cần update");
+        return;
+      }
+      if (!userId) return;
+    } catch {
+      return;
+    }
 
-        try {
-            await api.put(`/api/users/${userId}/walletAddress`, 
-              { walletAddress: address.toLowerCase() },
-              { headers: { Authorization: `Bearer ${token}` } }
-            );
-            console.log("Đã cập nhật ví vào DB:", address);
-        } catch (err) {
-            console.error("Lỗi cập nhật ví vào DB:", err);
-        }
-      };
+    
 
+    try {
+      await api.put(
+        `/api/users/${userId}/walletAddress`,
+        null,
+        {
+          params: {
+            id: userId,
+            walletAddress: address.toLowerCase(),
+          },
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        }
+      );
+      console.log("ĐÃ CẬP NHẬT VÍ VÀO DB:", address);
+    } catch (err: any) {
+      console.error("Lỗi cập nhật ví:", err.response?.data || err.message);
+    }
+  };
   const disconnect = async () => {
     setAccount(null);
     // localStorage.removeItem('walletAddress');

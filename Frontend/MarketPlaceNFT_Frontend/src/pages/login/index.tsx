@@ -162,7 +162,7 @@ const LoginPage: React.FC = () => {
                 username: regUsername.trim(),
                 email: regEmail.trim(),
                 passwordHash: regPassword,
-                walletAddress: "0x0000000000000000000000"
+                walletAddress: "0x0000000000000000000"
             });
 
             toast.success(response.data.message || 'Đăng ký thành công! Vui lòng đăng nhập');

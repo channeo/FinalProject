@@ -12,6 +12,8 @@ import NFTDetail from "./pages/product/nftDetail";
 import MintNFTPage from './pages/mint';
 import CategoryPage from './pages/category';
 import LoginPage from './pages/login';
+import MarketplacePage from './pages/marketplace';
+import MyNFTsPage from './pages/nft';
 import type { FC } from 'react';
 import { useState } from 'react';
 const AppRouter: FC = () => {
@@ -56,7 +58,7 @@ const AppRouter: FC = () => {
             {openAirdrop && (
               <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
                 <div className="w-full max-w-2xl rounded-2xl bg-slate-900 p-6">
-                  <div>Airdrop Mod     al Here</div>
+                  <div>Airdrop Modal Here</div>
                 </div>
               </div>
             )}
@@ -69,6 +71,8 @@ const AppRouter: FC = () => {
       <Route path='/mint' element={<MintNFTPage />} />
       <Route path='/category' element={<CategoryPage />} />
       <Route path='/login' element={<LoginPage />} />
+      <Route path='/marketplace' element={<MarketplacePage />} />
+      <Route path='/my-nfts' element={<MyNFTsPage />} />
     </Routes>
     // </BrowserRouter>
   );
