@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import '@fortawesome/fontawesome-free/css/all.min.css';
-import '../../styles/login/style.css'
+import '../../styles/login/style.css';
 import axios from 'axios';
 import api from '../../api/axiosInstance';
 import { useNavigate, Link } from 'react-router-dom';
@@ -12,13 +12,16 @@ const LoginPage: React.FC = () => {
     const [isActive, setIsActive] = useState(false);
     const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
+
     const [loginEmail, setLoginEmail] = useState('');
     const [loginPassword, setLoginPassword] = useState('');
+
     const [regUsername, setRegUsername] = useState('');
     const [regEmail, setRegEmail] = useState('');
     const [regPassword, setRegPassword] = useState('');
     const [regConfirmPassword, setRegConfirmPassword] = useState('');
-    const [regWallet, setRegWallet] = useState(''); 
+    const [regWallet, setRegWallet] = useState('');
+
     const [errors, setErrors] = useState({
         username: '',
         email: '',
@@ -28,6 +31,12 @@ const LoginPage: React.FC = () => {
 
     const handleRegisterClick = () => setIsActive(true);
     const handleLoginClick = () => setIsActive(false);
+
+    // ==================== GOOGLE LOGIN ====================
+    const handleGoogleLogin = () => {
+        // Endpoint này phải trùng với cấu hình trong SecurityConfig
+        window.location.href = 'http://localhost:8085/oauth2/authorization/google';
+    };
 
     const isFormValid = () => {
         return (
@@ -133,7 +142,7 @@ const LoginPage: React.FC = () => {
         }));
     };
 
-    // ==================== REGISTER HANDLER (ĐÃ ĐƯỢC CẬP NHẬT) ====================
+    // ==================== REGISTER HANDLER ====================
     const handleRegister = async (e: React.FormEvent) => {
         e.preventDefault();
 
@@ -220,7 +229,11 @@ const LoginPage: React.FC = () => {
                         </button>
 
                         <div className="social-divider"><span>OR</span></div>
-                        <button type="button" className="login-btn google-btn" onClick={() => toast('Chưa làm Google Login')}>
+                        <button
+                            type="button"
+                            className="login-btn google-btn"
+                            onClick={handleGoogleLogin}
+                        >
                             <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" />
                             <span>Sign in with Google</span>
                         </button>
@@ -267,7 +280,13 @@ const LoginPage: React.FC = () => {
                                 placeholder="Password"
                                 value={regPassword}
                                 onChange={handlePasswordChange}
-                                className={errors.password ? 'error' : (regPassword && validatePassword(regPassword) === null && regPassword.length >= 8) ? 'success' : ''}
+                                className={
+                                    errors.password
+                                        ? 'error'
+                                        : (regPassword && validatePassword(regPassword) === null && regPassword.length >= 8)
+                                            ? 'success'
+                                            : ''
+                                }
                                 required
                             />
                             <i className="fa-solid fa-lock"></i>
@@ -281,7 +300,13 @@ const LoginPage: React.FC = () => {
                                 placeholder="Confirm Password"
                                 value={regConfirmPassword}
                                 onChange={handleConfirmPasswordChange}
-                                className={errors.confirmPassword ? 'error' : (regConfirmPassword && regPassword && regPassword === regConfirmPassword) ? 'success' : ''}
+                                className={
+                                    errors.confirmPassword
+                                        ? 'error'
+                                        : (regConfirmPassword && regPassword && regPassword === regConfirmPassword)
+                                            ? 'success'
+                                            : ''
+                                }
                                 required
                             />
                             <i className="fa-solid fa-lock"></i>
