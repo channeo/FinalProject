@@ -1,6 +1,7 @@
 // src/App.tsx
 import type { FC } from "react";
 import { BrowserRouter, useLocation } from "react-router-dom";
+import { Toaster } from 'react-hot-toast'; // Thư viện thông báo
 
 import { AutoConnectProvider } from '../contexts/AutoConnectProvider';
 import { NetworkConfigurationProvider } from '../contexts/NetworkConfigurationProvider';
@@ -25,6 +26,17 @@ const AppLayout: FC = () => {
       {!hideLayout && <AppBar />}
       <main className={hideLayout ? "" : "container mx-auto p-6"}>
         <AppRouter />
+        <Toaster
+          position="top-right"
+          toastOptions={{
+            duration: 4000,
+            style: {
+              background: '#1e1b4b',
+              color: '#fff',
+              border: '1px solid #6b46c1',
+            },
+          }}
+        />
       </main>
       {!hideLayout && <Footer />}
     </div>

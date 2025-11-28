@@ -1,15 +1,22 @@
 package com.nftmarketplace.backend.service;
 
 import com.nftmarketplace.backend.domain.User;
+import com.nftmarketplace.backend.domain.dto.user.ChangePasswordDTO;
+import com.nftmarketplace.backend.domain.dto.user.UpdateProfileRequest;
+import com.nftmarketplace.backend.domain.dto.user.UploadAvatarResponse;
 import com.nftmarketplace.backend.domain.dto.user.UserProfileDTO;
 import com.nftmarketplace.backend.domain.dto.nft.NftSummaryDTO;
 import com.nftmarketplace.backend.domain.mapper.NftMapper;
 import com.nftmarketplace.backend.repository.jpa.UserRepository;
 import com.nftmarketplace.backend.repository.query.UserProfileQueryRepository;
 
+import org.springframework.security.crypto.password.PasswordEncoder;
+import jakarta.validation.Valid;
+
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -20,6 +27,8 @@ public class UserProfileService {
         private final UserRepository userRepository;
         private final UserProfileQueryRepository profileQueryRepo;
         private final NftMapper nftMapper;
+        private final PasswordEncoder passwordEncoder;
+        private final FileStorageService fileStorageService;
 
         public UserProfileDTO getProfile(Long userId) {
 
@@ -59,4 +68,81 @@ public class UserProfileService {
                                 })
                                 .orElse(false);
         }
+
+        public UserProfileDTO updateProfile(Long userId, @Valid UpdateProfileRequest request) {
+                User user = userRepository.findById(userId)
+                                .orElseThrow(() -> new RuntimeException("User not found"));
+
+                // Cập nhật username (nếu có gửi lên và khác rỗng)
+                if (request.getUsername() != null && !request.getUsername().trim().isEmpty()) {
+                        String newUsername = request.getUsername().trim();
+
+                        // Chỉ kiểm tra trùng nếu username mới KHÁC với username hiện tại
+                        if (!newUsername.equals(user.getUsername())) {
+                                boolean usernameExists = userRepository.existsByUsernameAndIdNot(newUsername, userId);
+                                if (usernameExists) {
+                                        throw new RuntimeException("Username đã được sử dụng");
+                                }
+                        }
+                        user.setUsername(newUsername);
+                }
+
+                // Cập nhật bio (cho phép để trống = xóa bio)
+                if (request.getBio() != null) { // cho phép bio = "" để xóa
+                        user.setBio(request.getBio());
+                }
+
+                user = userRepository.save(user);
+
+                // Trả về profile mới nhất
+                return getProfile(user.getId());
+        }
+
+        // === Upload avatar ===
+        @Transactional
+        public UploadAvatarResponse uploadAvatar(Long userId, MultipartFile avatarFile) {
+                User user = userRepository.findById(userId)
+                                .orElseThrow(() -> new RuntimeException("User not found"));
+
+                // Lưu file và lấy URL
+                String avatarUrl = fileStorageService.saveAvatar(avatarFile, userId);
+
+                // Cập nhật database
+                user.setAvatarUrl(avatarUrl);
+                userRepository.save(user);
+
+                // Trả về response
+                UploadAvatarResponse response = new UploadAvatarResponse();
+                response.setMessage("Upload avatar thành công");
+                response.setAvatarUrl(avatarUrl);
+                return response;
+        }
+
+        // === Đổi mật khẩu ===
+        @Transactional
+        public String changePassword(Long userId, @Valid ChangePasswordDTO request) {
+                User user = userRepository.findById(userId)
+                                .orElseThrow(() -> new RuntimeException("User not found"));
+
+                // Kiểm tra mật khẩu cũ
+                if (!passwordEncoder.matches(request.getOldPassword(), user.getPasswordHash())) {
+                        throw new RuntimeException("Mật khẩu cũ không đúng");
+                }
+
+                // Kiểm tra xác nhận mật khẩu mới
+                if (!request.getNewPassword().equals(request.getConfirmNewPassword())) {
+                        throw new RuntimeException("Xác nhận mật khẩu mới không khớp");
+                }
+
+                // Kiểm tra độ dài mật khẩu (tùy bạn muốn)
+                if (request.getNewPassword().length() < 6) {
+                        throw new RuntimeException("Mật khẩu mới phải có ít nhất 6 ký tự");
+                }
+
+                user.setPasswordHash(passwordEncoder.encode(request.getNewPassword()));
+                userRepository.save(user);
+
+                return "Đã đổi mật khẩu thành công";
+        }
+
 }

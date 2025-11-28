@@ -1,15 +1,15 @@
-// ProfilePage.tsx
 import React, { useState, useEffect, type ChangeEvent } from "react";
 import { FaCamera, FaEdit, FaTimes, FaSave, FaUser, FaEnvelope, FaPen } from "react-icons/fa";
 import api from "../../api/axiosInstance";
 import DefaultAvatar from "../../assets/user_img.webp";
+import toast from "react-hot-toast";
 
 interface UserProfile {
     username: string;
     email: string;
     bio: string | null;
     avatarUrl: string | null;
-    walletAddress?: string;
+    // walletAddress?: string;
 }
 
 const ProfilePage: React.FC = () => {
@@ -17,18 +17,28 @@ const ProfilePage: React.FC = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+    const [saving, setSaving] = useState(false);
 
     const [editForm, setEditForm] = useState({
         username: "",
         bio: "",
-        currentPassword: "",
+        oldPassword: "",
         newPassword: "",
         confirmPassword: "",
     });
 
+    const [errors, setErrors] = useState({
+        username: "",
+        bio: "",
+        oldPassword: "",
+        newPassword: "",
+        confirmPassword: "",
+    });
+
+    const [avatarFile, setAvatarFile] = useState<File | null>(null);
     const [avatarPreview, setAvatarPreview] = useState<string>("");
 
-    // Lấy userId từ localStorage (lưu lúc login)
+    // Lấy userId từ localStorage
     const getCurrentUserId = (): number | null => {
         const userStr = localStorage.getItem("user");
         if (!userStr) return null;
@@ -40,9 +50,10 @@ const ProfilePage: React.FC = () => {
         }
     };
 
-    // Gọi API lấy profile
+    const userId = getCurrentUserId();
+
+    // Fetch profile
     const fetchProfile = async () => {
-        const userId = getCurrentUserId();
         if (!userId) {
             setError("Không tìm thấy thông tin người dùng. Vui lòng đăng nhập lại.");
             setLoading(false);
@@ -57,7 +68,7 @@ const ProfilePage: React.FC = () => {
             setEditForm({
                 username: data.username || "",
                 bio: data.bio || "",
-                currentPassword: "",
+                oldPassword: "",
                 newPassword: "",
                 confirmPassword: "",
             });
@@ -68,7 +79,7 @@ const ProfilePage: React.FC = () => {
                 localStorage.clear();
                 window.location.href = "/login";
             } else {
-                setError("Không thể tải thông tin cá nhân. Vui lòng thử lại.");
+                setError("Không thể tải thông tin cá nhân.");
             }
         } finally {
             setLoading(false);
@@ -82,20 +93,182 @@ const ProfilePage: React.FC = () => {
     const handleAvatarChange = (e: ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (file) {
+            setAvatarFile(file);
             const previewUrl = URL.createObjectURL(file);
             setAvatarPreview(previewUrl);
-            // TODO: sau này upload file lên backend
         }
     };
 
-    const handleSave = () => {
-        if (editForm.newPassword && editForm.newPassword !== editForm.confirmPassword) {
-            alert("Mật khẩu xác nhận không khớp!");
+    const validateUsername = (value: string) => {
+        let err = "";
+        if (value.trim().length < 3) {
+            err = "Username phải có ít nhất 3 kí tự";
+        }
+        setErrors((prev) => ({ ...prev, username: err }));
+        return !err;
+    };
+
+    const validateBio = (value: string) => {
+        let err = "";
+        if (value.length > 500) {
+            err = "Bio không được vượt quá 500 kí tự";
+        }
+        setErrors((prev) => ({ ...prev, bio: err }));
+        return !err;
+    };
+
+    const validateNewPassword = (value: string) => {
+        let err = "";
+
+        if (value) {
+            if (value.length < 6) {
+                err = "Mật khẩu mới phải có ít nhất 6 kí tự";
+            } else if (!/[A-Z]/.test(value)) {
+                err = "Mật khẩu mới phải có ít nhất 1 chữ in hoa";
+            } else if (!/[!@#$%^&*(),.?":{}|<>]/.test(value)) {
+                err = "Mật khẩu mới phải có ít nhất 1 kí tự đặc biệt";
+            } else if (/\s/.test(value)) {
+                err = "Mật khẩu mới không được chứa khoảng trắng";
+            }
+        }
+
+        setErrors((prev) => ({ ...prev, newPassword: err }));
+        return !err;
+    };
+
+    const validateConfirmPassword = (newPass: string, confirm: string) => {
+        let err = "";
+        if (newPass || confirm) {
+            if (newPass !== confirm) {
+                err = "Mật khẩu xác nhận không khớp";
+            }
+        }
+        setErrors((prev) => ({ ...prev, confirmPassword: err }));
+        return !err;
+    };
+
+    // === XỬ LÝ LƯU THAY ĐỔI ===
+    const handleSave = async () => {
+        if (!userId) return;
+
+        // Validate form trước khi gửi
+        const isUsernameValid = validateUsername(editForm.username);
+        const isBioValid = validateBio(editForm.bio);
+        const isNewPassValid = validateNewPassword(editForm.newPassword);
+        const isConfirmValid = validateConfirmPassword(
+            editForm.newPassword,
+            editForm.confirmPassword
+        );
+
+        if (!isUsernameValid || !isBioValid || !isNewPassValid || !isConfirmValid || errors.oldPassword) {
+            toast.error("Vui lòng sửa các lỗi trước khi lưu");
             return;
         }
-        // TODO: Gọi PUT /api/users/{id}/profile để lưu
-        alert("Đã lưu thành công! (sẽ làm thật sau)");
-        setIsEditModalOpen(false);
+
+        if (editForm.newPassword) {
+            if (editForm.oldPassword) {
+                if (editForm.newPassword === editForm.oldPassword) {
+                    setErrors((prev) => ({
+                        ...prev,
+                        newPassword: "Mật khẩu mới không được trùng với mật khẩu cũ",
+                    }));
+                    toast.error("Mật khẩu mới không được trùng với mật khẩu cũ");
+                    return;
+                }
+            }
+
+            if (!editForm.oldPassword) {
+                toast.error("Vui lòng nhập mật khẩu hiện tại");
+                return;
+            }
+        }
+
+        // === CHECK PROFILE CÓ THAY ĐỔI KHÔNG ===
+        const trimmedUsername = editForm.username.trim();
+        const trimmedBio = editForm.bio.trim();
+
+        const currentUsername = (profile?.username ?? "").trim();
+        const currentBio = (profile?.bio ?? "").trim();
+
+        const isAvatarChanged = !!avatarFile;
+        const isInfoChanged =
+            trimmedUsername !== currentUsername ||
+            trimmedBio !== currentBio;
+
+        const shouldUpdateProfile = isAvatarChanged || isInfoChanged;
+
+        setSaving(true);
+
+        try {
+            let didUpdateProfile = false;
+            let didChangePassword = false;
+            let uploadedAvatarUrl = profile?.avatarUrl || null;
+
+            // 1. Upload avatar (nếu có)
+            if (avatarFile) {
+                const formData = new FormData();
+                formData.append("avatar", avatarFile);
+
+                const uploadRes = await api.post(`/api/users/${userId}/avatar`, formData);
+                uploadedAvatarUrl = uploadRes.data.avatarUrl;
+                didUpdateProfile = true;
+                toast.success("Upload avatar thành công!");
+            }
+
+            // 2. Cập nhật username + bio NẾU CÓ THAY ĐỔI
+            if (shouldUpdateProfile) {
+                await api.put(`/api/users/${userId}/profile`, {
+                    username: trimmedUsername,
+                    bio: trimmedBio === "" ? "" : trimmedBio,
+                });
+                didUpdateProfile = true;
+            }
+
+            // 3. Đổi mật khẩu (nếu có)
+            if (editForm.newPassword && editForm.oldPassword) {
+                await api.post(`/api/users/${userId}/change-password`, {
+                    oldPassword: editForm.oldPassword,
+                    newPassword: editForm.newPassword,
+                    confirmNewPassword: editForm.confirmPassword,
+                });
+                didChangePassword = true;
+            }
+
+            // Chỉ fetch lại profile khi có thay đổi gì đó
+            if (didUpdateProfile || didChangePassword) {
+                await fetchProfile();
+            }
+
+            // === TOAST TÙY THEO HÀNH ĐỘNG ===
+            if (didUpdateProfile) {
+                toast.success("Cập nhật profile thành công!");
+            }
+            if (didChangePassword) {
+                toast.success("Đổi mật khẩu thành công!");
+            }
+
+            setIsEditModalOpen(false);
+            setAvatarFile(null);
+            setAvatarPreview(""); // clear preview
+
+        } catch (err: any) {
+            // toast.error(err.response?.data?.message || "Có lỗi xảy ra");
+            const message = err.response?.data?.message || "Có lỗi xảy ra";
+            if (
+                message.toLowerCase().includes("mật khẩu hiện tại") ||
+                message.toLowerCase().includes("mật khẩu cũ") ||
+                message.toLowerCase().includes("old password")
+            ) {
+                setErrors((prev) => ({
+                    ...prev,
+                    oldPassword: message,
+                }));
+            } else {
+                toast.error(message);
+            }
+        } finally {
+            setSaving(false);
+        }
     };
 
     if (loading) {
@@ -114,7 +287,9 @@ const ProfilePage: React.FC = () => {
         );
     }
 
-    const displayAvatar = avatarPreview || profile?.avatarUrl || DefaultAvatar;
+    const displayAvatar = avatarPreview || (profile?.avatarUrl
+        ? `http://localhost:8085${profile.avatarUrl}`
+        : DefaultAvatar);
 
     return (
         <main
@@ -132,7 +307,6 @@ const ProfilePage: React.FC = () => {
 
                 <div className="bg-white/5 backdrop-blur-xl rounded-3xl border border-white/10 shadow-2xl overflow-hidden">
                     <div className="grid grid-cols-1 lg:grid-cols-3">
-                        {/* AVATAR */}
                         <div className="relative bg-gradient-to-br from-purple-900/40 via-black/80 to-blue-900/40 p-8 lg:p-12 flex flex-col items-center justify-center">
                             <div className="relative group justify-center">
                                 <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-purple-600/50 to-pink-600/50 blur-3xl scale-95 group-hover:scale-110 transition-transform duration-700"></div>
@@ -146,7 +320,6 @@ const ProfilePage: React.FC = () => {
                             <p className="text-2xl text-purple-400">@{profile.username.toLowerCase()}</p>
                         </div>
 
-                        {/* THÔNG TIN */}
                         <div className="lg:col-span-2 p-10 lg:p-16">
                             <div className="max-w-2xl mx-auto space-y-10">
                                 <div>
@@ -216,7 +389,7 @@ const ProfilePage: React.FC = () => {
                                 <div className="flex flex-col items-center">
                                     <label className="relative cursor-pointer group">
                                         <img
-                                            src={avatarPreview || displayAvatar}
+                                            src={avatarPreview || (profile?.avatarUrl ? `http://localhost:8085${profile.avatarUrl}` : DefaultAvatar)}
                                             alt="Preview"
                                             className="w-32 h-32 rounded-full object-cover border-4 border-purple-500 shadow-xl"
                                         />
@@ -225,42 +398,115 @@ const ProfilePage: React.FC = () => {
                                         </div>
                                         <input type="file" accept="image/*" onChange={handleAvatarChange} className="hidden" />
                                     </label>
-                                    <p className="mt-4 text-white/70 text-sm">Nhấp để đổi avatar</p>
+                                    <p className="mt-4 text-white/70 text-sm">Nhấp để đổi avatar (chưa hỗ trợ)</p>
                                 </div>
 
                                 <div className="md:col-span-2 space-y-6">
                                     <input
                                         type="text"
                                         value={editForm.username}
-                                        onChange={(e) => setEditForm({ ...editForm, username: e.target.value })}
-                                        className="w-full px-5 py-3.5 bg-white/10 border border-white/20 rounded-xl text-white placeholder-white/50 focus:border-purple-400 focus:outline-none transition text-lg"
+                                        onChange={(e) => {
+                                            const value = e.target.value;
+                                            setEditForm((prev) => ({ ...prev, username: value }));
+                                            validateUsername(value);
+                                        }}
+                                        className={`w-full px-5 py-3 bg-white/10 border rounded-xl text-white placeholder-white/50 focus:outline-none transition text-lg ${errors.username ? "border-red-500" : "border-white/20 focus:border-purple-400"
+                                            }`}
                                         placeholder="Tên người dùng"
                                     />
+
+                                    {errors.username && (
+                                        <p className="mt-[1px] text-xs" style={{ color: "#f87171" }}>{errors.username}</p>
+                                    )}
+
 
                                     <textarea
                                         rows={4}
                                         value={editForm.bio}
-                                        onChange={(e) => setEditForm({ ...editForm, bio: e.target.value })}
-                                        className="w-full px-5 py-3.5 bg-white/10 border border-white/20 rounded-xl text-white placeholder-white/50 focus:border-purple-400 focus:outline-none transition resize-none text-base"
+                                        onChange={(e) => {
+                                            const value = e.target.value;
+                                            setEditForm((prev) => ({ ...prev, bio: value }));
+                                            validateBio(value);
+                                        }}
+                                        className={`w-full px-5 py-3 bg-white/10 border rounded-xl text-white placeholder-white/50 focus:outline-none resize-none transition ${errors.bio ? "border-red-500" : "border-white/20 focus:border-purple-400"
+                                            }`}
                                         placeholder="Tiểu sử..."
                                     />
+
+                                    {errors.bio && (
+                                        <p className="mt-1 text-xs" style={{ color: "#f87171" }}>{errors.bio}</p>
+                                    )}
+
 
                                     <div className="pt-4 border-t border-white/10">
                                         <p className="text-white/70 text-sm mb-3">Đổi mật khẩu (để trống nếu không đổi)</p>
                                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                                            <input type="password" placeholder="Mật khẩu hiện tại" className="px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white text-sm" />
-                                            <input type="password" placeholder="Mật khẩu mới" className="px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white text-sm" />
-                                            <input type="password" placeholder="Xác nhận" className="px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white text-sm" />
+                                            <input
+                                                type="password"
+                                                placeholder="Mật khẩu hiện tại"
+                                                value={editForm.oldPassword}
+                                                onChange={(e) => {
+                                                    setEditForm((prev) => ({ ...prev, oldPassword: e.target.value }));
+                                                    setErrors((prev) => ({ ...prev, oldPassword: "" }));
+                                                }}
+                                                className={`px-4 py-3 bg-white/10 border rounded-lg text-white text-sm focus:outline-none transition ${errors.oldPassword ? "border-red-500" : "border-white/20 focus:border-purple-400"
+                                                    }`}
+                                            />
+                                            {errors.oldPassword && (
+                                                <p className="mt-[1px] text-xs" style={{ color: "#f87171" }}>{errors.oldPassword}</p>
+                                            )}
+
+                                            <input
+                                                type="password"
+                                                value={editForm.newPassword}
+                                                onChange={(e) => {
+                                                    const v = e.target.value;
+                                                    setEditForm((prev) => ({ ...prev, newPassword: v }));
+
+                                                    validateNewPassword(v);
+                                                    if (editForm.confirmPassword) {
+                                                        validateConfirmPassword(v, editForm.confirmPassword);
+                                                    }
+                                                }}
+                                                onBlur={(e) => validateNewPassword(e.target.value)}
+                                                className={`px-4 py-3 bg-white/10 border rounded-lg text-white text-sm focus:outline-none transition ${errors.newPassword ? "border-red-500" : "border-white/20 focus:border-purple-400"
+                                                    }`}
+                                                placeholder="Mật khẩu mới"
+                                            />
+
+                                            {errors.newPassword && (
+                                                <p className="mt-[1px] text-xs" style={{ color: "#f87171" }}>{errors.newPassword}</p>
+                                            )}
+
+
+                                            <input
+                                                type="password"
+                                                value={editForm.confirmPassword}
+                                                onChange={(e) => {
+                                                    const v = e.target.value;
+                                                    setEditForm((prev) => ({ ...prev, confirmPassword: v }));
+                                                    validateConfirmPassword(editForm.newPassword, v);
+                                                }}
+                                                className={`px-4 py-3 bg-white/10 border rounded-lg text-white text-sm focus:outline-none transition ${errors.confirmPassword ? "border-red-500" : "border-white/20 focus:border-purple-400"
+                                                    }`}
+                                                placeholder="Xác nhận mật khẩu"
+                                            />
+
+                                            {errors.confirmPassword && (
+                                                <p className="mt-[1px] text-xs" style={{ color: "#f87171" }}>{errors.confirmPassword}</p>
+                                            )}
+
+
                                         </div>
                                     </div>
 
                                     <div className="flex gap-4 pt-4">
                                         <button
                                             onClick={handleSave}
-                                            className="flex-1 py-3.5 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-semibold rounded-xl transition flex items-center justify-center gap-2"
+                                            disabled={saving}
+                                            className="flex-1 py-3.5 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 disabled:opacity-70 text-white font-semibold rounded-xl transition flex items-center justify-center gap-2"
                                         >
-                                            <FaSave className="text-lg" />
-                                            Lưu thay đổi
+                                            {saving ? "Đang lưu..." : <><FaSave className="text-lg" /> Lưu thay đổi</>}
                                         </button>
                                         <button
                                             onClick={() => setIsEditModalOpen(false)}
