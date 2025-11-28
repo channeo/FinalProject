@@ -1,30 +1,75 @@
+// src/controllers/marketController.ts
 import { Request, Response } from "express";
-import { listForSale, cancelListing } from "../services/marketServices.ts";
-import multer from "multer";
-const upload = multer({ storage: multer.memoryStorage() }).single("image");
-export const ListForSaleController = async (req: Request, res: Response) => {
+import {
+  listForSale,
+  cancelListing,
+  buyNFT,
+  getActiveListings,
+  getMyNFTs,
+} from "../services/marketServices.ts";
+
+export const listForSaleController = async (req: Request, res: Response) => {
+  const authHeader = req.headers.authorization;
+  const walletAddress = (req as any).walletAddress;
+
   try {
-    const { to, name, description, imageUrl } = req.body;
-    const {tokenId, price, durationHours,walletAddress} = req.body;
     const result = await listForSale(
-      tokenId,
-      price,
-      durationHours,
-      walletAddress
+      Number(req.body.tokenId),
+      Number(req.body.price),
+      req.body.durationHours,
+      walletAddress,
+      authHeader
     );
     res.json(result);
-  } catch (error: any) {
-    res.status(500).json({ error: error.message });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
   }
 };
-export const CancelListingController = async (req: Request, res: Response) => {
-    try {
-        const {tokenId} = req.body;
-        const result = await cancelListing(
-            tokenId
-        );
-        res.json(result);
-    }catch (error: any) {
-        res.status(500).json({ error: error.message });
-    }
-}
+
+export const buyNFTController = async (req: Request, res: Response) => {
+  const authHeader = req.headers.authorization;
+  const buyerAddress = (req as any).walletAddress;
+
+  try {
+    const result = await buyNFT(
+      Number(req.body.tokenId),
+      Number(req.body.price),
+      buyerAddress,
+      authHeader
+    );
+    res.json(result);
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
+export const cancelListingController = async (req: Request, res: Response) => {
+  const authHeader = req.headers.authorization;
+  const walletAddress = (req as any).walletAddress;
+
+  try {
+    const result = await cancelListing(Number(req.body.tokenId), walletAddress, authHeader);
+    res.json(result);
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
+export const getActiveListingsController = async (req: Request, res: Response) => {
+  try {
+    const listings = await getActiveListings(req.headers.authorization);
+    res.json(listings);
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
+export const getMyNFTsController = async (req: Request, res: Response) => {
+  try {
+    const { owner } = req.query;
+    const nfts = await getMyNFTs(owner as string, req.headers.authorization);
+    res.json({ nfts });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+};

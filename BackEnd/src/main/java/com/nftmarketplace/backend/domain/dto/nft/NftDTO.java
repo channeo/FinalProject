@@ -1,5 +1,6 @@
 package com.nftmarketplace.backend.domain.dto.nft;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -33,7 +34,11 @@ public class NftDTO {
     private Long ownerId;
     @NotNull(message = "creatorId không được để trống")
     private Long creatorId;
-    private String OwnerWalletAddress;
+    
+    // Map ownerAddress từ JSON sang ownerWalletAddress trong Java
+    @JsonProperty("ownerAddress")
+    private String ownerWalletAddress;
+    
     private Set<Long> categoryIds;
 }
 

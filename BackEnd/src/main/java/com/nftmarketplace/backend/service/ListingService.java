@@ -11,9 +11,12 @@ import com.nftmarketplace.backend.repository.jpa.UserRepository;
 import com.nftmarketplace.backend.repository.query.ListingQueryRepositoryImpl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -27,6 +30,7 @@ public class ListingService {
     private final ListingQueryRepositoryImpl listingQueryRepository;
 
     // CREATE
+    @Transactional
     public ListingDTO create(ListingDTO dto) {
         Nft nft = nftRepository.findById(dto.getNftId())
                 .orElseThrow(() -> new RuntimeException("NFT not found"));
@@ -44,7 +48,7 @@ public class ListingService {
         return listingRepository.findAll()
                 .stream()
                 .map(listingMapper::toDto)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     // GET BY ID
@@ -55,10 +59,10 @@ public class ListingService {
     }
 
     // UPDATE
+    @Transactional
     public ListingDTO update(Long id, ListingDTO dto) {
         Listing listing = listingRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Listing not found"));
-
 
         Nft nft = nftRepository.findById(dto.getNftId())
                 .orElseThrow(() -> new RuntimeException("NFT not found"));
@@ -86,8 +90,6 @@ public class ListingService {
             listing.setStatus(newStatus);
         }
 
-
-
         Listing saved = listingRepository.save(listing);
         return listingMapper.toDto(saved);
     }
@@ -98,6 +100,7 @@ public class ListingService {
             throw new RuntimeException("Listing not found");
         listingRepository.deleteById(id);
     }
+
     public List<ListingDTO> filter(String nftName,
                                    String sellerWallet,
                                    String status,
@@ -108,4 +111,99 @@ public class ListingService {
                 .map(listingMapper::toDto)
                 .toList();
     }
+
+    // THÊM: Lấy tất cả listing đang bán (active)
+    public List<ListingDTO> getActiveListings() {
+        return listingRepository.findByStatus(Listing.Status.active)
+                .stream()
+                .map(listingMapper::toDto)
+                .collect(Collectors.toList());
+    }
+
+    // THÊM: Hủy bán NFT
+    @Transactional
+    public void cancelListing(Long id) {
+        Listing listing = listingRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Listing not found"));
+
+        if (listing.getStatus() != Listing.Status.active) {
+            throw new RuntimeException("Chỉ có thể hủy listing đang active");
+        }
+
+        listing.setStatus(Listing.Status.cancelled);
+        listing.setSoldAt(null); // reset nếu có
+        listingRepository.save(listing);
+    }
+
+    // THÊM: Hoàn tất mua NFT
+    @Transactional
+    public void completePurchase(Long listingId, String buyerWallet, String txHash) {
+        Listing listing = listingRepository.findById(listingId)
+                .orElseThrow(() -> new RuntimeException("Listing not found"));
+
+        if (listing.getStatus() != Listing.Status.active) {
+            throw new RuntimeException("Listing không còn active");
+        }
+
+        User buyer = userRepository.findByWalletAddress(buyerWallet.toLowerCase())
+                .orElseGet(() -> {
+                    User newBuyer = new User();
+                    newBuyer.setWalletAddress(buyerWallet.toLowerCase());
+                    newBuyer.setCreatedAt(LocalDateTime.now());
+                    return userRepository.save(newBuyer);
+                });
+
+        listing.setStatus(Listing.Status.sold);
+        listing.setSoldAt(LocalDateTime.now());
+        //listing.setTxHash(txHash);
+
+        Nft nft = listing.getNft();
+        nft.setOwner(buyer);
+        nft.setIsForSale(false);
+        nftRepository.save(nft);
+
+        listingRepository.save(listing);
+    }
+
+    // THÊM: Kiểm tra listing có tồn tại và active không
+    public boolean isListingActive(Long tokenId) {
+        return listingRepository.findByNftTokenIdAndStatus(tokenId, Listing.Status.active).isPresent();
+    }
+
+    // THÊM: Lấy listing theo tokenId (nếu cần)
+    public Optional<ListingDTO> getByTokenId(Long tokenId) {
+        return listingRepository.findByNftTokenId(tokenId)
+                .map(listingMapper::toDto);
+    }
+    @Transactional
+public void cancelListingByTokenId(Long tokenId) {
+    Listing listing = listingRepository.findByNftTokenIdAndStatus(tokenId, Listing.Status.active)
+            .orElseThrow(() -> new RuntimeException("Không tìm thấy listing active cho tokenId: " + tokenId));
+    listing.setStatus(Listing.Status.cancelled);
+    listingRepository.save(listing);
+}
+
+public ListingDTO createListingFromBlockchain(Long tokenId, String sellerWallet, 
+                                            Double price, Long expireTime, String txHash) {
+    Nft nft = nftRepository.findByTokenId(tokenId)
+            .orElseThrow(() -> new RuntimeException("NFT not found: " + tokenId));
+
+    User seller = userRepository.findByWalletAddress(sellerWallet.toLowerCase())
+            .orElseThrow(() -> new RuntimeException("Seller not found: " + sellerWallet));
+
+    Listing listing = new Listing();
+    listing.setNft(nft);
+    listing.setSeller(seller);
+    listing.setPrice(price);
+    listing.setCurrency("ETH");
+    listing.setStatus(Listing.Status.active);
+    listing.setListedAt(LocalDateTime.now());
+    listing.setSoldAt(LocalDateTime.ofInstant(
+            java.time.Instant.ofEpochSecond(expireTime), 
+            java.time.ZoneOffset.UTC));
+    //listing.setTxHash(txHash);
+
+    Listing saved = listingRepository.save(listing);
+    return listingMapper.toDto(saved);
+}
 }

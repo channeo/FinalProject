@@ -76,5 +76,18 @@ public class NftResource {
             return ResponseEntity.badRequest().body("Sync failed: " + e.getMessage());
         }
     }
+    @GetMapping("/nft/owner/{ownerWallet}")
+    public ResponseEntity<List<NftSummaryDTO>> getNftsByOwnerWallet(
+            @PathVariable String ownerWallet) {
+        
+        log.info("Lấy NFT của wallet: {}", ownerWallet);
+        List<NftSummaryDTO> nfts = nftService.getNftsByOwnerWallet(ownerWallet.toLowerCase().trim());
+        return ResponseEntity.ok(nfts);
+    }
+
+    @GetMapping("/nft/my-nfts")
+    public ResponseEntity<List<NftSummaryDTO>> getMyNfts(@RequestParam String owner) {
+        return getNftsByOwnerWallet(owner); // reuse
+    }
 
 }

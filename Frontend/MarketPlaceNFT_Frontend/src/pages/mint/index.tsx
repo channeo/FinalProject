@@ -3,6 +3,7 @@ import WalletConnectedBar from "../../components/wallet/WalletConnectedBar";
 import '../../styles/mint/style.css'
 import { FaUpload } from 'react-icons/fa'
 import apiContract from "../../api/axiosInstanceForContract";
+import { useWallet } from "../../contexts/AutoConnectProvider";
 
 interface NFTAttribute {
     trait_type: string;
@@ -68,6 +69,7 @@ const CreateNFTPage: React.FC = () => {
     const [walletAddress, setWalletAddress] = useState<string | null>(null);
     const [isUrlInputDisabled, setIsUrlInputDisabled] = useState<boolean>(false); // Trạng thái disable input URL
     const SERVICE_FEE = 1.75;
+    const {account} = useWallet();
 
     const handleAttributeChange = (index: number, field: keyof NFTAttribute, value: string) => {
         const newAttrs = [...attributes];
@@ -152,6 +154,7 @@ const CreateNFTPage: React.FC = () => {
 
     const handleSubmit = async (e: FormEvent) => {
         e.preventDefault();
+        const user = localStorage.getItem("users");
 
         if (!walletAddress) {
             alert("Vui lòng kết nối ví MetaMask trước!");
@@ -189,9 +192,9 @@ const CreateNFTPage: React.FC = () => {
             const res = await apiContract.post(
                 '/api/nft/mint',
                 {
-                    to: walletAddress,
+                    to: account,     
                     imageUrl: imageUrl,
-                    metadataUrl: metadataBase64
+                    metadataUrl: metadataBase64,
                 },
                 {
                     headers: token ? { Authorization: `Bearer ${token}` } : {}

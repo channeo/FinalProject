@@ -2,17 +2,19 @@ package com.nftmarketplace.backend.security.Impl;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.oauth2.core.user.OAuth2User;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.nftmarketplace.backend.domain.User;
 
-public class UserDetailsImpl implements UserDetails {
+public class UserDetailsImpl implements UserDetails, OAuth2User {
     private static final long serialVersionUID = 1L;
 
     private Long id;
@@ -25,6 +27,8 @@ public class UserDetailsImpl implements UserDetails {
     private String password;
 
     private Collection<? extends GrantedAuthority> authorities;
+
+    private Map<String, Object> attributes;
 
     public UserDetailsImpl(Long id, String username, String email, String password,
         Collection<? extends GrantedAuthority> authorities) {
@@ -46,6 +50,26 @@ public class UserDetailsImpl implements UserDetails {
             user.getEmail(),
             user.getPasswordHash(), 
             authorities);
+    }
+
+    public static UserDetailsImpl build(User user, Map<String, Object> attributes) {
+        UserDetailsImpl userDetails = UserDetailsImpl.build(user);
+        userDetails.setAttributes(attributes);
+        return userDetails;
+    }
+
+    public void setAttributes(Map<String, Object> attributes) {
+        this.attributes = attributes;
+    }
+
+    @Override
+    public Map<String, Object> getAttributes() {
+        return attributes;
+    }
+
+    @Override
+    public String getName() {
+        return String.valueOf(id);
     }
 
     @Override
