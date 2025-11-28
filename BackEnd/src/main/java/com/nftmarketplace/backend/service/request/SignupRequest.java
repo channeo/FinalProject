@@ -9,8 +9,6 @@ public class SignupRequest {
   @Size(min = 3, max = 20)
   private String username;
 
-  @NotBlank
-  @Size(min = 10, max = 44)
   private String walletAddress;
 
   @NotBlank

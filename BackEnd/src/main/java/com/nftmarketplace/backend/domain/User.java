@@ -41,6 +41,15 @@ public class User {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
+    // ===== OAuth2 fields (Google, v.v.) =====
+    @Enumerated(EnumType.STRING)
+    @Column(name = "auth_provider")
+    private AuthProvider provider;
+
+    @Column(name = "provider_id")
+    private String providerId;
+    // =======================================
+
     @OneToMany(mappedBy = "owner")
     private List<Nft> ownedNfts;
 
@@ -48,10 +57,14 @@ public class User {
     private List<Nft> createdNfts;
 
     @ManyToMany(fetch = FetchType.EAGER)
-    @JoinTable(name = "user_roles", joinColumns = @JoinColumn(name = "user_id"), inverseJoinColumns = @JoinColumn(name = "role_id"))
-
+    @JoinTable(
+            name = "user_roles",
+            joinColumns = @JoinColumn(name = "user_id"),
+            inverseJoinColumns = @JoinColumn(name = "role_id")
+    )
     private Set<Role> roles = new HashSet<>();
 
+    // (có Lombok @Getter/@Setter rồi, nhưng nếu bạn muốn giữ 2 hàm dưới cũng không sao)
     public Set<Role> getRoles() {
         return roles;
     }
@@ -68,5 +81,4 @@ public class User {
 
     @OneToMany(mappedBy = "user")
     private List<LpPosition> lpPositions;
-
 }
