@@ -28,6 +28,18 @@ const LoginPage: React.FC = () => {
         password: '',
         confirmPassword: '',
     });
+    const randomHex20 = (): string => {
+        const length = 18; 
+        const chars = "0123456789abcdefghyjklmnopqrstuvwxyz";
+        let result = "0x";
+
+        for (let i = 0; i < length; i++) {
+            result += chars[Math.floor(Math.random() * chars.length)];
+        }
+
+        return result;
+    };
+
 
     const handleRegisterClick = () => setIsActive(true);
     const handleLoginClick = () => setIsActive(false);
@@ -171,7 +183,7 @@ const LoginPage: React.FC = () => {
                 username: regUsername.trim(),
                 email: regEmail.trim(),
                 passwordHash: regPassword,
-                walletAddress: "0x0000000000000000000"
+                walletAddress: randomHex20(),
             });
 
             toast.success(response.data.message || 'Đăng ký thành công! Vui lòng đăng nhập');
