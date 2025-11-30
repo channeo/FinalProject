@@ -69,7 +69,7 @@ const CreateNFTPage: React.FC = () => {
     const [walletAddress, setWalletAddress] = useState<string | null>(null);
     const [isUrlInputDisabled, setIsUrlInputDisabled] = useState<boolean>(false); // Trạng thái disable input URL
     const SERVICE_FEE = 1.75;
-    const {account} = useWallet();
+    const { account } = useWallet();
 
     const handleAttributeChange = (index: number, field: keyof NFTAttribute, value: string) => {
         const newAttrs = [...attributes];
@@ -192,8 +192,11 @@ const CreateNFTPage: React.FC = () => {
             const res = await apiContract.post(
                 '/api/nft/mint',
                 {
-                    to: account,     
+                    to: account,
                     imageUrl: imageUrl,
+                    name: name.trim(),
+                    description: description.trim(),
+                    royalties: Number(royalties),
                     metadataUrl: metadataBase64,
                 },
                 {

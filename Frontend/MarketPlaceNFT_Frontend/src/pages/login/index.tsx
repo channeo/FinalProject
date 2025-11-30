@@ -104,9 +104,10 @@ const LoginPage: React.FC = () => {
 
     const validatePassword = (password: string): string | null => {
         if (password.length === 0) return null; // chưa nhập thì không báo lỗi
-        if (password.length < 8) return 'Tối thiểu 8 ký tự';
+        if (password.length < 6) return 'Tối thiểu 6 ký tự';
         if (!/[A-Z]/.test(password)) return 'Thiếu chữ hoa';
         if (!/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password)) return 'Thiếu ký tự đặc biệt';
+        if (/\s/.test(password)) return "Mật khẩu không được chứa khoảng trắng";
         return null;
     };
 
