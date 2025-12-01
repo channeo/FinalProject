@@ -48,6 +48,7 @@ public class JwtUtils {
             return Keys.hmacShaKeyFor(jwtSecret.trim().getBytes(java.nio.charset.StandardCharsets.UTF_8));
         }
     }
+    
 
 
     public String getEmailFromJwtToken(String token) {
@@ -75,5 +76,13 @@ public class JwtUtils {
         }
 
         return false;
+    }
+    public String generateJwtTokenFromEmail(String email) {
+        return Jwts.builder()
+                .setSubject(email)
+                .setIssuedAt(new Date())
+                .setExpiration(new Date(System.currentTimeMillis() + jwtExpirationMs))
+                .signWith(key(), SignatureAlgorithm.HS256)
+                .compact();
     }
 }
