@@ -1,5 +1,6 @@
 package com.nftmarketplace.backend.web.rest;
 
+import com.nftmarketplace.backend.domain.RefreshToken;
 import com.nftmarketplace.backend.domain.Role;
 import com.nftmarketplace.backend.domain.User;
 import com.nftmarketplace.backend.domain.dto.user.ERole;
@@ -9,11 +10,14 @@ import com.nftmarketplace.backend.repository.jpa.RoleRepository;
 import com.nftmarketplace.backend.repository.jpa.UserRepository;
 import com.nftmarketplace.backend.security.Impl.UserDetailsImpl;
 import com.nftmarketplace.backend.security.jwt.JwtUtils;
+import com.nftmarketplace.backend.service.RefreshTokenService;
 import com.nftmarketplace.backend.service.UserService;
 import com.nftmarketplace.backend.service.request.LoginRequest;
 import com.nftmarketplace.backend.service.request.SignupRequest;
+import com.nftmarketplace.backend.service.request.TokenRefreshRequest;
 import com.nftmarketplace.backend.service.response.JwtResponse;
 import com.nftmarketplace.backend.service.response.MessageResponse;
+import com.nftmarketplace.backend.service.response.TokenRefreshResponse;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -55,6 +59,8 @@ public class AuthResource {
     @Autowired
     JwtUtils jwtUtils;
 
+    private final RefreshTokenService refreshTokenService;
+
     // ------------------- LOGIN -------------------
     @PostMapping("/signin")
     public ResponseEntity<?> authenticateUser(@Valid @RequestBody LoginRequest loginRequest) {
@@ -69,12 +75,25 @@ public class AuthResource {
         List<String> roles = userDetails.getAuthorities().stream()
                 .map(item -> item.getAuthority())
                 .collect(Collectors.toList());
+        RefreshToken refreshToken = refreshTokenService.createRefreshToken(userDetails.getId());
 
         return ResponseEntity.ok(new JwtResponse(jwt,
+                refreshToken.getToken(),
                 userDetails.getId(),
                 userDetails.getUsername(),
                 userDetails.getEmail(),
                 roles));
+    }
+    @PostMapping("/refreshtoken")
+    public ResponseEntity<?> refreshToken(@Valid @RequestBody TokenRefreshRequest request) {
+        String requestRefreshToken = request.getRefreshToken();
+
+        RefreshToken refreshToken = refreshTokenService.findByToken(requestRefreshToken);
+        refreshTokenService.verifyExpiration(refreshToken);
+
+        String newAccessToken = jwtUtils.generateJwtTokenFromEmail(refreshToken.getUser().getEmail());
+
+        return ResponseEntity.ok(new TokenRefreshResponse(newAccessToken, requestRefreshToken));
     }
 
     // ------------------- REGISTER -------------------
