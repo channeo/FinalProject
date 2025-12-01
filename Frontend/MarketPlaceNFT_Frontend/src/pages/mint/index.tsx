@@ -288,7 +288,7 @@ const CreateNFTPage: React.FC = () => {
 
                             {/* Hiển thị preview nhỏ ngay dưới input URL */}
                             {filePreview && (
-                                <div className="mt-4 p-4 bg-white/5 rounded-xl border border-white/10 relative">
+                                <div className="mt-4 p-4 bg-white/5 rounded-xl border border-white/10 relative mb-4">
                                     <p className="text-sm text-white/70 mb-3">Preview from URL:</p>
                                     <div className="flex items-center gap-4">
                                         <div className="text-4xl">
@@ -304,7 +304,7 @@ const CreateNFTPage: React.FC = () => {
                             )}
 
                             {/* Put on marketplace */}
-                            <div className="flex items-center justify-between mb-8">
+                            {/* <div className="flex items-center justify-between mb-8">
                                 <div>
                                     <h3 className="text-lg font-semibold text-white">Put on marketplace</h3>
                                     <p className="text-sm text-white/70">Enter price to allow users instantly purchase your NFT</p>
@@ -312,7 +312,7 @@ const CreateNFTPage: React.FC = () => {
                                 <div className={`w-14 h-8 rounded-full relative cursor-pointer transition ${putOnMarketplace ? "bg-purple-600" : "bg-gray-600"}`} onClick={() => setPutOnMarketplace(!putOnMarketplace)}>
                                     <div className={`absolute top-1 left-1 w-6 h-6 bg-transparent border border-white rounded-full transition-all duration-300 ${putOnMarketplace ? "translate-x-6" : ""}`} />
                                 </div>
-                            </div>
+                            </div> */}
 
                             {putOnMarketplace && (
                                 <>
@@ -459,10 +459,9 @@ const CreateNFTPage: React.FC = () => {
                                         rows={4}
                                         className="z-10 w-full px-4 py-3 rounded-lg bg-transparent border border-white/10 text-white placeholder-white/60 "
                                     />
-                                    <p className="text-sm text-white/70 mt-2">With preserved line-breaks</p>
                                 </div>
 
-                                <div>
+                                {/* <div>
                                     <label className="block text-lg font-semibold mb-3 text-white">Royalties</label>
                                     <div className="flex gap-3 mb-3">
                                         {[0, 10, 20, 30].map((v) => (
@@ -488,14 +487,14 @@ const CreateNFTPage: React.FC = () => {
                                         <span className="text-white">%</span>
                                     </div>
                                     <p className="text-sm text-white/70 mt-2">Maximum is 50%</p>
-                                </div>
+                                </div> */}
                             </div>
 
                             {/* Create button */}
                             <button
                                 type="submit"
                                 disabled={loading || !filePreview || !name.trim()}
-                                className="w-full mt-12 py-5 bg-transparent border border-white/20 text-white text-xl font-bold rounded-full hover:bg-gray-900 transition transform hover:scale-105 disabled:opacity-50">
+                                className="w-full mt-12 mb-4 py-5 bg-transparent border border-white/20 text-white text-xl font-bold rounded-full hover:bg-gray-900 transition transform hover:scale-105 disabled:opacity-50">
                                 {loading ? "Creating item..." : "Create item"}
                             </button>
                         </div>
