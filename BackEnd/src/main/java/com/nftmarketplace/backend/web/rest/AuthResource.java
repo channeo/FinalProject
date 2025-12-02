@@ -3,13 +3,10 @@ package com.nftmarketplace.backend.web.rest;
 import com.nftmarketplace.backend.domain.Role;
 import com.nftmarketplace.backend.domain.User;
 import com.nftmarketplace.backend.domain.dto.user.ERole;
-import com.nftmarketplace.backend.domain.dto.user.RegisterDTO;
-import com.nftmarketplace.backend.domain.dto.user.UserDTO;
-import com.nftmarketplace.backend.repository.jpa.RoleRepository;
-import com.nftmarketplace.backend.repository.jpa.UserRepository;
+import com.nftmarketplace.backend.repository.RoleRepository;
+import com.nftmarketplace.backend.repository.UserRepository;
 import com.nftmarketplace.backend.security.Impl.UserDetailsImpl;
 import com.nftmarketplace.backend.security.jwt.JwtUtils;
-import com.nftmarketplace.backend.service.UserService;
 import com.nftmarketplace.backend.service.request.LoginRequest;
 import com.nftmarketplace.backend.service.request.SignupRequest;
 import com.nftmarketplace.backend.service.response.JwtResponse;
@@ -24,7 +21,6 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -32,7 +28,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 
 
 @CrossOrigin(origins = "*", maxAge = 3600)

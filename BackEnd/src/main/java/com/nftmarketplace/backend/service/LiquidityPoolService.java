@@ -3,13 +3,12 @@ package com.nftmarketplace.backend.service;
 import com.nftmarketplace.backend.domain.LiquidityPool;
 import com.nftmarketplace.backend.domain.dto.LiquidityPoolDTO;
 import com.nftmarketplace.backend.domain.mapper.LiquidityPoolMapper;
-import com.nftmarketplace.backend.repository.jpa.LiquidityPoolRepository;
+import com.nftmarketplace.backend.repository.LiquidityPoolRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -25,7 +24,9 @@ public class LiquidityPoolService {
                                             String token0Name,
                                             String token1Name,
                                             Integer feeTier) {
-
+        if(liquidityPoolRepository.existsByPoolAddress(poolAddress)){
+            throw new RuntimeException("Pool already exists for this address");
+        }
         LiquidityPool pool = new LiquidityPool();
         pool.setPoolAddress(poolAddress);
         pool.setToken0Address(token0Address);
@@ -49,6 +50,9 @@ public class LiquidityPoolService {
         LiquidityPool pool = liquidityPoolRepository.findByPoolAddress(poolAddress)
                 .orElseThrow(() -> new RuntimeException("Pool not found"));
 
+        if (reserve0 < 0 || reserve1 < 0 || lpTokenSupply < 0) {
+            throw new RuntimeException("Reserves and LP token supply cannot be negative");
+        }
         pool.setReserve0(reserve0);
         pool.setReserve1(reserve1);
         pool.setLpTokenSupply(lpTokenSupply);

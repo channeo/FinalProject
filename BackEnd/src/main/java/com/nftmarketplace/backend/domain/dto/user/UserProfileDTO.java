@@ -13,7 +13,8 @@ public class UserProfileDTO {
     private Long userId;
     private String walletAddress;
     private String username;
-
+    private String avatarUrl;
+    private String bio;
     private List<NftSummaryDTO> createdNfts;
     private List<NftSummaryDTO> ownedNfts;
     private List<NftSummaryDTO> listedNfts;

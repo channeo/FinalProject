@@ -1,5 +1,6 @@
 package com.nftmarketplace.backend.domain.dto;
 
+import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -17,7 +18,7 @@ public class ListingDTO {
     private String nftName;
     private String imageUrl;
     @NotNull(message = "Giá listing không được để trống")
-    @Min(value = 0, message = "Giá phải >= 0")
+    @DecimalMin(value = "0.0", inclusive = false, message = "Giá phải >= 0")
     private Double price;
     @NotBlank(message = "Currency bắt buộc")
     private String currency;      // MATIC / BNB

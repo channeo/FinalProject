@@ -1,11 +1,9 @@
 package com.nftmarketplace.backend.web.rest;
 
-import com.nftmarketplace.backend.domain.Notification;
 import com.nftmarketplace.backend.domain.User;
 import com.nftmarketplace.backend.domain.dto.NotificationDTO;
-import com.nftmarketplace.backend.repository.jpa.UserRepository;
+import com.nftmarketplace.backend.repository.UserRepository;
 import com.nftmarketplace.backend.service.NotificationService;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

@@ -4,8 +4,8 @@ import com.nftmarketplace.backend.domain.TransactionLog;
 import com.nftmarketplace.backend.domain.User;
 import com.nftmarketplace.backend.domain.dto.TransactionLogDTO;
 import com.nftmarketplace.backend.domain.mapper.TransactionLogMapper;
-import com.nftmarketplace.backend.repository.jpa.TransactionLogRepository;
-import com.nftmarketplace.backend.repository.jpa.UserRepository;
+import com.nftmarketplace.backend.repository.TransactionLogRepository;
+import com.nftmarketplace.backend.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

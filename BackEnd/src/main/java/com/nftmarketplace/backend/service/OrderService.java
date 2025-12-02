@@ -6,11 +6,14 @@ import com.nftmarketplace.backend.domain.User;
 import com.nftmarketplace.backend.domain.dto.order.OrderDTO;
 import com.nftmarketplace.backend.domain.dto.order.OrderUpdateDTO;
 import com.nftmarketplace.backend.domain.mapper.OrderMapper;
-import com.nftmarketplace.backend.repository.jpa.ListingRepository;
-import com.nftmarketplace.backend.repository.jpa.OrderRepository;
-import com.nftmarketplace.backend.repository.jpa.UserRepository;
-import com.nftmarketplace.backend.repository.query.OrderQueryRepository;
+import com.nftmarketplace.backend.repository.ListingRepository;
+import com.nftmarketplace.backend.repository.OrderRepository;
+import com.nftmarketplace.backend.repository.UserRepository;
+
 import lombok.RequiredArgsConstructor;
+import org.apache.coyote.BadRequestException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -25,7 +28,7 @@ public class OrderService {
     private final ListingRepository listingRepository;
     private final UserRepository userRepository;
     private final OrderMapper orderMapper;
-    private final OrderQueryRepository orderQueryRepository;
+
 
     // CREATE
 
@@ -111,16 +114,40 @@ public class OrderService {
             throw new RuntimeException("Order not found");
         orderRepository.deleteById(id);
     }
-    public List<OrderDTO> filter(String buyerWallet,
-                                        String status,
-                                        LocalDateTime from,
-                                        LocalDateTime to,
-                                        Double minPrice,
-                                        Double maxPrice) {
-        return orderQueryRepository.filter(buyerWallet, status, from, to, minPrice, maxPrice)
-                .stream()
-                .map(orderMapper::toDto)
-                .toList();
+    public Page<OrderDTO> filter(
+            String buyerWallet,
+            String status,           // "pending" | "completed" | "failed" hoặc null
+            LocalDateTime from,
+            LocalDateTime to,
+            Double minPrice,
+            Double maxPrice,
+            Pageable pageable
+    ) throws BadRequestException {
+        Order.Status statusEnum = null;
+
+        if (status != null && !status.isBlank()) {
+            try {
+                statusEnum = Order.Status.valueOf(status);
+            } catch (IllegalArgumentException ex) {
+
+                throw new BadRequestException(
+                        "Trạng thái order không hợp lệ"
+                );
+            }
+        }
+
+        Page<Order> page = orderRepository.filter(
+                buyerWallet,
+                statusEnum,
+                from,
+                to,
+                minPrice,
+                maxPrice,
+                pageable
+        );
+
+        return page.map(orderMapper::toDto);
     }
+
 }
 

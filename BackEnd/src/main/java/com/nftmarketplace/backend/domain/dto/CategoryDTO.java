@@ -9,7 +9,7 @@ import java.util.List;
 @Getter @Setter
 public class CategoryDTO {
     private Long id;
-    @NotBlank(message = "category name khong duoc de trong")
+    @NotBlank(message = "Category name must not be blank")
     private String name;          // Art, Music, Game, ...
     private List<String> nftDescriptions;
     private Integer nftCount;     // số NFT trong category (computed)

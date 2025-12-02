@@ -1,6 +1,7 @@
 package com.nftmarketplace.backend.security.jwt;
 
 import java.security.Key;
+import java.util.Base64;
 import java.util.Date;
 
 import org.slf4j.Logger;
@@ -39,7 +40,10 @@ public class JwtUtils {
 
     
     private Key key() {
+        System.out.println(Base64.getEncoder().encodeToString("mySuperSecretKey12345678901234567890".getBytes()));
+
         return Keys.hmacShaKeyFor(Decoders.BASE64.decode(jwtSecret));
+
     }
 
 

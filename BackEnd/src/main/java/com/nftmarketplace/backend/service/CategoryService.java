@@ -3,7 +3,7 @@ package com.nftmarketplace.backend.service;
 import com.nftmarketplace.backend.domain.Category;
 import com.nftmarketplace.backend.domain.dto.CategoryDTO;
 import com.nftmarketplace.backend.domain.mapper.CategoryMapper;
-import com.nftmarketplace.backend.repository.jpa.CategoryRepository;
+import com.nftmarketplace.backend.repository.CategoryRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -23,11 +23,23 @@ public class CategoryService {
                 .orElseThrow(() -> new RuntimeException("Category not found"));
     }
     public CategoryDTO create(CategoryDTO dto) {
+        String name = dto.getName();
+        if(repo.existsByNameIgnoreCase(name)) {
+            throw new RuntimeException("Category name already exists");
+        }
         return mapper.toDto(repo.save(mapper.toEntity(dto)));
     }
     public CategoryDTO update(Long id, CategoryDTO dto) {
-        Category c = repo.findById(id).orElseThrow(() -> new RuntimeException("Not found"));
-        c.setName(dto.getName());
+        Category c = repo.findById(id).orElseThrow(() -> new RuntimeException("Category not found"));
+        String oldName= c.getName();
+        String newName = dto.getName();
+        if(!oldName.equals(newName)) {
+            if(repo.existsByNameIgnoreCase(newName)) {
+                throw new RuntimeException("Category name already exists");
+
+            }
+        }
+        c.setName(newName);
         return mapper.toDto(repo.save(c));
     }
     public void delete(Long id) { repo.deleteById(id); }

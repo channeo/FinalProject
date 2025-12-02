@@ -22,6 +22,8 @@ public class SignupRequest {
 
   @NotBlank
   @Size(min = 6, max = 40)
+  @Pattern(regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&])[A-Za-z\\d@$!%*?&]{8,}$",
+          message = "Password must have at least one uppercase, one lowercase, one digit, and one special character")
   private String passwordHash;
 
   public String getUsername() {

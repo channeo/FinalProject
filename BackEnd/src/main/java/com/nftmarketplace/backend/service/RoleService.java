@@ -4,7 +4,7 @@ import com.nftmarketplace.backend.domain.Role;
 import com.nftmarketplace.backend.domain.dto.RoleDTO;
 import com.nftmarketplace.backend.domain.dto.user.ERole;
 import com.nftmarketplace.backend.domain.mapper.RoleMapper;
-import com.nftmarketplace.backend.repository.jpa.RoleRepository;
+import com.nftmarketplace.backend.repository.RoleRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

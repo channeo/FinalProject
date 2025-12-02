@@ -13,8 +13,11 @@ import java.time.LocalDateTime;
 public class LiquidityPoolDTO {
 
     private Long id;
+    @NotBlank(message = "Pool address must not be blank")
     private String poolAddress;
+    @NotBlank(message = "Token0 address is required")
     private String token0Address;
+    @NotBlank(message = "Token1 address is required")
     private String token1Address;
     private String token0Name;
     private String token1Name;

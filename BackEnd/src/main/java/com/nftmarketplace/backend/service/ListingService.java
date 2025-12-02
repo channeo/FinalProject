@@ -5,11 +5,14 @@ import com.nftmarketplace.backend.domain.Nft;
 import com.nftmarketplace.backend.domain.User;
 import com.nftmarketplace.backend.domain.dto.ListingDTO;
 import com.nftmarketplace.backend.domain.mapper.ListingMapper;
-import com.nftmarketplace.backend.repository.jpa.ListingRepository;
-import com.nftmarketplace.backend.repository.jpa.NftRepository;
-import com.nftmarketplace.backend.repository.jpa.UserRepository;
-import com.nftmarketplace.backend.repository.query.ListingQueryRepositoryImpl;
+import com.nftmarketplace.backend.repository.ListingRepository;
+import com.nftmarketplace.backend.repository.NftRepository;
+import com.nftmarketplace.backend.repository.UserRepository;
+
 import lombok.RequiredArgsConstructor;
+import org.apache.coyote.BadRequestException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -24,7 +27,6 @@ public class ListingService {
     private final NftRepository nftRepository;
     private final UserRepository userRepository;
     private final ListingMapper listingMapper;
-    private final ListingQueryRepositoryImpl listingQueryRepository;
 
     // CREATE
     public ListingDTO create(ListingDTO dto) {
@@ -32,7 +34,19 @@ public class ListingService {
                 .orElseThrow(() -> new RuntimeException("NFT not found"));
         User seller = userRepository.findByWalletAddress(dto.getSellerWallet())
                 .orElseThrow(() -> new RuntimeException("Seller not found"));
+        // 1. Chỉ owner hiện tại mới được rao bán
+        if (nft.getOwner() == null || !nft.getOwner().getId().equals(seller.getId())) {
+            throw new RuntimeException("Only current owner can list this NFT");
+        }
 
+        // 2. Một NFT chỉ có 1 listing active
+        boolean existsActive = listingRepository.existsByNftIdAndStatus(
+                nft.getId(),
+                Listing.Status.active
+        );
+        if (existsActive) {
+            throw new RuntimeException("This NFT already has an active listing");
+        }
         Listing listing = listingMapper.toEntity(dto, nft, seller);
         listing.setListedAt(LocalDateTime.now());
         listing.setStatus(Listing.Status.active);
@@ -61,13 +75,15 @@ public class ListingService {
                 .orElseThrow(() -> new RuntimeException("Listing not found"));
 
 
-        Nft nft = nftRepository.findById(dto.getNftId())
-                .orElseThrow(() -> new RuntimeException("NFT not found"));
-        User seller = userRepository.findByWalletAddress(dto.getSellerWallet())
-                .orElseThrow(() -> new RuntimeException("Seller not found"));
+        // 1) KHÔNG cho đổi NFT
+        if (!listing.getNft().getId().equals(dto.getNftId())) {
+            throw new RuntimeException("NFT of this listing cannot be changed");
+        }
 
-        listing.setNft(nft);
-        listing.setSeller(seller);
+        // 2) KHÔNG cho đổi seller
+        if (!listing.getSeller().getWalletAddress().equals(dto.getSellerWallet())) {
+            throw new RuntimeException("Seller of this listing cannot be changed");
+        }
         listing.setPrice(dto.getPrice());
         listing.setCurrency(dto.getCurrency());
 
@@ -99,14 +115,28 @@ public class ListingService {
             throw new RuntimeException("Listing not found");
         listingRepository.deleteById(id);
     }
-    public List<ListingDTO> filter(String nftName,
+    public Page<ListingDTO> filter(String nftName,
                                    String sellerWallet,
                                    String status,
                                    Double minPrice,
-                                   Double maxPrice) {
-        return listingQueryRepository.filter(nftName, sellerWallet, status, minPrice, maxPrice)
-                .stream()
-                .map(listingMapper::toDto)
-                .toList();
+                                   Double maxPrice,
+                                   Pageable pageable
+                                   ) throws BadRequestException {
+        Listing.Status statusEnum = null;
+        if (status != null && !status.isBlank()) {
+
+            statusEnum = Listing.Status.valueOf(status);
+        }
+
+        Page<Listing> page = listingRepository.filter(
+                nftName,
+                sellerWallet,
+                statusEnum,
+                minPrice,
+                maxPrice,
+                pageable
+        );
+
+        return page.map(listingMapper::toDto);
     }
 }

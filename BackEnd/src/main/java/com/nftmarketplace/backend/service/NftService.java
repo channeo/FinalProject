@@ -7,12 +7,14 @@ import com.nftmarketplace.backend.domain.dto.nft.NftDTO;
 import com.nftmarketplace.backend.domain.dto.nft.NftSummaryDTO;
 import com.nftmarketplace.backend.domain.dto.nft.NftUpdateDTO;
 import com.nftmarketplace.backend.domain.mapper.NftMapper;
-import com.nftmarketplace.backend.repository.jpa.CategoryRepository;
-import com.nftmarketplace.backend.repository.jpa.NftRepository;
-import com.nftmarketplace.backend.repository.jpa.UserRepository;
-import com.nftmarketplace.backend.repository.query.NftQueryRepository;
+import com.nftmarketplace.backend.repository.CategoryRepository;
+import com.nftmarketplace.backend.repository.NftRepository;
+import com.nftmarketplace.backend.repository.UserRepository;
+//import com.nftmarketplace.backend.repository.query.NftQueryRepository;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -26,7 +28,7 @@ import java.util.Set;
     private final NftRepository nftRepository;
     private final UserRepository userRepository;
     private final NftMapper nftMapper;
-    private final NftQueryRepository nftQueryRepository;
+//    private final NftQueryRepository nftQueryRepository;
 
     private final CategoryRepository categoryRepository;
     public NftDTO create(NftDTO dto) {
@@ -79,12 +81,10 @@ import java.util.Set;
         nftRepository.deleteById(id);
     }
 
-    public List<NftSummaryDTO> filter(String name, String category,
-                                      String ownerWallet, Double minPrice, Double maxPrice) {
-        return nftQueryRepository.filter(name, category, ownerWallet, minPrice, maxPrice)
-                .stream()
-                .map(nftMapper::toSummary)
-                .toList();
+    public Page<NftSummaryDTO> filter(String name, String category,
+                                      String ownerWallet, Double minPrice, Double maxPrice, Pageable pageable) {
+        Page<Nft> page = nftRepository.filter(name,category,ownerWallet,minPrice,maxPrice,pageable);
+        return page.map(nftMapper::toSummary);
     }
 
 }

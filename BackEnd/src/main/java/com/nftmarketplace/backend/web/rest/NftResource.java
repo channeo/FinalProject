@@ -6,6 +6,10 @@ import com.nftmarketplace.backend.domain.dto.nft.NftUpdateDTO;
 import com.nftmarketplace.backend.service.NftService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -44,15 +48,21 @@ public class NftResource {
         return ResponseEntity.noContent().build();
     }
     @GetMapping("/filter")
-    public ResponseEntity<List<NftSummaryDTO>> filter(
+    public ResponseEntity<Page<NftSummaryDTO>> filter(
             @RequestParam(required = false) String name,
             @RequestParam(required = false) String category,
             @RequestParam(required = false) String ownerWallet,
             @RequestParam(required = false) Double minPrice,
-            @RequestParam(required = false) Double maxPrice) {
+            @RequestParam(required = false) Double maxPrice,
+            @PageableDefault(
+                    sort = "price",
+                    direction = Sort.Direction.ASC,
+                    size = 20
+            ) Pageable pageable
+            ) {
 
         return ResponseEntity.ok(
-                nftService.filter(name, category, ownerWallet, minPrice, maxPrice)
+                nftService.filter(name, category, ownerWallet, minPrice, maxPrice, pageable)
         );
     }
 

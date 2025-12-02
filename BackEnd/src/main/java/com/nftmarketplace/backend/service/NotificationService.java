@@ -4,8 +4,7 @@ import com.nftmarketplace.backend.domain.Notification;
 import com.nftmarketplace.backend.domain.User;
 import com.nftmarketplace.backend.domain.dto.NotificationDTO;
 import com.nftmarketplace.backend.domain.mapper.NotificationMapper;
-import com.nftmarketplace.backend.repository.jpa.NotificationRepository;
-import com.nftmarketplace.backend.repository.jpa.UserRepository;
+import com.nftmarketplace.backend.repository.NotificationRepository;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -87,7 +86,7 @@ public class NotificationService {
     // ---------- API phần FE cần ----------
     public List<NotificationDTO> getUserNotifications(Long userId) {
         return notificationRepository
-                .findByUserId(userId)
+                .findByUserIdOrderByCreatedAtDesc(userId)
                 .stream()
                 .map(notificationMapper::toDTO)
                 .toList();

@@ -1,4 +1,4 @@
-package com.nftmarketplace.backend.repository.jpa;
+package com.nftmarketplace.backend.repository;
 
 import java.util.Optional;
 

@@ -1,4 +1,4 @@
-package com.nftmarketplace.backend.repository.jpa;
+package com.nftmarketplace.backend.repository;
 
 import com.nftmarketplace.backend.domain.LpPosition;
 import org.springframework.data.jpa.repository.JpaRepository;

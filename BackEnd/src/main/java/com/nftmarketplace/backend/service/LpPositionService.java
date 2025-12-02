@@ -5,16 +5,15 @@ import com.nftmarketplace.backend.domain.LpPosition;
 import com.nftmarketplace.backend.domain.User;
 import com.nftmarketplace.backend.domain.dto.LpPositionDTO;
 import com.nftmarketplace.backend.domain.mapper.LpPositionMapper;
-import com.nftmarketplace.backend.repository.jpa.LiquidityPoolRepository;
-import com.nftmarketplace.backend.repository.jpa.LpPositionRepository;
-import com.nftmarketplace.backend.repository.jpa.UserRepository;
+import com.nftmarketplace.backend.repository.LiquidityPoolRepository;
+import com.nftmarketplace.backend.repository.LpPositionRepository;
+import com.nftmarketplace.backend.repository.UserRepository;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
