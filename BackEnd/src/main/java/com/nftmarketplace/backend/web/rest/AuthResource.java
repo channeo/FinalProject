@@ -6,6 +6,7 @@ import com.nftmarketplace.backend.domain.User;
 import com.nftmarketplace.backend.domain.dto.user.ERole;
 import com.nftmarketplace.backend.domain.dto.user.RegisterDTO;
 import com.nftmarketplace.backend.domain.dto.user.UserDTO;
+import com.nftmarketplace.backend.exception.TokenRefreshException;
 import com.nftmarketplace.backend.repository.jpa.RoleRepository;
 import com.nftmarketplace.backend.repository.jpa.UserRepository;
 import com.nftmarketplace.backend.security.Impl.UserDetailsImpl;
@@ -85,17 +86,35 @@ public class AuthResource {
                 roles));
     }
     @PostMapping("/refreshtoken")
-    public ResponseEntity<?> refreshToken(@Valid @RequestBody TokenRefreshRequest request) {
-        String requestRefreshToken = request.getRefreshToken();
+public ResponseEntity<?> refreshToken(@Valid @RequestBody TokenRefreshRequest request) {
+    String requestRefreshToken = request.getRefreshToken();
 
+    try {
+        // BƯỚC 1: Tìm token (ném exception nếu không tồn tại)
         RefreshToken refreshToken = refreshTokenService.findByToken(requestRefreshToken);
-        refreshTokenService.verifyExpiration(refreshToken);
 
-        String newAccessToken = jwtUtils.generateJwtTokenFromEmail(refreshToken.getUser().getEmail());
+        // BƯỚC 2: Kiểm tra hết hạn (ném exception nếu hết hạn)
+        refreshToken = refreshTokenService.verifyExpiration(refreshToken);
 
-        return ResponseEntity.ok(new TokenRefreshResponse(newAccessToken, requestRefreshToken));
+        // BƯỚC 3: Lấy user và tạo token mới
+        User user = refreshToken.getUser();
+        String newAccessToken = jwtUtils.generateJwtTokenFromEmail(user.getEmail());
+
+        // Rotate refresh token (xóa cũ, tạo mới)
+        refreshTokenService.revokeAllUserTokens(user.getId());
+        String newRefreshToken = refreshTokenService.createRefreshToken(user.getId()).getToken();
+
+        return ResponseEntity.ok(new TokenRefreshResponse(newAccessToken, newRefreshToken));
+
+    } catch (TokenRefreshException e) {
+        // Bắt đúng exception để trả 403 thay vì 500
+        return ResponseEntity.status(403)
+            .body(new MessageResponse("Refresh token không hợp lệ hoặc đã hết hạn: " + e.getMessage()));
+    } catch (Exception e) {
+        return ResponseEntity.status(403)
+            .body(new MessageResponse("Lỗi refresh token: " + e.getMessage()));
     }
-
+}
     // ------------------- REGISTER -------------------
     @PostMapping("/signup")
     public ResponseEntity<?> registerUser(@Valid @RequestBody SignupRequest signUpRequest) {

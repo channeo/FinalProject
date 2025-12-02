@@ -12,41 +12,43 @@ export default function WalletConnectedBar({ onConnect }: WalletConnectedBarProp
     const [chainId, setChainId] = useState<string | null>(null);
     const [isConnected, setIsConnected] = useState(false);
 
-    const updateWalletInDatabase = async (address: string) => {
-        const userJson = localStorage.getItem("user");
-        const token = localStorage.getItem("token");
-        if (!userJson) {
-            console.log("Chưa đăng nhập, không cập nhật ví");
-            return;
-        }
+    // WalletConnectedBar.tsx – ĐOẠN updateWalletInDatabase HOÀN CHỈNH
+const updateWalletInDatabase = async (address: string) => {
+    const userJson = localStorage.getItem("user");
+    if (!userJson) {
+        console.log("Chưa có user trong localStorage");
+        return;
+    }
 
-        let userId: number;
-        try {
-            const user = JSON.parse(userJson);
-            userId = user.id; 
-            if (!userId) return;
-        } catch {
-            console.log("Lỗi parse user từ localStorage");
-            return;
-        }
+    let userId: number;
+    try {
+        const user = JSON.parse(userJson);
+        userId = user.id;
+        if (!userId) return;
+    } catch (e) {
+        console.log("Lỗi parse user");
+        return;
+    }
 
-        try {
-            await api.put(
-            `/api/users/${userId}/walletAddress`,
-            null,
-            {
-                params: {
-                    id: userId,
-                    walletAddress: address.toLowerCase(),
-                },
-                headers: token ? { Authorization: `Bearer ${token}` } : {},
-            }
-            );
-            console.log("Đã cập nhật ví vào DB:", address);
-        } catch (err) {
-            console.error("Lỗi cập nhật ví vào DB:", err);
-        }
-        };
+    // ĐÂY LÀ DÒNG DUY NHẤT ANH CẦN ĐẢM BẢO ĐÚNG 100%
+    try {
+        await api.put(`/api/users/${userId}/walletAddress`, {
+            walletAddress: address.toLowerCase()
+        });
+
+        console.log("ĐÃ CẬP NHẬT VÍ THÀNH CÔNG:", address);
+
+        // Cập nhật lại localStorage
+        const user = JSON.parse(userJson);
+        user.walletAddress = address.toLowerCase();
+        localStorage.setItem("user", JSON.stringify(user));
+
+    } catch (err: any) {
+        console.error("LỖI UPDATE VÍ:", err);
+        console.error("Response:", err.response?.data);
+        console.error("Status:", err.response?.status);
+    }
+};
     const shortenAddress = (address: string) => {
         return `${address.slice(0, 6)}...${address.slice(-4)}`;
     };

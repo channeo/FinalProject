@@ -62,6 +62,20 @@ public class UserProfileService {
         public boolean updateOwnerAddress(Long userId, String newWalletAddress) {
                 return userRepository.findById(userId)
                                 .map(user -> {
+                                        // Kiểm tra xem ví mới đã được dùng bởi user khác không
+                                        if (newWalletAddress != null && !newWalletAddress.isBlank()) {
+                                                boolean walletExists = userRepository.findByWalletAddress(newWalletAddress)
+                                                        .isPresent();
+                                                
+                                                if (walletExists) {
+                                                        // Nếu ví đã tồn tại, kiểm tra xem có phải của user này không
+                                                        String currentWallet = user.getWalletAddress();
+                                                        if (!newWalletAddress.equalsIgnoreCase(currentWallet)) {
+                                                                throw new RuntimeException("Địa chỉ ví này đã được đăng ký bởi người dùng khác!");
+                                                        }
+                                                }
+                                        }
+                                        
                                         user.setWalletAddress(newWalletAddress);
                                         userRepository.save(user);
                                         return true;

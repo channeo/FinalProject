@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import '@fortawesome/fontawesome-free/css/all.min.css';
 import '../../styles/login/style.css';
 import axios from 'axios';
-import api from '../../api/axiosInstance';
+import api,{setTokens} from '../../api/axiosInstance';
 import { useNavigate, Link } from 'react-router-dom';
 import { toast, Toaster } from 'react-hot-toast';
 
@@ -75,9 +75,9 @@ const LoginPage: React.FC = () => {
                 password: loginPassword,
             });
 
-            const { token, id, username, email, roles } = response.data;
-
-            // Lưu token + user info
+            const { token, id, username, email, roles,accessToken,refreshToken} = response.data;
+            
+            setTokens(accessToken, refreshToken);
             localStorage.setItem('token', token);
             localStorage.setItem('user', JSON.stringify({ id, username, email, roles }));
 

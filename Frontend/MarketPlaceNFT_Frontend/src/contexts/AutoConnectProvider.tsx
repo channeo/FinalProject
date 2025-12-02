@@ -26,19 +26,36 @@ export const AutoConnectProvider: React.FC<{ children: React.ReactNode }> = ({ c
       return;
     }
     try {
+      // Reset account trước khi request (để user có thể chọn ví khác)
+      setAccount(null);
+      
+      // Mở MetaMask để user chọn ví
       const provider = new ethers.BrowserProvider(window.ethereum);
-      await provider.send('eth_requestAccounts', []);
-      const signer = await provider.getSigner();
-      const addr = await signer.getAddress();
-      setAccount(addr);
-      updateWalletInDatabase(addr);
-    } catch (error) {
+      const accounts = await provider.send('eth_requestAccounts', []);
+      
+      if (accounts && accounts.length > 0) {
+        const selectedAddr = accounts[0];
+        console.log("📱 Đã chọn ví từ MetaMask:", selectedAddr);
+        
+        setAccount(selectedAddr);
+        await updateWalletInDatabase(selectedAddr);
+      } else {
+        console.warn('Không có ví nào được chọn');
+        setAccount(null);
+      }
+    } catch (error: any) {
       console.error('Connect failed:', error);
+      setAccount(null); // Reset lại nếu có lỗi
+      
+      if (error.code === 4001) {
+        console.warn('User từ chối kết nối MetaMask');
+      } else {
+        alert('Lỗi kết nối MetaMask: ' + error.message);
+      }
     }
   };
   const updateWalletInDatabase = async (address: string) => {
     const userJson = localStorage.getItem("user");
-    const token = localStorage.getItem("token");
     if (!userJson) return;
 
     let userId: number;
@@ -54,32 +71,50 @@ export const AutoConnectProvider: React.FC<{ children: React.ReactNode }> = ({ c
       return;
     }
 
-    
-
     try {
       await api.put(
         `/api/users/${userId}/walletAddress`,
-        null,
         {
-          params: {
-            id: userId,
-            walletAddress: address.toLowerCase(),
-          },
-          headers: token ? { Authorization: `Bearer ${token}` } : {},
+          id: userId.toString(),
+          walletAddress: address.toLowerCase(),
         }
       );
-      console.log("ĐÃ CẬP NHẬT VÍ VÀO DB:", address);
+      console.log("✅ ĐÃ CẬP NHẬT VÍ VÀO DB:", address);
     } catch (err: any) {
-      console.error("Lỗi cập nhật ví:", err.response?.data || err.message);
+      const errorMessage = err.response?.data?.message || err.message;
+      console.error("❌ Lỗi cập nhật ví:", errorMessage);
+      
+      // Nếu ví đã được dùng → disconnect và báo lỗi cho user
+      if (errorMessage.includes("đã được đăng ký")) {
+        alert(`⚠️ Ví này đã được đăng ký bởi người dùng khác!\n\n${errorMessage}`);
+        setAccount(null);
+        return;
+      }
+      
+      // Lỗi khác → báo alert
+      alert(`❌ Lỗi kết nối ví: ${errorMessage}`);
+      setAccount(null);
     }
   };
   const disconnect = async () => {
     setAccount(null);
-    // localStorage.removeItem('walletAddress');
+    
+    // Xóa walletAddress khỏi localStorage
+    const userJson = localStorage.getItem('user');
+    if (userJson) {
+      try {
+        const user = JSON.parse(userJson);
+        user.walletAddress = null;
+        localStorage.setItem('user', JSON.stringify(user));
+        console.log("✅ Đã xóa walletAddress khỏi localStorage");
+      } catch (e) {
+        console.error("Lỗi xóa walletAddress:", e);
+      }
+    }
+    
     try {
       const eth = (window as any).ethereum;
       if (!eth) {
-        // nothing to revoke
         return;
       }
       await eth.request({

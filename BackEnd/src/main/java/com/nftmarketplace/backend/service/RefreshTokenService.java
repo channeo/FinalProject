@@ -3,6 +3,7 @@ package com.nftmarketplace.backend.service;
 
 import com.nftmarketplace.backend.domain.RefreshToken;
 import com.nftmarketplace.backend.domain.User;
+import com.nftmarketplace.backend.exception.TokenRefreshException;
 import com.nftmarketplace.backend.repository.jpa.RefreshTokenRepository;
 import com.nftmarketplace.backend.repository.jpa.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -46,18 +47,14 @@ public class RefreshTokenService {
         return refreshTokenRepository.findByToken(token)
                 .orElseThrow(() -> new RuntimeException("Refresh token không hợp lệ hoặc đã bị thu hồi"));
     }
-
-    // Kiểm tra hết hạn + đã revoke chưa
     public RefreshToken verifyExpiration(RefreshToken token) {
-        if (token.isRevoked()) {
-            throw new RuntimeException("Refresh token đã bị thu hồi");
-        }
         if (token.getExpiryDate().isBefore(Instant.now())) {
             refreshTokenRepository.delete(token);
-            throw new RuntimeException("Refresh token đã hết hạn. Vui lòng đăng nhập lại");
+            throw new TokenRefreshException(token.getToken(), "Refresh token đã hết hạn. Vui lòng đăng nhập lại!");
         }
         return token;
     }
+
 
     // Đăng xuất toàn bộ thiết bị
     public void revokeAllUserTokens(Long userId) {
