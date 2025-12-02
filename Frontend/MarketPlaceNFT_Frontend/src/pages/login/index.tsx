@@ -29,7 +29,7 @@ const LoginPage: React.FC = () => {
         confirmPassword: '',
     });
     const randomHex20 = (): string => {
-        const length = 18; 
+        const length = 18;
         const chars = "0123456789abcdefghyjklmnopqrstuvwxyz";
         let result = "0x";
 
@@ -207,7 +207,7 @@ const LoginPage: React.FC = () => {
 
     return (
         <>
-            <Toaster position="top-center" reverseOrder={false} />
+            {/* <Toaster position="top-center" reverseOrder={false} /> */}
             <div className={`login-container ${isActive ? 'active' : ''}`}>
 
                 {/* ==================== LOGIN FORM ==================== */}

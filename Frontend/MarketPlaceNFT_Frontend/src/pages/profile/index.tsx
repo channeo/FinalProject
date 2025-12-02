@@ -3,6 +3,16 @@ import { FaCamera, FaEdit, FaTimes, FaSave, FaUser, FaEnvelope, FaPen } from "re
 import api from "../../api/axiosInstance";
 import DefaultAvatar from "../../assets/user_img.webp";
 import toast from "react-hot-toast";
+import { Link } from "react-router-dom";
+
+interface NftSummary {
+    id: number;
+    name: string;
+    imageUrl: string;
+    price: number | null;
+    ownerWallet: string | null;
+    category: string[];
+}
 
 interface UserProfile {
     username: string;
@@ -10,6 +20,7 @@ interface UserProfile {
     bio: string | null;
     avatarUrl: string | null;
     // walletAddress?: string;
+    ownedNfts: NftSummary[];
 }
 
 const ProfilePage: React.FC = () => {
@@ -18,6 +29,7 @@ const ProfilePage: React.FC = () => {
     const [error, setError] = useState("");
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const [saving, setSaving] = useState(false);
+    const [selectedNft, setSelectedNft] = useState<NftSummary | null>(null);
 
     const [editForm, setEditForm] = useState({
         username: "",
@@ -305,7 +317,7 @@ const ProfilePage: React.FC = () => {
                 </h1>
                 <p className="text-center text-white/70 mb-12">Your account information</p>
 
-                <div className="bg-white/5 backdrop-blur-xl rounded-3xl border border-white/10 shadow-2xl overflow-hidden">
+                <div className="bg-white/5 backdrop-blur-xl rounded-3xl border border-white/10 shadow-2xl overflow-hidden mb-4">
                     <div className="grid grid-cols-1 lg:grid-cols-3">
                         <div className="relative bg-gradient-to-br from-purple-900/40 via-black/80 to-blue-900/40 p-8 lg:p-12 flex flex-col items-center justify-center">
                             <div className="relative group justify-center">
@@ -371,7 +383,81 @@ const ProfilePage: React.FC = () => {
                         </div>
                     </div>
                 </div>
+
+                {/* === PHẦN HIỂN THỊ OWNED NFTS === */}
+                {profile?.ownedNfts && profile.ownedNfts.length > 0 && (
+                    <div className="mt-16">
+                        <h2 className="text-3xl font-bold text-white mb-8 text-center lg:text-left">
+                            My Owned NFTs ({profile.ownedNfts.length})
+                        </h2>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                            {profile.ownedNfts.map((nft) => (
+                                <div
+                                    key={nft.id}
+                                    onClick={() => setSelectedNft(nft)}
+                                    className="mb-4 group relative bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden shadow-xl hover:shadow-2xl hover:shadow-purple-600/20 transition-all duration-500 hover:-translate-y-2 cursor-pointer"
+                                >
+                                    {/* Image */}
+                                    <div className="aspect-square relative overflow-hidden">
+                                        <img
+                                            src={nft.imageUrl.startsWith("http") ? nft.imageUrl : `http://localhost:8085${nft.imageUrl}`}
+                                            alt={nft.name}
+                                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                                        />
+                                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+
+                                        {/* Overlay "View Details" khi hover */}
+                                        <div className="absolute inset-0 flex items-end justify-center pb-4 z-30 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                                            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold bg-gradient-to-r from-yellow-400 to-orange-400 text-black shadow-lg hover:scale-105 transform transition">
+                                                View Details
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* Info */}
+                                    <div className="p-5 space-y-3">
+                                        <h3 className="text-lg font-bold text-white truncate">{nft.name}</h3>
+
+                                        {nft.price !== null && nft.price !== undefined ? (
+                                            <div className="flex items-center justify-between">
+                                                <span className="text-sm text-gray-400">Price</span>
+                                                <span className="text-lg font-bold text-purple-400">{nft.price} ETH</span>
+                                            </div>
+                                        ) : (
+                                            <div className="text-sm text-gray-400">Not for sale</div>
+                                        )}
+
+                                        <div className="flex flex-wrap gap-2">
+                                            {nft.category && nft.category.length > 0 ? (
+                                                nft.category.map((cat, idx) => (
+                                                    <span
+                                                        key={idx}
+                                                        className="px-3 py-1 text-xs rounded-full bg-purple-600/30 text-purple-300 border border-purple-500/50"
+                                                    >
+                                                        {cat}
+                                                    </span>
+                                                ))
+                                            ) : (
+                                                <span className="text-xs text-gray-500">No category</span>
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                )}
+
+                {/* Nếu không có NFT nào */}
+                {profile?.ownedNfts && profile.ownedNfts.length === 0 && (
+                    <div className="mt-16 text-center py-16 bg-white/5 backdrop-blur-xl rounded-3xl border border-white/10">
+                        <p className="text-xl text-white/70">Bạn chưa sở hữu NFT nào.</p>
+                        <p className="text-white/50 mt-2">Hãy khám phá marketplace để sở hữu những tác phẩm tuyệt vời!</p>
+                    </div>
+                )}
             </div>
+
 
             {/* MODAL EDIT */}
             {isEditModalOpen && (
@@ -521,7 +607,101 @@ const ProfilePage: React.FC = () => {
                     </div>
                 </div>
             )}
+            {/* Modal chi tiết NFT */}
+            {selectedNft && (
+                <NftDetailModal
+                    nft={selectedNft}
+                    onClose={() => setSelectedNft(null)}
+                />
+            )}
         </main>
+    );
+};
+
+// ==== MODAL CHI TIẾT NFT ====
+const NftDetailModal: React.FC<{
+    nft: NftSummary;
+    onClose: () => void;
+}> = ({ nft, onClose }) => {
+    return (
+        <div
+            className="fixed inset-0 z-50 flex items-center justify-center p-4"
+            onClick={onClose}
+        >
+            {/* Backdrop */}
+            <div className="absolute inset-0 bg-black/80 backdrop-blur-xl" />
+
+            <div
+                className="relative bg-white/5 backdrop-blur-2xl border border-white/20 rounded-3xl shadow-2xl max-w-lg w-full overflow-hidden z-10"
+                onClick={(e) => e.stopPropagation()}
+            >
+                {/* Header */}
+                <div className="flex items-center justify-between p-6 border-b border-white/10">
+                    <h2 className="text-2xl font-bold text-white">NFT Details</h2>
+                    <button
+                        onClick={onClose}
+                        className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition"
+                    >
+                        <FaTimes className="text-xl text-white/70" />
+                    </button>
+                </div>
+
+                {/* Body */}
+                <div className="p-6 space-y-6">
+                    <div className="space-y-5">
+                        <div className="flex justify-between py-3">
+                            <span className="text-white/70">Token ID</span>
+                            <span className="font-mono font-bold text-purple-300">#{nft.id}</span>
+                        </div>
+
+                        <div className="flex justify-between py-3 border-b border-white/10">
+                            <span className="text-white/70">Name</span>
+                            <span className="font-medium text-white truncate max-w-[200px]">{nft.name}</span>
+                        </div>
+
+                        <div className="flex justify-between py-3 border-b border-white/10">
+                            <span className="text-white/70">Price</span>
+                            <span className="font-bold text-yellow-400">
+                                {nft.price != null ? `${nft.price} ETH` : "Not listed"}
+                            </span>
+                        </div>
+
+                        <div className="flex justify-between py-3 border-b border-white/10">
+                            <span className="text-white/70">Category</span>
+                            <span className="font-bold text-yellow-400">
+                                {nft.category && nft.category.length > 0 ? nft.category.join(", ") : "N/A"}
+                            </span>
+                        </div>
+
+                        {nft.ownerWallet && (
+                            <div className="flex justify-between py-3 border-b border-white/10">
+                                <span className="text-white/70">Owner Wallet</span>
+                                <span className="font-mono text-xs text-purple-300 break-all">
+                                    {nft.ownerWallet.slice(0, 6)}...{nft.ownerWallet.slice(-4)}
+                                </span>
+                            </div>
+                        )}
+                    </div>
+
+                    <div className="pt-6 z-10">
+                        <Link
+                            to={`/nft/${nft.id}`}
+                            onClick={onClose}
+                            className="relative block w-full overflow-hidden rounded-2xl group"
+                        >
+                            <span className="absolute inset-0 bg-gradient-to-r from-purple-500/30 to-pink-500/30 blur-xl scale-95 group-hover:scale-110 transition-transform duration-700" />
+
+                            <span className="relative block w-full py-4 bg-gradient-to-r from-purple-600 to-pink-600 
+                         rounded-2xl font-bold text-lg text-center
+                         border border-white/10"
+                            >
+                                View Full Details
+                            </span>
+                        </Link>
+                    </div>
+                </div>
+            </div>
+        </div>
     );
 };
 

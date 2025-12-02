@@ -46,6 +46,11 @@ const DetailNFT: React.FC = () => {
             }
         };
 
+        window.scrollTo({
+            top: 0,
+            behavior: 'smooth'
+        });
+
         fetchNft();
     }, [id]);
 
