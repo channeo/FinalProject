@@ -2,11 +2,11 @@ import React, { useState } from 'react';
 import '@fortawesome/fontawesome-free/css/all.min.css';
 import '../../styles/login/style.css';
 import axios from 'axios';
-import api,{setTokens} from '../../api/axiosInstance';
+import api, { setTokens } from '../../api/axiosInstance';
 import { useNavigate, Link } from 'react-router-dom';
 import { toast, Toaster } from 'react-hot-toast';
 
-const API_URL = 'http://localhost:8085/api/auth';
+const API_URL = '/api/auth';
 
 const LoginPage: React.FC = () => {
     const [isActive, setIsActive] = useState(false);
@@ -75,8 +75,8 @@ const LoginPage: React.FC = () => {
                 password: loginPassword,
             });
 
-            const { token, id, username, email, roles,accessToken,refreshToken} = response.data;
-            
+            const { token, id, username, email, roles, accessToken, refreshToken } = response.data;
+
             setTokens(accessToken, refreshToken);
             localStorage.setItem('token', token);
             localStorage.setItem('user', JSON.stringify({ id, username, email, roles }));
@@ -235,7 +235,25 @@ const LoginPage: React.FC = () => {
                             <i className="fa-solid fa-lock"></i>
                         </div>
                         <div className="forget-link">
-                            <a href="#">Forgot password?</a>
+                            <a
+                                href="#"
+                                onClick={(e) => {
+                                    e.preventDefault();
+                                    const email = prompt("Nhập email của bạn để đặt lại mật khẩu:");
+                                    if (email) {
+                                        api.post("/api/auth/forgot-password", { email })
+                                            .then(() => {
+                                                toast.success("Nếu email này đã được đăng ký, chúng tôi đã gửi link đặt lại mật khẩu đến email của bạn!");
+                                            })
+                                            .catch(() => {
+                                                toast.success("Nếu email này đã được đăng ký, link đặt lại mật khẩu đã được gửi!");
+                                            });
+                                    }
+                                }}
+                                className="forget-link"
+                            >
+                                Forgot password?
+                            </a>
                         </div>
                         <button type="submit" className="login-btn" disabled={loading}>
                             {loading ? 'Đang đăng nhập...' : 'Login'}

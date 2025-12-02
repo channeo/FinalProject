@@ -19,6 +19,7 @@ import { useState } from 'react';
 import ProfilePage from './pages/profile';
 import NftMarketplace from './pages/allNFT';
 import DetailNFT from './pages/allNFT/DetailNFT';
+import ResetPasswordPage from './pages/reset-password';
 const AppRouter: FC = () => {
   const [openCreateModal, setOpenCreateModal] = useState(false);
   const [openTokenMetadata, setOpenTokenMetadata] = useState(false);
@@ -79,6 +80,7 @@ const AppRouter: FC = () => {
       <Route path='/my-nfts' element={<MyNFTsPage />} />
       <Route path='/all-nft' element={<NftMarketplace />} />
       <Route path='/nft/:id' element={<DetailNFT />} />
+      <Route path='/reset-password' element={<ResetPasswordPage />} />
 
     </Routes>
     // </BrowserRouter>

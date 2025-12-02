@@ -11,9 +11,12 @@ import com.nftmarketplace.backend.repository.jpa.RoleRepository;
 import com.nftmarketplace.backend.repository.jpa.UserRepository;
 import com.nftmarketplace.backend.security.Impl.UserDetailsImpl;
 import com.nftmarketplace.backend.security.jwt.JwtUtils;
+import com.nftmarketplace.backend.service.PasswordResetService;
 import com.nftmarketplace.backend.service.RefreshTokenService;
 import com.nftmarketplace.backend.service.UserService;
+import com.nftmarketplace.backend.service.request.ForgotPasswordRequest;
 import com.nftmarketplace.backend.service.request.LoginRequest;
+import com.nftmarketplace.backend.service.request.ResetPasswordRequest;
 import com.nftmarketplace.backend.service.request.SignupRequest;
 import com.nftmarketplace.backend.service.request.TokenRefreshRequest;
 import com.nftmarketplace.backend.service.response.JwtResponse;
@@ -62,6 +65,8 @@ public class AuthResource {
 
     private final RefreshTokenService refreshTokenService;
 
+    private final PasswordResetService passwordResetService;
+
     // ------------------- LOGIN -------------------
     @PostMapping("/signin")
     public ResponseEntity<?> authenticateUser(@Valid @RequestBody LoginRequest loginRequest) {
@@ -85,36 +90,38 @@ public class AuthResource {
                 userDetails.getEmail(),
                 roles));
     }
+
     @PostMapping("/refreshtoken")
-public ResponseEntity<?> refreshToken(@Valid @RequestBody TokenRefreshRequest request) {
-    String requestRefreshToken = request.getRefreshToken();
+    public ResponseEntity<?> refreshToken(@Valid @RequestBody TokenRefreshRequest request) {
+        String requestRefreshToken = request.getRefreshToken();
 
-    try {
-        // BƯỚC 1: Tìm token (ném exception nếu không tồn tại)
-        RefreshToken refreshToken = refreshTokenService.findByToken(requestRefreshToken);
+        try {
+            // BƯỚC 1: Tìm token (ném exception nếu không tồn tại)
+            RefreshToken refreshToken = refreshTokenService.findByToken(requestRefreshToken);
 
-        // BƯỚC 2: Kiểm tra hết hạn (ném exception nếu hết hạn)
-        refreshToken = refreshTokenService.verifyExpiration(refreshToken);
+            // BƯỚC 2: Kiểm tra hết hạn (ném exception nếu hết hạn)
+            refreshToken = refreshTokenService.verifyExpiration(refreshToken);
 
-        // BƯỚC 3: Lấy user và tạo token mới
-        User user = refreshToken.getUser();
-        String newAccessToken = jwtUtils.generateJwtTokenFromEmail(user.getEmail());
+            // BƯỚC 3: Lấy user và tạo token mới
+            User user = refreshToken.getUser();
+            String newAccessToken = jwtUtils.generateJwtTokenFromEmail(user.getEmail());
 
-        // Rotate refresh token (xóa cũ, tạo mới)
-        refreshTokenService.revokeAllUserTokens(user.getId());
-        String newRefreshToken = refreshTokenService.createRefreshToken(user.getId()).getToken();
+            // Rotate refresh token (xóa cũ, tạo mới)
+            refreshTokenService.revokeAllUserTokens(user.getId());
+            String newRefreshToken = refreshTokenService.createRefreshToken(user.getId()).getToken();
 
-        return ResponseEntity.ok(new TokenRefreshResponse(newAccessToken, newRefreshToken));
+            return ResponseEntity.ok(new TokenRefreshResponse(newAccessToken, newRefreshToken));
 
-    } catch (TokenRefreshException e) {
-        // Bắt đúng exception để trả 403 thay vì 500
-        return ResponseEntity.status(403)
-            .body(new MessageResponse("Refresh token không hợp lệ hoặc đã hết hạn: " + e.getMessage()));
-    } catch (Exception e) {
-        return ResponseEntity.status(403)
-            .body(new MessageResponse("Lỗi refresh token: " + e.getMessage()));
+        } catch (TokenRefreshException e) {
+            // Bắt đúng exception để trả 403 thay vì 500
+            return ResponseEntity.status(403)
+                    .body(new MessageResponse("Refresh token không hợp lệ hoặc đã hết hạn: " + e.getMessage()));
+        } catch (Exception e) {
+            return ResponseEntity.status(403)
+                    .body(new MessageResponse("Lỗi refresh token: " + e.getMessage()));
+        }
     }
-}
+
     // ------------------- REGISTER -------------------
     @PostMapping("/signup")
     public ResponseEntity<?> registerUser(@Valid @RequestBody SignupRequest signUpRequest) {
@@ -194,4 +201,33 @@ public ResponseEntity<?> refreshToken(@Valid @RequestBody TokenRefreshRequest re
 
         return ResponseEntity.ok(new MessageResponse("Đăng ký thành công!"));
     }
+
+    // ------------------- FORGOT & RESET PASSWORD -------------------
+    @PostMapping("/forgot-password")
+    public ResponseEntity<?> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
+        try {
+            passwordResetService.createPasswordResetToken(request.getEmail());
+            return ResponseEntity.ok(new MessageResponse("Link đặt lại mật khẩu đã được gửi đến email của bạn"));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest()
+                    .body(new MessageResponse("Không tìm thấy email này trong hệ thống"));
+        }
+    }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<?> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
+        if (!request.getPassword().equals(request.getConfirmPassword())) {
+            return ResponseEntity.badRequest()
+                    .body(new MessageResponse("Mật khẩu xác nhận không khớp"));
+        }
+
+        try {
+            passwordResetService.resetPassword(request.getToken(), request.getPassword());
+            return ResponseEntity.ok(new MessageResponse("Đặt lại mật khẩu thành công! Bạn có thể đăng nhập ngay"));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest()
+                    .body(new MessageResponse(e.getMessage()));
+        }
+    }
+
 }

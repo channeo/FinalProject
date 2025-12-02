@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.Set;
 
 @Service
-@RequiredArgsConstructor   // ✔ Tự tạo constructor inject đầy đủ
+@RequiredArgsConstructor // ✔ Tự tạo constructor inject đầy đủ
 public class UserService {
 
     private final UserRepository userRepository;
@@ -67,7 +67,6 @@ public class UserService {
         return userMapper.toDto(saved);
     }
 
-
     // SAVE AVATAR
     private String saveAvatar(MultipartFile file) {
         try {
@@ -88,6 +87,7 @@ public class UserService {
             throw new RuntimeException("Lỗi upload avatar", e);
         }
     }
+
     // GET BY ID
     public UserDTO getById(Long id) {
         User user = userRepository.findById(id)
@@ -95,7 +95,6 @@ public class UserService {
 
         return userMapper.toDto(user);
     }
-
 
     // UPDATE USER
     public UserDTO update(Long id, UserDTO dto) {
@@ -113,11 +112,6 @@ public class UserService {
             user.setEmail(dto.getEmail());
         }
 
-        // Nếu có đổi mật khẩu
-        if (dto.getPasswordHash() != null && !dto.getPasswordHash().isEmpty()) {
-            user.setPasswordHash(passwordEncoder.encode(dto.getPasswordHash()));
-        }
-
         // Nếu muốn chỉnh role
         if (dto.getRoles() != null && !dto.getRoles().isEmpty()) {
             Set<Role> roles = dto.getRoles().stream()
@@ -131,7 +125,6 @@ public class UserService {
         User saved = userRepository.save(user);
         return userMapper.toDto(saved);
     }
-
 
     // DELETE USER
     public void delete(Long id) {

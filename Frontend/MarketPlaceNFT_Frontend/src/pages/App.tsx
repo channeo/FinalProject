@@ -17,14 +17,17 @@ const AppLayout: FC = () => {
   const location = useLocation();
 
   // Những route KHÔNG dùng navbar/footer
-  const noLayoutRoutes = ["/login"];
+  const noLayoutRoutes = ["/login", "/reset-password"];
   const hideLayout = noLayoutRoutes.includes(location.pathname);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-900 to-gray-800 text-white">
       <NotificationList />
       {!hideLayout && <AppBar />}
-      <main className={hideLayout ? "" : "container mx-auto p-6"}>
+      <main className={hideLayout
+        ? "fixed inset-0 flex items-center justify-center min-h-screen z-50 bg-gray-900"
+        : "container mx-auto p-6"
+      }>
         <AppRouter />
         <Toaster
           position="top-right"
