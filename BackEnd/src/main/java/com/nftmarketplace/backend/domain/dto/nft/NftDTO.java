@@ -40,6 +40,5 @@ public class NftDTO {
     private String ownerWalletAddress;
     
     private Set<Long> categoryIds;
-    private String category;
 }
 
