@@ -391,7 +391,7 @@ const ProfilePage: React.FC = () => {
                             My Owned NFTs ({profile.ownedNfts.length})
                         </h2>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-6">
                             {profile.ownedNfts.map((nft) => (
                                 <div
                                     key={nft.id}
@@ -484,7 +484,7 @@ const ProfilePage: React.FC = () => {
                                         </div>
                                         <input type="file" accept="image/*" onChange={handleAvatarChange} className="hidden" />
                                     </label>
-                                    <p className="mt-4 text-white/70 text-sm">Nhấp để đổi avatar (chưa hỗ trợ)</p>
+                                    <p className="mt-4 text-white/70 text-sm">Nhấp để đổi avatar</p>
                                 </div>
 
                                 <div className="md:col-span-2 space-y-6">
@@ -650,7 +650,7 @@ const NftDetailModal: React.FC<{
                 <div className="p-6 space-y-6">
                     <div className="space-y-5">
                         <div className="flex justify-between py-3">
-                            <span className="text-white/70">Token ID</span>
+                            <span className="text-white/70">Nft ID</span>
                             <span className="font-mono font-bold text-purple-300">#{nft.id}</span>
                         </div>
 

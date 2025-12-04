@@ -19,7 +19,7 @@ public class PasswordResetService {
     private final PasswordEncoder passwordEncoder;
     private final EmailService emailService; // Sẽ tạo ở bước sau
 
-    private static final int EXPIRY_MINUTES = 30;
+    private static final int EXPIRY_MINUTES = 5;
 
     // Tạo token ngẫu nhiên
     private String generateResetToken() {

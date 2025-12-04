@@ -32,7 +32,7 @@ public class EmailService {
                             </a>
                         </div>
                         <p>Nếu bạn không yêu cầu, vui lòng bỏ qua email này.</p>
-                        <p>Link sẽ hết hạn sau <strong>30 phút</strong>.</p>
+                        <p>Link sẽ hết hạn sau <strong>5 phút</strong>.</p>
                         <hr>
                         <small>© 2025 NFT Marketplace. All rights reserved.</small>
                     </div>
