@@ -2,32 +2,92 @@ import React, { useEffect, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import type { Product } from "./index";
 import "../../styles/product/style.css";
-
-const mockProducts: Product[] = [
-    { id: "1", title: "Neon Ape #01", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "2.5 ETH", category: "PFP", description: "A futuristic neon-styled ape avatar from the exclusive PFP collection." },
-    { id: "2", title: "Cyber Punk #02", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "4.1 ETH", category: "PFP", description: "A cyberpunk-inspired character with glitch aesthetics and neon lights." },
-    { id: "3", title: "Abstract Waves", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "1.2 ETH", category: "Art", description: "An abstract art composition featuring fluid waves and digital textures." },
-    { id: "4", title: "Galaxy Dreams", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "3.1 ETH", category: "Art", description: "A cosmic dreamscape artwork inspired by deep space and star clusters." },
-    { id: "5", title: "Racing Kart #05", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "5.3 ETH", category: "Game", description: "A high-speed NFT kart from a futuristic racing universe." },
-    { id: "6", title: "Mystic Sword", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "2.8 ETH", category: "Game", description: "A legendary sword NFT infused with ancient magical power." },
-    { id: "7", title: "Lo-fi Track #01", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "5.3 ETH", category: "Music", description: "A chill lo-fi music NFT with nostalgic beats and calming melodies." },
-    { id: "8", title: "Retro Card #08", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "2.8 ETH", category: "Collectible", description: "A vintage-style digital collectible card with retro arcade vibes." },
-];
-
+import { fetchActiveListings, fetchListingById } from "../../services/listingServices"; // THÊM IMPORT NÀY
+import { buyNftFromListing } from "../../services/nftListingServices"; // THÊM IMPORT NÀY ĐỂ BUY
+import { useWallet } from "../../contexts/AutoConnectProvider"; // Giả sử bạn có hook này để lấy account
 
 const NFTDetail: React.FC = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
     const [product, setProduct] = useState<Product | null>(null);
+    const [allProducts, setAllProducts] = useState<Product[]>([]); // để lấy related
+    const { account } = useWallet(); // Lấy wallet address hiện tại
+
+    const [loadingBuy, setLoadingBuy] = useState(false);
 
     useEffect(() => {
-        if (!id) return;
-        const found = mockProducts.find((p) => p.id === id) ?? null;
-        setProduct(found);
+        const fetchDetail = async () => {
+            if (!id) return;
+            try {
+                const listing = await fetchListingById(Number(id));
+                const mapped: Product = {
+                    id: listing.id.toString(),
+                    title: listing.nftName,
+                    image: listing.imageUrl,
+                    price: `${listing.price} ${listing.currency}`,
+                    category: listing.category,
+                    description: "Mô tả từ NFT", // nếu backend có description thì set listing.description
+                    tokenId: listing.tokenId, // THÊM tokenId để buy
+                    listingPrice: listing.price // THÊM giá để gửi value khi buy
+                };
+                setProduct(mapped);
+            } catch (err) {
+                console.error("Lỗi lấy listing:", err);
+                setProduct(null);
+            }
 
-        // Cuộn trang lên đầu khi thay đổi sản phẩm
-        window.scrollTo({ top: 0, behavior: "smooth" });
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        };
+
+        const fetchAll = async () => {
+            try {
+                const data = await fetchActiveListings();
+                const mapped: Product[] = data.map((l) => ({
+                    id: l.id.toString(),
+                    title: l.nftName,
+                    image: l.imageUrl,
+                    price: `${l.price} ${l.currency}`,
+                    category: l.category,
+                }));
+                setAllProducts(mapped);
+            } catch (err) {
+                console.error("Lỗi lấy all listings:", err);
+            }
+        };
+
+        fetchDetail();
+        fetchAll();
     }, [id]);
+
+    // HÀM MỚI: Xử lý buy NFT
+    const handleBuy = async () => {
+        if (!account) {
+            alert("Vui lòng kết nối ví trước khi mua!");
+            return;
+        }
+        if (!product || !product.tokenId || !product.listingPrice) {
+            alert("Lỗi dữ liệu NFT!");
+            return;
+        }
+
+        setLoadingBuy(true);
+        try {
+            const result = await buyNftFromListing(
+                product.tokenId,
+                Number(id), // listingId = id từ params
+                product.listingPrice
+            );
+
+            alert(`Mua thành công! Xem tx: ${result.explorer}`);
+            // Optional: Reload trang hoặc navigate về list
+            navigate("/product");
+        } catch (err) {
+            console.error("Mua thất bại:", err);
+            alert("Mua thất bại!");
+        } finally {
+            setLoadingBuy(false);
+        }
+    };
 
     if (!product) {
         return (
@@ -50,7 +110,7 @@ const NFTDetail: React.FC = () => {
         );
     }
 
-    const related = mockProducts
+    const related = allProducts
         .filter((p) => p.category === product.category && p.id !== product.id)
         .slice(0, 4);
 
@@ -119,33 +179,31 @@ const NFTDetail: React.FC = () => {
                             </h1>
                             {product.price && (
                                 <div className="mt-4 flex items-baseline gap-3">
-                                    <p className="text-3xl font-semibold text-amber-300">
-                                        {product.price}
-                                    </p>
-                                    <span className="text-xs uppercase tracking-[0.2em] text-white/50">
-                                        Current Price
-                                    </span>
+                                    <span className="text-2xl font-bold text-yellow-300">{product.price}</span>
+                                    <span className="text-sm text-white/60">≈ ${(parseFloat(product.price.toString()) * 2000).toFixed(2)} USD</span>
                                 </div>
                             )}
                         </div>
 
-                        {/* Short description */}
-                        <p className="text-base leading-relaxed text-white/75">
-                            {product.description ||
-                                "This is a unique digital collectible stored securely on the blockchain. Own, trade, or hold it as part of your premium NFT collection."}
-                        </p>
-
-                        {/* Stats row */}
-                        <div className="grid grid-cols-3 gap-3 text-sm">
-                            <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
+                        {/* Creator + owner */}
+                        <div className="grid grid-cols-2 gap-4">
+                            <div>
+                                <p className="text-xs text-white/50">Creator</p>
+                                <p className="mt-1 font-medium">Anonymous Artist</p>
+                            </div>
+                            <div>
                                 <p className="text-xs text-white/50">Owner</p>
-                                <p className="mt-1 font-medium truncate">0x12...b9A4</p>
+                                <p className="mt-1 font-medium">Current Holder</p>
                             </div>
-                            <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
-                                <p className="text-xs text-white/50">Network</p>
-                                <p className="mt-1 font-medium">Ethereum</p>
+                        </div>
+
+                        {/* Royalties */}
+                        <div className="grid grid-cols-2 gap-4">
+                            <div>
+                                <p className="text-xs text-white/50">Service Fee</p>
+                                <p className="mt-1 font-medium">2.5%</p>
                             </div>
-                            <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
+                            <div>
                                 <p className="text-xs text-white/50">Royalties</p>
                                 <p className="mt-1 font-medium">10%</p>
                             </div>
@@ -153,8 +211,12 @@ const NFTDetail: React.FC = () => {
 
                         {/* Actions */}
                         <div className="flex flex-wrap gap-4">
-                            <button className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl border border-white/20 bg-white/5 text-sm font-medium text-white/90 hover:bg-white/10 hover:border-white/40 transition">
-                                Buy now
+                            <button 
+                                onClick={handleBuy}
+                                disabled={loadingBuy || !account}
+                                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl border border-white/20 bg-white/5 text-sm font-medium text-white/90 hover:bg-white/10 hover:border-white/40 transition disabled:opacity-50"
+                            >
+                                {loadingBuy ? "Buying..." : "Buy now"}
                             </button>
                             {/* <button className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl border border-white/20 bg-white/5 text-sm font-medium text-white/90 hover:bg-white/10 hover:border-white/40 transition">
                                 Add to wishlist
@@ -173,7 +235,7 @@ const NFTDetail: React.FC = () => {
 
                 {/* Detail + extra info */}
                 <section className="max-w-6xl mx-auto mt-10 grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    <div className="lg:col-span-2 rounded-3xl border border-white/10 bg-white/5 backdrop-blur-xl p-6 sm:p-7 space-y-4">
+                    <div className="lg:col-span-2 rounded-3xl border border-white/10 bg-white/5 backdrop-blur-xl p-6">
                         <h2 className="text-lg font-semibold text-white">Description</h2>
                         <p className="text-sm sm:text-base leading-relaxed text-white/75">
                             {product.description ||

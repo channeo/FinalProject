@@ -65,20 +65,26 @@ public class NftMapper {
         return dto;
     }
     public NftSummaryDTO toSummary(Nft nft) {
-        List<String> categories = nft.getCategories() == null ? List.of() :
-                nft.getCategories().stream()
-                        .map(Category::getName)
-                        .toList();
+    List<String> categories = nft.getCategories() == null ? List.of() :
+            nft.getCategories().stream()
+                    .map(Category::getName)
+                    .toList();
 
-        return new NftSummaryDTO(
-                nft.getId(),
-                nft.getName(),
-                nft.getImageUrl(),
-                nft.getPrice(),
-                nft.getOwner() != null ? nft.getOwner().getWalletAddress() : null,
-                categories
-        );
-    }
+    NftSummaryDTO dto = new NftSummaryDTO();
+    dto.setId(nft.getId());
+    dto.setName(nft.getName());
+    dto.setTokenId(nft.getTokenId());        // ← đúng field
+    dto.setImageUrl(nft.getImageUrl());
+    dto.setPrice(nft.getPrice() != null ? nft.getPrice().doubleValue() : null);
+    dto.setOwnerWallet(nft.getOwner() != null ? nft.getOwner().getWalletAddress() : null);
+    dto.setCategory(categories);
+
+    // ← Mặc định chưa bán
+    dto.setForSale(false);
+    dto.setListingId(null);
+
+    return dto;
+}
 
 }
 

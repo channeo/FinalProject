@@ -2,11 +2,13 @@ package com.nftmarketplace.backend.service;
 
 import com.nftmarketplace.backend.domain.Category;
 import com.nftmarketplace.backend.domain.Nft;
+import com.nftmarketplace.backend.domain.NftCategory;
 import com.nftmarketplace.backend.domain.User;
 import com.nftmarketplace.backend.domain.dto.nft.NftDTO;
 import com.nftmarketplace.backend.domain.dto.nft.NftSummaryDTO;
 import com.nftmarketplace.backend.domain.mapper.NftMapper;
 import com.nftmarketplace.backend.repository.jpa.CategoryRepository;
+import com.nftmarketplace.backend.repository.jpa.NftCategoryRepository;
 import com.nftmarketplace.backend.repository.jpa.NftRepository;
 import com.nftmarketplace.backend.repository.jpa.UserRepository;
 import com.nftmarketplace.backend.repository.query.NftQueryRepository;
@@ -28,6 +30,7 @@ public class NftService {
     private final UserRepository userRepository;
     private final NftMapper nftMapper;
     private final NftQueryRepository nftQueryRepository;
+    private final NftCategoryRepository nftCategoryRepository;
     private static final Logger log = LoggerFactory.getLogger(NftService.class);
 
     private final CategoryRepository categoryRepository;
@@ -86,76 +89,82 @@ public class NftService {
                 .toList();
     }
     @Transactional
-    public void syncFromBlockchain(NftDTO dto) {
-        String rawAddress = dto.getOwnerWalletAddress();
-        if (rawAddress == null || rawAddress.isBlank()) {
-            throw new IllegalArgumentException("Owner wallet address is required");
-        }
-        final String walletAddress = rawAddress.toLowerCase().trim();
-        if (walletAddress == null || walletAddress.isBlank()) {
-            throw new IllegalArgumentException("Owner wallet address is required");
-        }
-       
-
-        // 2. Tìm user theo wallet TRƯỚC – ưu tiên user đã đăng ký tay (id=2, id=3,...)
-        User user = userRepository.findByWalletAddress(walletAddress)
-            .orElseGet(() -> {
-                // Nếu không tìm thấy → mới tạo user tự động (chỉ xảy ra lần đầu)
-                User newUser = new User();
-                newUser.setWalletAddress(walletAddress);
-                newUser.setUsername(walletAddress.substring(0, 6) + "..." + walletAddress.substring(walletAddress.length() - 4));
-                newUser.setCreatedAt(LocalDateTime.now());
-                // Có thể set avatar mặc định nếu muốn
-                // newUser.setAvatarUrl("https://api.dicebear.com/7.x/identicon/svg?seed=" + walletAddress);
-                log.info("Tạo user mới từ blockchain sync: {}", walletAddress);
-                return userRepository.save(newUser);
-            });
-
-        // 3. Kiểm tra NFT đã tồn tại chưa (dựa vào tokenId + contract)
-        if (nftRepository.existsByTokenIdAndContractAddress(
-                Long.parseLong(dto.getTokenId().toString()),
-                dto.getContractAddress() != null ? dto.getContractAddress() : "0xYOUR_CONTRACT_HERE")) {
-            log.info("NFT #{} đã tồn tại trong DB, bỏ qua sync", dto.getTokenId());
-            return;
-        }
-
-        // 4. Tạo NFT mới
-        Nft nft = new Nft();
-        nft.setTokenId(Long.parseLong(dto.getTokenId().toString()));
-        
-        // Contract address: ưu tiên từ DTO, nếu không có thì dùng mặc định
-        String contractAddr = (dto.getContractAddress() != null && !dto.getContractAddress().isBlank())
-                ? dto.getContractAddress()
-                : "0x7Ac2FF9b8B4F8c0eF3dE6c8728B7BE880563bC2C"; // THAY BẰNG CONTRACT THẬT CỦA ANH
-        nft.setContractAddress(contractAddr);
-
-        // QUAN TRỌNG NHẤT: creator và owner
-        nft.setCreator(user);   // Người mint = creator → không đổi mãi mãi
-        nft.setOwner(user);     // Lúc mới mint thì owner = creator, sau này mua bán mới đổi owner
-
-        nft.setImageUrl(dto.getImageUrl());
-        nft.setMetadataUrl(dto.getMetadataUrl());
-        nft.setMintedAt(LocalDateTime.now());
-        nft.setIsForSale(false);
-        nft.setPrice(null);
-
-        // Tên NFT
-        nft.setName(extractNameFromMetadata(dto.getMetadataUrl(), dto));
-        nft.setDescription(dto.getDescription() != null ? dto.getDescription() : "Minted from blockchain");
-
-        // Category
-        if (dto.getCategoryIds() != null && !dto.getCategoryIds().isEmpty()) {
-            Set<Category> categories = new HashSet<>(
-                categoryRepository.findAllById(dto.getCategoryIds())
-            );
-            nft.setCategories(categories);
-        }
-
-        // Lưu vào DB
-        nftRepository.save(nft);
-        log.info("Đã sync thành công NFT #{} thuộc về user id={} (wallet: {})", 
-                dto.getTokenId(), user.getId(), walletAddress);
+public void syncFromBlockchain(NftDTO dto) {
+    String rawAddress = dto.getOwnerWalletAddress();
+    if (rawAddress == null || rawAddress.isBlank()) {
+        throw new IllegalArgumentException("Owner wallet address is required");
     }
+    final String walletAddress = rawAddress.toLowerCase().trim();
+
+    // 1. Tìm hoặc tạo user (giữ nguyên như cũ – chuẩn rồi)
+    User user = userRepository.findByWalletAddress(walletAddress)
+        .orElseGet(() -> {
+            User newUser = new User();
+            newUser.setWalletAddress(walletAddress);
+            newUser.setUsername(walletAddress.substring(0, 6) + "..." + walletAddress.substring(walletAddress.length() - 4));
+            newUser.setCreatedAt(LocalDateTime.now());
+            log.info("Tạo user mới từ blockchain sync: {}", walletAddress);
+            return userRepository.save(newUser);
+        });
+
+    // 2. Kiểm tra trùng (giữ nguyên)
+    String contractAddr = (dto.getContractAddress() != null && !dto.getContractAddress().isBlank())
+            ? dto.getContractAddress()
+            : "0x7Ac2FF9b8B4F8c0eF3dE6c8728B7BE880563bC2C";
+
+    if (nftRepository.existsByTokenIdAndContractAddress(
+            Long.parseLong(dto.getTokenId().toString()), contractAddr)) {
+        log.info("NFT #{} đã tồn tại trong DB, bỏ qua sync", dto.getTokenId());
+        return;
+    }
+
+    // 3. Tạo NFT
+    Nft nft = new Nft();
+    nft.setTokenId(Long.parseLong(dto.getTokenId().toString()));
+    nft.setContractAddress(contractAddr);
+    nft.setCreator(user);
+    nft.setOwner(user);
+    nft.setImageUrl(dto.getImageUrl());
+    nft.setMetadataUrl(dto.getMetadataUrl());
+    nft.setMintedAt(LocalDateTime.now());
+    nft.setIsForSale(false);
+    nft.setPrice(null);
+    nft.setName(extractNameFromMetadata(dto.getMetadataUrl(), dto));
+    nft.setDescription(dto.getDescription() != null ? dto.getDescription() : "Minted from blockchain");
+
+   Set<Long> categoryIdsToAssign = new HashSet<>();
+
+// Ưu tiên 1: Dùng categoryIds từ DTO (nếu có)
+if (dto.getCategoryIds() != null && !dto.getCategoryIds().isEmpty()) {
+    categoryIdsToAssign.addAll(dto.getCategoryIds());
+    log.info("Sync dùng categoryIds: {}", dto.getCategoryIds());
+}
+// Ưu tiên 2: Dùng tên category (nếu có)
+else if (dto.getCategory() != null && !dto.getCategory().trim().isEmpty()) {
+    String catName = dto.getCategory().trim().toLowerCase();
+
+    Category category = categoryRepository.findByNameIgnoreCase(catName)
+        .orElseGet(() -> {
+            Category newCat = new Category();  // KHÔNG DÙNG BUILDER!
+            newCat.setName(catName);
+            log.info("Tạo category mới: {}", catName);
+            return categoryRepository.save(newCat);
+        });
+
+    categoryIdsToAssign.add(category.getId());
+    log.info("Gán category từ tên: {}", catName);
+}
+
+// Lưu NFT trước để có ID
+Nft savedNft = nftRepository.save(nft);
+
+// Gán vào bảng trung gian – CHỈ INSERT ID THÔI!
+for (Long catId : categoryIdsToAssign) {
+    NftCategory link = new NftCategory(savedNft.getId(), catId);
+    nftCategoryRepository.save(link);
+}
+    log.info("Đã sync thành công NFT #{} thuộc về wallet {}", dto.getTokenId(), walletAddress);
+}
         private String extractNameFromMetadata(String metadataUrl,NftDTO dto) {
         if (metadataUrl == null || !metadataUrl.startsWith("data:application/json;base64,")) {
             return "NFT #" + dto.getTokenId();

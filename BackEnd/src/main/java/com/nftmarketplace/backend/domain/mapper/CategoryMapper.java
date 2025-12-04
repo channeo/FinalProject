@@ -15,19 +15,6 @@ public class CategoryMapper {
         CategoryDTO dto = new CategoryDTO();
         dto.setId(entity.getId());
         dto.setName(entity.getName());
-
-        if (entity.getNfts() != null) {
-            dto.setNftDescriptions(
-                    entity.getNfts().stream()
-                            .map(Nft::getDescription)
-                            .toList()
-            );
-            dto.setNftCount(entity.getNfts().size());
-        } else {
-            dto.setNftDescriptions(List.of());
-            dto.setNftCount(0);
-        }
-
         return dto;
     }
 

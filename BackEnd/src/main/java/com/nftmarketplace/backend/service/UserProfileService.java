@@ -1,5 +1,6 @@
 package com.nftmarketplace.backend.service;
 
+import com.nftmarketplace.backend.domain.Listing;
 import com.nftmarketplace.backend.domain.User;
 import com.nftmarketplace.backend.domain.dto.user.ChangePasswordDTO;
 import com.nftmarketplace.backend.domain.dto.user.UpdateProfileRequest;
@@ -7,6 +8,7 @@ import com.nftmarketplace.backend.domain.dto.user.UploadAvatarResponse;
 import com.nftmarketplace.backend.domain.dto.user.UserProfileDTO;
 import com.nftmarketplace.backend.domain.dto.nft.NftSummaryDTO;
 import com.nftmarketplace.backend.domain.mapper.NftMapper;
+import com.nftmarketplace.backend.repository.jpa.ListingRepository;
 import com.nftmarketplace.backend.repository.jpa.UserRepository;
 import com.nftmarketplace.backend.repository.query.UserProfileQueryRepository;
 
@@ -19,6 +21,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -29,34 +34,48 @@ public class UserProfileService {
         private final NftMapper nftMapper;
         private final PasswordEncoder passwordEncoder;
         private final FileStorageService fileStorageService;
+        private final ListingRepository listingRepository;
 
         public UserProfileDTO getProfile(Long userId) {
+        User user = userRepository.findById(userId)
+            .orElseThrow(() -> new RuntimeException("User not found"));
 
-                User user = userRepository.findById(userId)
-                                .orElseThrow(() -> new RuntimeException("User not found"));
+    // Lấy tất cả NFT đang sở hữu
+        List<NftSummaryDTO> ownedNfts = profileQueryRepo.findOwnedNfts(userId)
+            .stream()
+            .map(nftMapper::toSummary)
+            .toList();
 
-                List<NftSummaryDTO> created = profileQueryRepo.findCreatedNfts(userId)
-                                .stream().map(nftMapper::toSummary).toList();
+    List<Listing> activeListings = listingRepository.findBySellerIdAndStatus(userId, Listing.Status.active);
 
-                List<NftSummaryDTO> owned = profileQueryRepo.findOwnedNfts(userId)
-                                .stream().map(nftMapper::toSummary).toList();
+    // Map: tokenId → Listing
+    Map<Long, Listing> listingMap = activeListings.stream()
+            .collect(Collectors.toMap(
+                listing -> listing.getNft().getTokenId(),
+                listing -> listing
+            ));
 
-                List<NftSummaryDTO> listed = profileQueryRepo.findListedNfts(userId)
-                                .stream().map(nftMapper::toSummary).toList();
-
-                UserProfileDTO dto = new UserProfileDTO();
-                dto.setUserId(user.getId());
-                dto.setWalletAddress(user.getWalletAddress());
-                dto.setUsername(user.getUsername());
-                dto.setBio(user.getBio());
-                dto.setAvatarUrl(user.getAvatarUrl());
-                dto.setEmail(user.getEmail());
-                dto.setCreatedNfts(created);
-                dto.setOwnedNfts(owned);
-                dto.setListedNfts(listed);
-                return dto;
-
+    // Gán trạng thái bán cho từng NFT
+    for (NftSummaryDTO nft : ownedNfts) {
+        Listing listing = listingMap.get(nft.getTokenId());
+        if (listing != null) {
+            nft.setForSale(true);
+            nft.setPrice(listing.getPrice().doubleValue());
+            nft.setListingId(listing.getId());
         }
+        // nếu không có trong map → tự động để forSale = false (đã set mặc định ở mapper)
+    }
+
+    UserProfileDTO dto = new UserProfileDTO();
+    dto.setUserId(user.getId());
+    dto.setWalletAddress(user.getWalletAddress());
+    dto.setUsername(user.getUsername());
+    dto.setBio(user.getBio());
+    dto.setAvatarUrl(user.getAvatarUrl());
+    dto.setEmail(user.getEmail());
+    dto.setOwnedNfts(ownedNfts);
+    return dto;
+}
 
         @Transactional
         public boolean updateOwnerAddress(Long userId, String newWalletAddress) {

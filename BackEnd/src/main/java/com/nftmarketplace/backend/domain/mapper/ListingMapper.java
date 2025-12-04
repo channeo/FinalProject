@@ -1,3 +1,4 @@
+// ListingMapper.java - THÊM set category
 package com.nftmarketplace.backend.domain.mapper;
 
 import com.nftmarketplace.backend.domain.Listing;
@@ -37,8 +38,16 @@ public class ListingMapper {
         dto.setSoldAt(l.getSoldAt());
         if (l.getNft() != null) {
             dto.setNftId(l.getNft().getId());
+            dto.setTokenId(l.getNft().getTokenId());
             dto.setNftName(l.getNft().getName());
             dto.setImageUrl(l.getNft().getImageUrl());
+
+            // THÊM PHẦN NÀY - lấy category đầu tiên (giả sử Nft có Set<Category> categories)
+            if (l.getNft().getCategories() != null && !l.getNft().getCategories().isEmpty()) {
+                dto.setCategory(l.getNft().getCategories().iterator().next().getName());
+            } else {
+                dto.setCategory("Uncategorized"); // fallback nếu không có
+            }
         }
 
         if (l.getSeller() != null) {

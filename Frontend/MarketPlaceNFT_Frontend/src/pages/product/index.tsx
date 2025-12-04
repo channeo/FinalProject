@@ -2,6 +2,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import "../../styles/product/style.css";
+import { fetchActiveListings } from "../../services/listingServices"; // THÊM IMPORT NÀY
 
 export interface Product {
     id: string;
@@ -12,27 +13,34 @@ export interface Product {
     [k: string]: any;
 }
 
-const mockProducts: Product[] = [
-    { id: "1", title: "Neon Ape #01", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "2.5 ETH", category: "PFP" },
-    { id: "2", title: "Cyber Punk #02", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "4.1 ETH", category: "PFP" },
-    { id: "3", title: "Abstract Waves", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "1.2 ETH", category: "Art" },
-    { id: "4", title: "Galaxy Dreams", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "3.1 ETH", category: "Art" },
-    { id: "5", title: "Racing Kart #05", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "5.3 ETH", category: "Game" },
-    { id: "6", title: "Mystic Sword", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "2.8 ETH", category: "Game" },
-    { id: "7", title: "Lo-fi Track #01", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "0.8 ETH", category: "Music" },
-    { id: "8", title: "Retro Card #08", image: new URL('../../assets/nft1.jpg', import.meta.url).href, price: "2.2 ETH", category: "Collectible" },
-];
-
 const ProductPage: React.FC = () => {
     const [products, setProducts] = useState<Product[]>([]);
     const [query, setQuery] = useState<string>("");
 
     useEffect(() => {
-        setProducts(mockProducts),
+        const loadActiveListings = async () => {
+            try {
+                const data = await fetchActiveListings();
+                const mapped: Product[] = data.map((l) => ({
+                    id: l.id.toString(),
+                    title: l.nftName,
+                    image: l.imageUrl,
+                    price: `${l.price} ${l.currency}`,
+                    category: l.category,
+                }));
+                setProducts(mapped);
+            } catch (err) {
+                console.error("Lỗi load listings:", err);
+                setProducts([]); // fallback
+            }
+
             window.scrollTo(0, 0);
+        };
+
+        loadActiveListings();
     }, []);
 
-    const duplicatedProducts = useMemo(() => [...mockProducts, ...mockProducts, ...mockProducts], []);
+    const duplicatedProducts = useMemo(() => [...products, ...products, ...products], [products]);
 
     const filtered = useMemo(() => {
         const q = query.trim().toLowerCase();
@@ -131,7 +139,7 @@ const ProductPage: React.FC = () => {
                                 className="group relative rounded-2xl overflow-hidden transform transition-all duration-400 hover:-translate-y-3"
                             >
                                 <div
-                                    className="absolute inset-0 pointer-events-none rounded-2xl"
+                                    className="absolute inset-0 pointer-events-none"
                                     aria-hidden="true"
                                     style={{
                                         background:
