@@ -43,4 +43,9 @@ public class Listing {
     private List<Order> orders;
 
     public enum Status { active, sold, cancelled }
+    @Column(name = "expire_time")
+    private LocalDateTime expireTime;
+
+    @Column(name = "tx_hash")
+    private String txHash;
 }

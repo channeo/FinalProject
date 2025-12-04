@@ -4,7 +4,9 @@ import '../../styles/mint/style.css'
 import { FaUpload } from 'react-icons/fa'
 import apiContract from "../../api/axiosInstanceForContract";
 import { useWallet } from "../../contexts/AutoConnectProvider";
-
+import { mintNft } from "../../services/nftService";
+import { fetchCategories } from "../../services/categoriesServices";
+import type {Category} from '../../services/categoriesServices';
 interface NFTAttribute {
     trait_type: string;
     value: string;
@@ -52,7 +54,7 @@ const CreateNFTPage: React.FC = () => {
     const [mediaType, setMediaType] = useState<'image' | 'video' | 'audio' | 'unknown'>('unknown');
     const [mediaName, setMediaName] = useState<string>("");
     const [name, setName] = useState<string>("");
-    const [category, setCategory] = useState<string>("");
+    const [categoryId, setCategoryId] = useState<number | null>(null);
     const [description, setDescription] = useState<string>("");
     const [putOnMarketplace, setPutOnMarketplace] = useState<boolean>(true);
     const [price, setPrice] = useState<string>("");
@@ -69,6 +71,8 @@ const CreateNFTPage: React.FC = () => {
     const [walletAddress, setWalletAddress] = useState<string | null>(null);
     const [isUrlInputDisabled, setIsUrlInputDisabled] = useState<boolean>(false); // Trạng thái disable input URL
     const SERVICE_FEE = 1.75;
+    const [categories, setCategories] = useState<Category[]>([]);
+    const [categoryLoading, setCategoryLoading] = useState<boolean>(true);
     const { account } = useWallet();
 
     const handleAttributeChange = (index: number, field: keyof NFTAttribute, value: string) => {
@@ -110,6 +114,19 @@ const CreateNFTPage: React.FC = () => {
 
     useEffect(() => {
         window.scrollTo(0, 0);
+    }, []);
+    useEffect(() => {
+        const loadCategories = async () => {
+            setCategoryLoading(true);
+            try {
+            const data = await fetchCategories();
+            setCategories(data);
+            } finally {
+            setCategoryLoading(false);
+            }
+        };
+
+        loadCategories();
     }, []);
 
     const handleFileUpload = (e: ChangeEvent<HTMLInputElement>) => {
@@ -153,72 +170,48 @@ const CreateNFTPage: React.FC = () => {
     };
 
     const handleSubmit = async (e: FormEvent) => {
-        e.preventDefault();
-        const user = localStorage.getItem("users");
+  e.preventDefault();
 
-        if (!walletAddress) {
-            alert("Vui lòng kết nối ví MetaMask trước!");
-            return;
-        }
-        if (!filePreview || !name.trim()) {
-            alert("Thiếu ảnh hoặc tên NFT!");
-            return;
-        }
+  if (!account) {
+    alert("Vui lòng kết nối ví MetaMask!");
+    return;
+  }
+  if (!name.trim()) {
+    alert("Vui lòng nhập tên NFT!");
+    return;
+  }
+  if (!selectedFile && !filePreview) {
+    alert("Vui lòng chọn ảnh hoặc nhập URL!");
+    return;
+  }
 
-        setLoading(true);
+  setLoading(true);
+  setError(null);
 
-        try {
-            let imageUrl = filePreview;
+  try {
+    const token = localStorage.getItem("accessToken") || "";
+    const auth = token ? `Bearer ${token}` : undefined;
 
-            // Nếu có file (tức là từ upload), upload lên Pinata trước
-            if (selectedFile) {
-                imageUrl = await uploadToPinata(selectedFile);
-            }
+    const result = await mintNft(
+      name.trim(),
+      description.trim(),
+      selectedFile || undefined,        // ưu tiên file
+      selectedFile ? undefined : filePreview, // nếu không có file thì dùng URL
+      auth,
+      categoryId ? [categoryId] : []
+    );
 
-            const metadata = {
-                name: name.trim(),
-                description: description.trim() || "",
-                image: imageUrl,
-                attributes: attributes.filter(a => a.trait_type && a.value)
-            };
-            const metadataBlob = new Blob([JSON.stringify(metadata)], { type: "application/json" });
-            const metadataBase64 = await new Promise<string>(resolve => {
-                const reader = new FileReader();
-                reader.onload = () => resolve(reader.result as string);
-                reader.readAsDataURL(metadataBlob);
-            });
-
-            const token = localStorage.getItem("token");
-            const res = await apiContract.post(
-                '/api/nft/mint',
-                {
-                    to: account,
-                    imageUrl: imageUrl,
-                    name: name.trim(),
-                    description: description.trim(),
-                    royalties: Number(royalties),
-                    metadataUrl: metadataBase64,
-                },
-                {
-                    headers: token ? { Authorization: `Bearer ${token}` } : {}
-                }
-            );
-
-            const data = res.data;
-
-            if (data.success) {
-                alert(`MINT THÀNH CÔNG!\nToken ID: ${data.tokenId}\nTx: https://sepolia.etherscan.io/tx/${data.txHash}`);
-            } else {
-                throw new Error(data.error || "Mint thất bại");
-            }
-        } catch (err: any) {
-            console.error(err);
-            alert("Lỗi: " + err.message);
-        } finally {
-            setLoading(false);
-        }
-    };
-
+    alert(
+      `MINT THÀNH CÔNG!\nToken ID: ${result.tokenId}\nXem trên Sepolia: ${result.explorer}\nMetadata: ${result.metadataUrl}`
+    );
+    setMintSuccess(true);
+  } catch (err: any) {
+    console.error("Mint lỗi:", err);
+    alert("Mint thất bại: " + (err.message || "Lỗi không xác định"));
+  } finally {
+    setLoading(false);
+  }
+};
     const handleWalletConnected = (address: string) => {
         console.log("Wallet connected:", address);  // Thêm log để debug
         setWalletAddress(address);
@@ -344,40 +337,39 @@ const CreateNFTPage: React.FC = () => {
                                         <div className="flex justify-between items-center">
                                             <label className="text-lg font-medium">Category</label>
                                             <div className="flex items-center gap-3 z-10">
-                                                <div className="relative">
-                                                    <select
-                                                        value={category}
-                                                        onChange={(e) => setCategory(e.target.value)}
-                                                        className="w-32 px-4 py-3 rounded-lg bg-transparent border border-white/10 text-white text-right"
-                                                        style={{
-                                                            backgroundColor: '#1f1f1f',
-                                                            color: 'white',
-                                                            paddingRight: '30px'
-                                                        }}
-                                                    >
-                                                        <option value="" disabled>Select category</option>
-                                                        <option value="animal">Animal</option>
-                                                        <option value="humans">Humans</option>
-                                                        <option value="toys">Toys</option>
-                                                        <option value="picture">Picture</option>
-                                                        <option value="cartoon">Cartoon</option>
-                                                    </select>
+                                            <div className="relative">
+                                                {categoryLoading ? (
+                                                <div className="w-48 px-4 py-3 rounded-lg bg-transparent border border-white/10 text-white/70 text-right">
+                                                    Loading categories...
+                                                </div>
+                                                ) : (
+                                                <select
+                                                    value={categoryId || ""}
+                                                    onChange={(e) => setCategoryId(e.target.value ? Number(e.target.value) : null)}
+                                                    required
+                                                    className="w-48 px-4 py-3 rounded-lg bg-[#1f1f1f] border border-white/20 text-white appearance-none cursor-pointer focus:outline-none focus:border-purple-500 transition"
+                                                    style={{ backgroundImage: 'none' }} // Ẩn mũi tên mặc định nếu cần
+                                                >
+                                                    <option value="" disabled>
+                                                    Select category
+                                                    </option>
+                                                    {categories.map((cat) => (
+                                                    <option key={cat.id} value={cat.id}>
+                                                        {cat.name.charAt(0).toUpperCase() + cat.name.slice(1)}
+                                                    </option>
+                                                    ))}
+                                                </select>
+                                                )}
+                                                {/* Mũi tên custom */}
+                                                <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
+                                                <svg className="w-5 h-5 text-white/60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                                                </svg>
                                                 </div>
                                             </div>
-
-                                            {/* <label className="text-lg font-medium">Category</label>
-                                            <div className="flex items-center gap-3 z-10">
-                                                <input
-                                                    type="text"
-                                                    placeholder="Enter category"
-                                                    value={category}
-                                                    onChange={(e) => setCategory(e.target.value)}
-                                                    className="w-32 px-4 py-3 rounded-lg bg-transparent border border-white/10 text-white text-right"
-                                                />
-
-                                            </div> */}
+                                            </div>
                                         </div>
-                                    </div>
+                                        </div>
                                 </>
                             )}
 

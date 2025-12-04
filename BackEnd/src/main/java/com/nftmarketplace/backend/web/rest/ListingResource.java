@@ -57,49 +57,75 @@ public class ListingResource {
     ) {
         return ResponseEntity.ok(listingService.filter(nftName, sellerWallet, status, minPrice, maxPrice));
     }
-
-    // ====================== MỚI: CÁC API DÀNH RIÊNG CHO NODE.JS ======================
-
-    // 1. LẤY TẤT CẢ NFT ĐANG BÁN (Node.js gọi liên tục)
+    @PostMapping("/canceltoken")
+    public ResponseEntity<?> cancelByTokenId(@RequestBody Map<String, Long> body) {
+        Long tokenId = body.get("tokenId");
+        listingService.cancelListingByTokenId(tokenId);
+        return ResponseEntity.ok(Map.of("success", true));
+    }
     @GetMapping("/active")
     public ResponseEntity<List<ListingDTO>> getActiveListings() {
         return ResponseEntity.ok(listingService.getActiveListings());
     }
-
+    
+    @GetMapping("/active-details")
+    public ResponseEntity<List<ListingDTO>> getActiveListingsWithDetails() {
+        return ResponseEntity.ok(listingService.getActiveListingsWithDetails());
+    }
     // 2. TẠO LISTING TỪ BLOCKCHAIN (Node.js gọi sau khi listForSale thành công)
     @PostMapping("/from-blockchain")
-    public ResponseEntity<ListingDTO> createFromBlockchain(@RequestBody Map<String, Object> payload) {
-        Long tokenId = Long.valueOf(payload.get("tokenId").toString());
-        String seller = (String) payload.get("seller");
-        Double price = new Double(payload.get("price").toString());
-        Long expireTime = Long.valueOf(payload.get("expireTime").toString());
-        String txHash = (String) payload.get("txHash");
-        ListingDTO result = listingService.createListingFromBlockchain(tokenId, seller, price, expireTime, txHash);
-        return ResponseEntity.ok(result);
+    public ResponseEntity<?> createFromBlockchain(@RequestBody Map<String, Object> payload) {
+        try {
+            if (!payload.containsKey("tokenId") || !payload.containsKey("seller") || 
+                !payload.containsKey("price") || !payload.containsKey("expireTime")) {
+                return ResponseEntity.badRequest()
+                    .body(Map.of("success", false, "error", "Missing required fields"));
+            }
+
+            Long tokenId = Long.valueOf(payload.get("tokenId").toString());
+            String sellerWallet = ((String) payload.get("seller")).toLowerCase();
+            Double price = Double.valueOf(payload.get("price").toString());
+            Long expireTimeSeconds = Long.valueOf(payload.get("expireTime").toString());
+            String txHash = payload.containsKey("txHash") ? (String) payload.get("txHash") : null;
+
+            ListingDTO result = listingService.createListingFromBlockchain(
+                tokenId, sellerWallet, price, expireTimeSeconds, txHash
+            );
+
+            return ResponseEntity.ok(Map.of(
+                "success", true,
+                "listingId", result.getId(),
+                "txHash", txHash
+            ));
+
+        } catch (Exception e) {
+            return ResponseEntity.status(400)
+                .body(Map.of("success", false, "error", e.getMessage()));
+        }
     }
+    @PostMapping("/{id}/complete-purchase")
+    public ResponseEntity<?> completePurchase(
+            @PathVariable Long id,
+            @RequestBody Map<String, String> body) {
 
-    @PutMapping("/cancel")
-    public ResponseEntity<Map<String, Boolean>> cancelListing(@RequestBody Map<String, Long> request) {
-        Long tokenId = request.get("tokenId");
-        listingService.cancelListingByTokenId(tokenId);
-        return ResponseEntity.ok(Map.of("success", true));
-    }
+        String buyerWallet = body.get("buyerWallet");
+        String txHash = body.get("txHash");
 
-    @PostMapping("/{tokenId}/buy")
-    public ResponseEntity<Map<String, Boolean>> completePurchase(
-            @PathVariable Long tokenId,
-            @RequestBody Map<String, String> request) {
-        String buyerWallet = request.get("buyer");
-        String txHash = request.get("txHash");
+        if (buyerWallet == null || buyerWallet.isBlank() || txHash == null || txHash.isBlank()) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("error", "Missing buyerWallet or txHash"));
+        }
 
-        listingService.completePurchase(tokenId, buyerWallet, txHash);
-        return ResponseEntity.ok(Map.of("success", true));
-    }
-
-    // 5. KIỂM TRA LISTING CÓ ACTIVE KHÔNG (Node.js gọi trước khi cho mua)
-    @GetMapping("/check-active")
-    public ResponseEntity<Map<String, Boolean>> checkActive(@RequestParam Long tokenId) {
-        boolean active = listingService.isListingActive(tokenId);
-        return ResponseEntity.ok(Map.of("active", active));
+        try {
+            listingService.completePurchases(id, buyerWallet.trim(), txHash.trim());
+            return ResponseEntity.ok(Map.of(
+                    "success", true,
+                    "message", "Mua NFT thành công và đã cập nhật database"
+            ));
+        } catch (Exception e) {
+            
+            return ResponseEntity.status(400)
+                    .body(Map.of("error", e.getMessage()));
+        }
     }
 }

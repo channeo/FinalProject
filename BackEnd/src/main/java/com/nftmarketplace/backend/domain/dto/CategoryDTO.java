@@ -9,7 +9,6 @@ import java.util.List;
 public class CategoryDTO {
     private Long id;
     private String name;          // Art, Music, Game, ...
-    private List<String> nftDescriptions;
-    private Integer nftCount;     // số NFT trong category (computed)
+         // số NFT trong category (computed)
 }
 

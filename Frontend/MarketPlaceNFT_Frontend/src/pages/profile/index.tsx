@@ -4,14 +4,19 @@ import api from "../../api/axiosInstance";
 import DefaultAvatar from "../../assets/user_img.webp";
 import toast from "react-hot-toast";
 import { Link } from "react-router-dom";
+import SellNFTModal from "../../components/modals/SellNFTModal";
+import {cancelListingOnChain} from '../../services/nftListingServices'
 
 interface NftSummary {
     id: number;
     name: string;
+    tokenId:number;
     imageUrl: string;
     price: number | null;
     ownerWallet: string | null;
     category: string[];
+    forSale: boolean;              // true = đang bán, false = chưa bán
+    listingId: number | null;
 }
 
 interface UserProfile {
@@ -30,6 +35,7 @@ const ProfilePage: React.FC = () => {
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const [saving, setSaving] = useState(false);
     const [selectedNft, setSelectedNft] = useState<NftSummary | null>(null);
+    const [sellNft, setSellNft] = useState<NftSummary | null>(null);
 
     const [editForm, setEditForm] = useState({
         username: "",
@@ -63,6 +69,22 @@ const ProfilePage: React.FC = () => {
     };
 
     const userId = getCurrentUserId();
+    useEffect(() => {
+        if (profile && profile.ownedNfts) {
+            console.log('Owned NFTs loaded:', profile.ownedNfts);
+            // Optional: Log detailed items
+            profile.ownedNfts.forEach((nft, index) => {
+            console.log(`NFT ${index + 1}:`, {
+                dbId: nft.id,
+                tokenId: nft.tokenId,
+                name: nft.name,
+                price: nft.price,
+                ownerWallet: nft.ownerWallet,
+                categories: nft.category.join(', ')
+            });
+            });
+        }
+        }, [profile]);
 
     // Fetch profile
     const fetchProfile = async () => {
@@ -158,7 +180,20 @@ const ProfilePage: React.FC = () => {
         setErrors((prev) => ({ ...prev, confirmPassword: err }));
         return !err;
     };
+    const handleCancelListing = async (tokenId: number) => {
+        if (!confirm("Bạn có chắc chắn muốn hủy đăng bán NFT này không?")) {
+            return;
+        }
 
+        try {
+            await cancelListingOnChain(tokenId);  // ← Gọi service chung (đã xử lý toast, loading, error)
+            toast.success("Hủy đăng bán thành công!");
+            fetchProfile(); // Refresh lại danh sách NFT
+        } catch (error) {
+            // Lỗi đã được toast trong service → không cần làm gì thêm
+            console.error("Hủy thất bại:", error);
+        }
+    };
     // === XỬ LÝ LƯU THAY ĐỔI ===
     const handleSave = async () => {
         if (!userId) return;
@@ -385,78 +420,78 @@ const ProfilePage: React.FC = () => {
                 </div>
 
                 {/* === PHẦN HIỂN THỊ OWNED NFTS === */}
-                {profile?.ownedNfts && profile.ownedNfts.length > 0 && (
-                    <div className="mt-16">
-                        <h2 className="text-3xl font-bold text-white mb-8 text-center lg:text-left">
-                            My Owned NFTs ({profile.ownedNfts.length})
-                        </h2>
+                {/* === DANH SÁCH NFT CỦA BẠN === */}
+{profile?.ownedNfts && profile.ownedNfts.length > 0 ? (
+  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6 mt-8">
+    {profile.ownedNfts.map((nft) => (
+      <div
+        key={nft.id}
+        className="group relative bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden hover:border-purple-500/60 transition-all duration-300"
+      >
+        {/* Badge "Đang bán" */}
+        {nft.forSale && (
+          <div className="absolute top-3 left-3 z-10 bg-gradient-to-r from-green-500 to-emerald-600 text-white text-xs font-bold px-3 py-1 rounded-full shadow-lg animate-pulse">
+            ĐANG BÁN
+          </div>
+        )}
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                            {profile.ownedNfts.map((nft) => (
-                                <div
-                                    key={nft.id}
-                                    onClick={() => setSelectedNft(nft)}
-                                    className="mb-4 group relative bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden shadow-xl hover:shadow-2xl hover:shadow-purple-600/20 transition-all duration-500 hover:-translate-y-2 cursor-pointer"
-                                >
-                                    {/* Image */}
-                                    <div className="aspect-square relative overflow-hidden">
-                                        <img
-                                            src={nft.imageUrl.startsWith("http") ? nft.imageUrl : `http://localhost:8085${nft.imageUrl}`}
-                                            alt={nft.name}
-                                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
-                                        />
-                                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+        {/* Ảnh NFT */}
+        <div className="aspect-square overflow-hidden bg-gray-900">
+          <img
+            src={nft.imageUrl || DefaultAvatar}
+            alt={nft.name}
+            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+          />
+        </div>
 
-                                        {/* Overlay "View Details" khi hover */}
-                                        <div className="absolute inset-0 flex items-end justify-center pb-4 z-30 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                                            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold bg-gradient-to-r from-yellow-400 to-orange-400 text-black shadow-lg hover:scale-105 transform transition">
-                                                View Details
-                                            </div>
-                                        </div>
-                                    </div>
+        {/* Thông tin NFT */}
+        <div className="p-4 space-y-2">
+          <h3 className="font-bold text-white truncate text-sm">{nft.name}</h3>
+          <p className="text-purple-300 text-xs">#{nft.tokenId}</p>
 
-                                    {/* Info */}
-                                    <div className="p-5 space-y-3">
-                                        <h3 className="text-lg font-bold text-white truncate">{nft.name}</h3>
+          {/* Giá nếu đang bán */}
+          {nft.forSale && nft.price != null && (
+            <p className="text-green-400 font-bold text-lg">
+              {nft.price} ETH
+            </p>
+          )}
 
-                                        {nft.price !== null && nft.price !== undefined ? (
-                                            <div className="flex items-center justify-between">
-                                                <span className="text-sm text-gray-400">Price</span>
-                                                <span className="text-lg font-bold text-purple-400">{nft.price} ETH</span>
-                                            </div>
-                                        ) : (
-                                            <div className="text-sm text-gray-400">Not for sale</div>
-                                        )}
-
-                                        <div className="flex flex-wrap gap-2">
-                                            {nft.category && nft.category.length > 0 ? (
-                                                nft.category.map((cat, idx) => (
-                                                    <span
-                                                        key={idx}
-                                                        className="px-3 py-1 text-xs rounded-full bg-purple-600/30 text-purple-300 border border-purple-500/50"
-                                                    >
-                                                        {cat}
-                                                    </span>
-                                                ))
-                                            ) : (
-                                                <span className="text-xs text-gray-500">No category</span>
-                                            )}
-                                        </div>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                )}
-
-                {/* Nếu không có NFT nào */}
-                {profile?.ownedNfts && profile.ownedNfts.length === 0 && (
-                    <div className="mt-16 text-center py-16 bg-white/5 backdrop-blur-xl rounded-3xl border border-white/10">
-                        <p className="text-xl text-white/70">Bạn chưa sở hữu NFT nào.</p>
-                        <p className="text-white/50 mt-2">Hãy khám phá marketplace để sở hữu những tác phẩm tuyệt vời!</p>
-                    </div>
-                )}
-            </div>
+          {/* Nút hành động */}
+          <div className="pt-2">
+            {nft.forSale ? (
+              // NFT ĐANG BÁN → hiện nút HỦY ĐĂNG BÁN
+              <button
+                onClick={() => handleCancelListing(nft.tokenId!)}
+                className="w-full py-3 bg-gradient-to-r from-red-600 to-pink-600 hover:from-red-700 hover:to-pink-700 text-white font-bold rounded-xl transition shadow-lg"
+              >
+                Hủy đăng bán
+              </button>
+            ) : (
+              // NFT CHƯA BÁN → hiện nút ĐĂNG BÁN NGAY
+              <button
+                onClick={() => setSellNft(nft)}
+                className="w-full py-3 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-bold rounded-xl transition shadow-lg flex items-center justify-center gap-2"
+              >
+                <FaPen className="text-sm" />
+                Đăng bán ngay
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    ))}
+  </div>
+) : (
+  <div className="text-center py-16">
+    <p className="text-gray-400 text-lg">Bạn chưa sở hữu NFT nào</p>
+    <Link
+      to="/marketplace"
+      className="mt-4 inline-block px-8 py-3 bg-gradient-to-r from-purple-600 to-pink-600 rounded-xl text-white font-bold hover:shadow-xl transition"
+    >
+      Khám phá Marketplace
+    </Link>
+  </div>
+)}            </div>
 
 
             {/* MODAL EDIT */}
@@ -607,11 +642,21 @@ const ProfilePage: React.FC = () => {
                     </div>
                 </div>
             )}
-            {/* Modal chi tiết NFT */}
             {selectedNft && (
                 <NftDetailModal
                     nft={selectedNft}
                     onClose={() => setSelectedNft(null)}
+                />
+            )}
+
+            {sellNft && (
+                <SellNFTModal
+                    nft={sellNft}
+                    onClose={() => setSellNft(null)}
+                    onSuccess={() => {
+                        setSellNft(null);
+                        fetchProfile(); // Refresh profile để update giá
+                    }}
                 />
             )}
         </main>
