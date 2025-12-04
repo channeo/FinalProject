@@ -34,11 +34,11 @@ public class NftDTO {
     private Long ownerId;
     @NotNull(message = "creatorId không được để trống")
     private Long creatorId;
-    
+
     // Map ownerAddress từ JSON sang ownerWalletAddress trong Java
     @JsonProperty("ownerAddress")
     private String ownerWalletAddress;
-    
-    private Set<Long> categoryIds;
-}
 
+    private Set<Long> categoryIds;
+    private String category;
+}

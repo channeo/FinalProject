@@ -22,4 +22,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Boolean existsByWalletAddress(String walletAddress);
 
     Optional<User> findByWalletAddress(String walletAddress);
+
+    Optional<User> findByPasswordResetToken(String token);
 }
