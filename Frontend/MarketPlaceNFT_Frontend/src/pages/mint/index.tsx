@@ -6,7 +6,7 @@ import apiContract from "../../api/axiosInstanceForContract";
 import { useWallet } from "../../contexts/AutoConnectProvider";
 import { mintNft } from "../../services/nftService";
 import { fetchCategories } from "../../services/categoriesServices";
-import type {Category} from '../../services/categoriesServices';
+import type { Category } from '../../services/categoriesServices';
 interface NFTAttribute {
     trait_type: string;
     value: string;
@@ -119,10 +119,10 @@ const CreateNFTPage: React.FC = () => {
         const loadCategories = async () => {
             setCategoryLoading(true);
             try {
-            const data = await fetchCategories();
-            setCategories(data);
+                const data = await fetchCategories();
+                setCategories(data);
             } finally {
-            setCategoryLoading(false);
+                setCategoryLoading(false);
             }
         };
 
@@ -170,48 +170,48 @@ const CreateNFTPage: React.FC = () => {
     };
 
     const handleSubmit = async (e: FormEvent) => {
-  e.preventDefault();
+        e.preventDefault();
 
-  if (!account) {
-    alert("Vui lòng kết nối ví MetaMask!");
-    return;
-  }
-  if (!name.trim()) {
-    alert("Vui lòng nhập tên NFT!");
-    return;
-  }
-  if (!selectedFile && !filePreview) {
-    alert("Vui lòng chọn ảnh hoặc nhập URL!");
-    return;
-  }
+        if (!account) {
+            alert("Vui lòng kết nối ví MetaMask!");
+            return;
+        }
+        if (!name.trim()) {
+            alert("Vui lòng nhập tên NFT!");
+            return;
+        }
+        if (!selectedFile && !filePreview) {
+            alert("Vui lòng chọn ảnh hoặc nhập URL!");
+            return;
+        }
 
-  setLoading(true);
-  setError(null);
+        setLoading(true);
+        setError(null);
 
-  try {
-    const token = localStorage.getItem("accessToken") || "";
-    const auth = token ? `Bearer ${token}` : undefined;
+        try {
+            const token = localStorage.getItem("accessToken") || "";
+            const auth = token ? `Bearer ${token}` : undefined;
 
-    const result = await mintNft(
-      name.trim(),
-      description.trim(),
-      selectedFile || undefined,        // ưu tiên file
-      selectedFile ? undefined : filePreview, // nếu không có file thì dùng URL
-      auth,
-      categoryId ? [categoryId] : []
-    );
+            const result = await mintNft(
+                name.trim(),
+                description.trim(),
+                selectedFile || undefined,        // ưu tiên file
+                selectedFile ? undefined : filePreview, // nếu không có file thì dùng URL
+                auth,
+                categoryId ? [categoryId] : []
+            );
 
-    alert(
-      `MINT THÀNH CÔNG!\nToken ID: ${result.tokenId}\nXem trên Sepolia: ${result.explorer}\nMetadata: ${result.metadataUrl}`
-    );
-    setMintSuccess(true);
-  } catch (err: any) {
-    console.error("Mint lỗi:", err);
-    alert("Mint thất bại: " + (err.message || "Lỗi không xác định"));
-  } finally {
-    setLoading(false);
-  }
-};
+            alert(
+                `MINT THÀNH CÔNG!\nToken ID: ${result.tokenId}\nXem trên Sepolia: ${result.explorer}\nMetadata: ${result.metadataUrl}`
+            );
+            setMintSuccess(true);
+        } catch (err: any) {
+            console.error("Mint lỗi:", err);
+            alert("Mint thất bại: " + (err.message || "Lỗi không xác định"));
+        } finally {
+            setLoading(false);
+        }
+    };
     const handleWalletConnected = (address: string) => {
         console.log("Wallet connected:", address);  // Thêm log để debug
         setWalletAddress(address);
@@ -337,39 +337,46 @@ const CreateNFTPage: React.FC = () => {
                                         <div className="flex justify-between items-center">
                                             <label className="text-lg font-medium">Category</label>
                                             <div className="flex items-center gap-3 z-10">
-                                            <div className="relative">
-                                                {categoryLoading ? (
-                                                <div className="w-48 px-4 py-3 rounded-lg bg-transparent border border-white/10 text-white/70 text-right">
-                                                    Loading categories...
-                                                </div>
-                                                ) : (
-                                                <select
-                                                    value={categoryId || ""}
-                                                    onChange={(e) => setCategoryId(e.target.value ? Number(e.target.value) : null)}
-                                                    required
-                                                    className="w-48 px-4 py-3 rounded-lg bg-[#1f1f1f] border border-white/20 text-white appearance-none cursor-pointer focus:outline-none focus:border-purple-500 transition"
-                                                    style={{ backgroundImage: 'none' }} // Ẩn mũi tên mặc định nếu cần
-                                                >
-                                                    <option value="" disabled>
-                                                    Select category
-                                                    </option>
-                                                    {categories.map((cat) => (
-                                                    <option key={cat.id} value={cat.id}>
-                                                        {cat.name.charAt(0).toUpperCase() + cat.name.slice(1)}
-                                                    </option>
-                                                    ))}
-                                                </select>
-                                                )}
-                                                {/* Mũi tên custom */}
-                                                <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
-                                                <svg className="w-5 h-5 text-white/60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                                                </svg>
+                                                <div className="relative">
+                                                    {categoryLoading ? (
+                                                        <div className="w-48 px-4 py-3 rounded-lg bg-transparent border border-white/10 text-white/70 text-right">
+                                                            Loading categories...
+                                                        </div>
+                                                    ) : (
+                                                        <select
+                                                            value={categoryId || ""}
+                                                            onChange={(e) => setCategoryId(e.target.value ? Number(e.target.value) : null)}
+                                                            required
+                                                            className="w-32 px-4 py-3 rounded-lg bg-transparent border border-white/10 text-white text-right"
+                                                            style={{
+                                                                backgroundColor: '#1f1f1f',
+                                                                color: 'white',
+                                                                paddingRight: '30px',
+                                                                MozAppearance: 'none',     // For Firefox
+                                                                appearance: 'none',        // Standard
+
+                                                            }}
+                                                        >
+                                                            <option value="" disabled>
+                                                                Select category
+                                                            </option>
+                                                            {categories.map((cat) => (
+                                                                <option key={cat.id} value={cat.id}>
+                                                                    {cat.name.charAt(0).toUpperCase() + cat.name.slice(1)}
+                                                                </option>
+                                                            ))}
+                                                        </select>
+                                                    )}
+                                                    {/* Mũi tên custom */}
+                                                    <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
+                                                        <svg className="w-5 h-5 text-white/60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                                                        </svg>
+                                                    </div>
                                                 </div>
                                             </div>
-                                            </div>
                                         </div>
-                                        </div>
+                                    </div>
                                 </>
                             )}
 

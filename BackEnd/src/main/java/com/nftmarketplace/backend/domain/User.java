@@ -100,4 +100,14 @@ public class User {
 
     @OneToMany(mappedBy = "user")
     private List<LpPosition> lpPositions;
+
+    @PrePersist
+    protected void onCreate() {
+        createdAt = LocalDateTime.now();
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        updatedAt = LocalDateTime.now();
+    }
 }

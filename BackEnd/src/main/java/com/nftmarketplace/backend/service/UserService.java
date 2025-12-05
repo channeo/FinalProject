@@ -112,15 +112,8 @@ public class UserService {
             user.setEmail(dto.getEmail());
         }
 
-        // Nếu muốn chỉnh role
-        if (dto.getRoles() != null && !dto.getRoles().isEmpty()) {
-            Set<Role> roles = dto.getRoles().stream()
-                    .map((RoleDTO r) -> roleRepository.findByName(ERole.valueOf(r.getName()))
-                            .orElseThrow(() -> new RuntimeException("Không tìm thấy role: " + r.getName())))
-                    .collect(java.util.stream.Collectors.toSet());
-
-            user.setRoles(roles);
-        }
+        // cập nhật thời gian sửa
+        user.setUpdatedAt(LocalDateTime.now());
 
         User saved = userRepository.save(user);
         return userMapper.toDto(saved);

@@ -5,6 +5,18 @@ import "../../styles/product/style.css";
 import { fetchActiveListings, fetchListingById } from "../../services/listingServices"; // THÊM IMPORT NÀY
 import { buyNftFromListing } from "../../services/nftListingServices"; // THÊM IMPORT NÀY ĐỂ BUY
 import { useWallet } from "../../contexts/AutoConnectProvider"; // Giả sử bạn có hook này để lấy account
+import api from "../../api/axiosInstance";
+
+
+interface NftDetail {
+    id: number;
+    tokenId: string;
+    name: string;
+    description: string | null;
+    mintedAt: string;
+    contractAddress: string;
+    ownerAddress: string | null;
+}
 
 const NFTDetail: React.FC = () => {
     const { id } = useParams<{ id: string }>();
@@ -13,6 +25,10 @@ const NFTDetail: React.FC = () => {
     const [allProducts, setAllProducts] = useState<Product[]>([]); // để lấy related
     const { account } = useWallet(); // Lấy wallet address hiện tại
 
+    const [nft, setNft] = useState<NftDetail | null>(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
+
     const [loadingBuy, setLoadingBuy] = useState(false);
 
     useEffect(() => {
@@ -20,6 +36,8 @@ const NFTDetail: React.FC = () => {
             if (!id) return;
             try {
                 const listing = await fetchListingById(Number(id));
+                // const nftResponse = await api.get<NftDetail>(`/api/nft/${listing.nftId}`);
+                // setNft(nftResponse.data);
                 const mapped: Product = {
                     id: listing.id.toString(),
                     title: listing.nftName,
@@ -55,6 +73,21 @@ const NFTDetail: React.FC = () => {
             }
         };
 
+        const fetchNft = async () => {
+            if (!id) return;
+            setLoading(true);
+            try {
+                const res = await api.get<NftDetail>(`/api/${id}`);
+                setNft(res.data);
+            } catch (err: any) {
+                setError(err.response?.data?.message || "NFT not found or failed to load");
+                console.error(err);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchNft();
         fetchDetail();
         fetchAll();
     }, [id]);
@@ -114,6 +147,13 @@ const NFTDetail: React.FC = () => {
         .filter((p) => p.category === product.category && p.id !== product.id)
         .slice(0, 4);
 
+    const mintedDate = nft ? new Date(nft.mintedAt).toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+    }) : "";
     return (
         <main
             className="pt-24 min-h-screen text-gray-100"
@@ -164,7 +204,7 @@ const NFTDetail: React.FC = () => {
                                 </span>
                             )}
                             <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-white/80">
-                                Token ID: #{product.id}
+                                ID: #{product.id}
                             </span>
                             <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/40 bg-emerald-500/10 px-3 py-1 text-emerald-200">
                                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse" />
@@ -185,33 +225,33 @@ const NFTDetail: React.FC = () => {
                             )}
                         </div>
 
-                        {/* Creator + owner */}
+
                         <div className="grid grid-cols-2 gap-4">
                             <div>
-                                <p className="text-xs text-white/50">Creator</p>
-                                <p className="mt-1 font-medium">Anonymous Artist</p>
+                                <p className="text-xs text-white/50">Token Id</p>
+                                <p className="mt-1 font-medium">{nft?.tokenId}</p>
                             </div>
                             <div>
-                                <p className="text-xs text-white/50">Owner</p>
-                                <p className="mt-1 font-medium">Current Holder</p>
+                                <p className="text-xs text-white/50">Minted On</p>
+                                <p className="mt-1 font-medium">{mintedDate}</p>
                             </div>
                         </div>
 
-                        {/* Royalties */}
+
                         <div className="grid grid-cols-2 gap-4">
                             <div>
-                                <p className="text-xs text-white/50">Service Fee</p>
-                                <p className="mt-1 font-medium">2.5%</p>
+                                <p className="text-xs text-white/50">Contract</p>
+                                <p className="mt-1 font-medium">{nft?.contractAddress.slice(0, 8)}...{nft?.contractAddress.slice(-6)}</p>
                             </div>
                             <div>
-                                <p className="text-xs text-white/50">Royalties</p>
-                                <p className="mt-1 font-medium">10%</p>
+                                <p className="text-xs text-white/50">Owner</p>
+                                <p className="mt-1 font-medium">{nft?.ownerAddress || "Unknown"}</p>
                             </div>
                         </div>
 
                         {/* Actions */}
                         <div className="flex flex-wrap gap-4">
-                            <button 
+                            <button
                                 onClick={handleBuy}
                                 disabled={loadingBuy || !account}
                                 className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl border border-white/20 bg-white/5 text-sm font-medium text-white/90 hover:bg-white/10 hover:border-white/40 transition disabled:opacity-50"
@@ -238,8 +278,7 @@ const NFTDetail: React.FC = () => {
                     <div className="lg:col-span-2 rounded-3xl border border-white/10 bg-white/5 backdrop-blur-xl p-6">
                         <h2 className="text-lg font-semibold text-white">Description</h2>
                         <p className="text-sm sm:text-base leading-relaxed text-white/75">
-                            {product.description ||
-                                "This NFT is part of an exclusive collection, crafted with attention to detail and designed for collectors who value both aesthetics and rarity. You can hold it as your digital identity, trade it on secondary markets, or simply enjoy it in your personal gallery."}
+                            {nft?.description}
                         </p>
                     </div>
 
@@ -248,20 +287,24 @@ const NFTDetail: React.FC = () => {
                             <h3 className="text-sm font-semibold text-white mb-3">Details</h3>
                             <ul className="space-y-2 text-sm text-white/75">
                                 <li className="flex justify-between gap-4">
+                                    <span className="text-white/50">Name</span>
+                                    <span>{nft?.name}</span>
+                                </li>
+                                <li className="flex justify-between gap-4">
+                                    <span className="text-white/50">Price</span>
+                                    <span>{product.price}</span>
+                                </li>
+                                <li className="flex justify-between gap-4">
+                                    <span className="text-white/50">Category</span>
+                                    <span>{product.category}</span>
+                                </li>
+                                <li className="flex justify-between gap-4">
                                     <span className="text-white/50">Contract</span>
-                                    <span className="font-mono truncate">0x9f...D21c</span>
+                                    <span className="font-mono truncate">{nft?.contractAddress.slice(0, 8)}...{nft?.contractAddress.slice(-6)}</span>
                                 </li>
                                 <li className="flex justify-between gap-4">
-                                    <span className="text-white/50">Token standard</span>
-                                    <span>ERC-721</span>
-                                </li>
-                                <li className="flex justify-between gap-4">
-                                    <span className="text-white/50">Blockchain</span>
-                                    <span>Ethereum</span>
-                                </li>
-                                <li className="flex justify-between gap-4">
-                                    <span className="text-white/50">Creator fees</span>
-                                    <span>10%</span>
+                                    <span className="text-white/50">Minted On</span>
+                                    <span>{mintedDate}</span>
                                 </li>
                             </ul>
                         </div>

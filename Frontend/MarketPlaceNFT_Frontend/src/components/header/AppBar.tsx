@@ -52,7 +52,8 @@ export const AppBar: FC<AppBarProps> = ({ children }) => {
   const openConfirm = () => setShowLogoutConfirm(true);
   const closeConfirm = () => setShowLogoutConfirm(false);
 
-  const menu = [
+  // Định nghĩa menu cho ROLE_USER
+  const menuUser = [
     { name: "Home", link: "/home" },
     { name: "Marketplace", link: "/product" },
     { name: "Mint", link: "/mint" },
@@ -60,6 +61,19 @@ export const AppBar: FC<AppBarProps> = ({ children }) => {
     { name: "Profile", link: "/profile" },
     { name: "All NFT", link: "/all-nft" },
   ];
+
+  // Định nghĩa menu cho ROLE_ADMIN
+  const menuAdmin = [
+    { name: "Dashboard", link: "/dashboard" },
+    { name: "User Manager", link: "/user-manager" },
+    { name: "Admin Manager", link: "/admin-manager" },
+  ];
+
+  // Chọn menu dựa trên role (ưu tiên ROLE_ADMIN nếu có)
+  let currentMenu = menuUser;
+  if (user?.roles.includes("ROLE_ADMIN")) {
+    currentMenu = menuAdmin;
+  }
 
   return (
     <div>
@@ -88,7 +102,7 @@ export const AppBar: FC<AppBarProps> = ({ children }) => {
               id="mobileMenu"
             >
               <ul id="navbar-navlist" className="navbar-nav">
-                {menu.map((item, index) => (
+                {currentMenu.map((item, index) => (
                   <li className="nav-item" key={index}>
                     <NavLink
                       to={item.link}

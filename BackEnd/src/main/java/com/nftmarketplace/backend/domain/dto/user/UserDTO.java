@@ -8,14 +8,17 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 import java.util.Set;
+import java.util.stream.Stream;
+
+import com.nftmarketplace.backend.domain.Role;
 import com.nftmarketplace.backend.domain.dto.RoleDTO;
 
 @Getter
 @Setter
 public class UserDTO {
     private Long id;
-    //sau nay add web3 vao thi them validate o field nay
-    //tam thoi de field nay la co the null de test
+    // sau nay add web3 vao thi them validate o field nay
+    // tam thoi de field nay la co the null de test
     private String walletAddress;
     @NotBlank(message = "Username không được để trống")
     private String username;
@@ -29,4 +32,3 @@ public class UserDTO {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }
-
