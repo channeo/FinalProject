@@ -264,15 +264,6 @@ const CreateNFTPage: React.FC = () => {
                                             <FaUpload className="inline mr-2" />
                                         </span>
                                     </label>
-                                    {/* {filePreview && (
-                                        <button
-                                            type="button"
-                                            onClick={clearPreview}
-                                            className="absolute right-3 top-3.5 text-white/70 hover:text-red-400 transition"
-                                        >
-                                            ✕
-                                        </button>
-                                    )} */}
                                 </div>
                                 <p className="text-xs text-white/50 mt-2">
                                     Supported: IPFS (ipfs:// or https://gateway.pinata.cloud/ipfs/...), Arweave, HTTPS direct links. Upload will pin to Pinata.
@@ -296,43 +287,8 @@ const CreateNFTPage: React.FC = () => {
                                 </div>
                             )}
 
-                            {/* Put on marketplace */}
-                            {/* <div className="flex items-center justify-between mb-8">
-                                <div>
-                                    <h3 className="text-lg font-semibold text-white">Put on marketplace</h3>
-                                    <p className="text-sm text-white/70">Enter price to allow users instantly purchase your NFT</p>
-                                </div>
-                                <div className={`w-14 h-8 rounded-full relative cursor-pointer transition ${putOnMarketplace ? "bg-purple-600" : "bg-gray-600"}`} onClick={() => setPutOnMarketplace(!putOnMarketplace)}>
-                                    <div className={`absolute top-1 left-1 w-6 h-6 bg-transparent border border-white rounded-full transition-all duration-300 ${putOnMarketplace ? "translate-x-6" : ""}`} />
-                                </div>
-                            </div> */}
-
                             {putOnMarketplace && (
                                 <>
-                                    <div className="p-6 mb-8 rounded-xl bg-white/5 border border-white/10">
-                                        <div className="flex justify-between items-center mb-4">
-                                            <label className="text-lg font-medium">Price</label>
-                                            <div className="flex items-center gap-3 z-10">
-                                                <input
-                                                    type="number"
-                                                    step="0.000001"
-                                                    min="0"
-                                                    placeholder="Enter price"
-                                                    value={price}
-                                                    onChange={(e) => setPrice(e.target.value)}
-                                                    className="w-32 px-4 py-3 rounded-lg bg-transparent border border-white/10 text-white text-right"
-                                                />
-                                                <span className="text-white text-lg">ETH</span>
-                                            </div>
-                                        </div>
-
-                                        <div className="text-sm text-white/70 space-y-2">
-                                            <div className="flex justify-between"><span>Price</span><span>{price || "-"} ETH</span></div>
-                                            <div className="flex justify-between"><span>Rarible fee</span><span>1.75%</span></div>
-                                            <div className="flex justify-between font-medium"><span>You will receive</span><span>{price ? (Number(price) * 0.9825).toFixed(4) : "-"} ETH</span></div>
-                                        </div>
-                                    </div>
-
                                     <div className="p-6 mb-8 rounded-xl bg-white/5 border border-white/10">
                                         <div className="flex justify-between items-center">
                                             <label className="text-lg font-medium">Category</label>
@@ -367,74 +323,12 @@ const CreateNFTPage: React.FC = () => {
                                                             ))}
                                                         </select>
                                                     )}
-                                                    {/* Mũi tên custom */}
-                                                    <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
-                                                        <svg className="w-5 h-5 text-white/60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                                                        </svg>
-                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
                                 </>
                             )}
-
-                            {/* Unlock once purchased */}
-                            {/* <div className="flex items-center justify-between mb-8">
-                                <div>
-                                    <h3 className="text-lg font-semibold text-purple-400">Unlock once purchased</h3>
-                                    <p className="text-sm text-white/70">Content will be unlocked after successful transaction</p>
-                                </div>
-                                <div className={`w-14 h-8 rounded-full relative cursor-pointer transition ${unlockOncePurchased ? "bg-purple-600" : "bg-gray-600"}`} onClick={() => setUnlockOncePurchased(!unlockOncePurchased)}>
-                                    <div className={`absolute top-1 left-1 w-6 h-6 bg-transparent border border-white rounded-full transition-all duration-300 ${unlockOncePurchased ? "translate-x-6" : ""}`} />
-                                </div>
-                            </div>
-
-                            {unlockOncePurchased && (
-                                <div className="flex flex-col mb-8">
-                                    <label className="block text-sm text-white/70 mb-2">Unlockable content (optional)</label>
-                                    <textarea
-                                        placeholder="Secret link, password, file..."
-                                        value={unlockableContent}
-                                        onChange={(e) => setUnlockableContent(e.target.value)}
-                                        rows={3}
-                                        className="z-10 w-full px-4 py-3 rounded-lg bg-transparent border border-white/10 text-white placeholder-white/60"
-                                    />
-                                </div>
-                            )} */}
-
-                            {/* Choose collection - Giữ nguyên comment out */}
-                            {/* <div className="mb-10">
-                                <label className="block text-lg font-semibold mb-4 text-white">Choose collection</label>
-                                <div className="grid grid-cols-2 gap-6">
-                                    <div className={`p-8 rounded-xl border-2 transition-all cursor-pointer ${selectedCollection === "create" ? "border-purple-500 bg-purple-900/20" : "border-white/20"}`} onClick={() => setSelectedCollection("create")}>
-                                        <div className="flex flex-col items-center text-white">
-                                            <div className="w-20 h-20 rounded-full bg-gradient-to-br from-purple-600 to-blue-600 flex items-center justify-center text-5xl font-bold text-white">+</div>
-                                            <p className="mt-4 text-lg">Create</p>
-                                            <p className="text-sm text-white/70">ERC-721</p>
-                                        </div>
-                                    </div>
-                                    <div className={`p-8 rounded-xl border-2 transition-all cursor-pointer ${selectedCollection === "rari" ? "border-purple-500 bg-purple-900/20" : "border-white/20"}`} onClick={() => setSelectedCollection("rari")}>
-                                        <div className="flex flex-col items-center text-white">
-                                            <div className="w-20 h-20 rounded-full bg-blue-600 flex items-center justify-center text-4xl">Ξ</div>
-                                            <p className="mt-4 text-lg">Rarible x Ethereum</p>
-                                            <p className="text-sm text-white/70">RARI</p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div> */}
-
-                            {/* Free minting */}
-                            {/* <div className="flex items-center justify-between mb-10">
-                                <div>
-                                    <h3 className="text-lg font-semibold text-white">Free minting <span className="text-purple-400">?</span></h3>
-                                    <p className="text-sm text-white/70">Buyer will pay gas fees for minting</p>
-                                </div>
-                                <div className={`w-14 h-8 rounded-full relative cursor-pointer transition ${freeMinting ? "bg-purple-600" : "bg-gray-600"}`} onClick={() => setFreeMinting(!freeMinting)}>
-                                    <div className={`absolute top-1 left-1 w-6 h-6 bg-transparent border border-white rounded-full transition-all duration-300 ${freeMinting ? "translate-x-6" : ""}`} />
-                                </div>
-                            </div> */}
 
                             {/* Name & Description & Royalties */}
                             <div className="space-y-8">
@@ -459,34 +353,6 @@ const CreateNFTPage: React.FC = () => {
                                         className="z-10 w-full px-4 py-3 rounded-lg bg-transparent border border-white/10 text-white placeholder-white/60 "
                                     />
                                 </div>
-
-                                {/* <div>
-                                    <label className="block text-lg font-semibold mb-3 text-white">Royalties</label>
-                                    <div className="flex gap-3 mb-3">
-                                        {[0, 10, 20, 30].map((v) => (
-                                            <button
-                                                key={v}
-                                                type="button"
-                                                onClick={() => setRoyalties(v.toString())}
-                                                className={`z-10 px-4 py-1.5 rounded-full text-sm ${royalties === v.toString() ? "bg-purple-600 text-white" : "bg-white/10 text-white/70"}`}>
-                                                {v}%
-                                            </button>
-                                        ))}
-                                    </div>
-                                    <div className="flex items-center gap-3">
-                                        <input
-                                            type="number"
-                                            min="0"
-                                            max="50"
-                                            step="0.5"
-                                            value={royalties}
-                                            onChange={(e) => setRoyalties(e.target.value)}
-                                            className="w-32 px-4 py-3 rounded-lg bg-transparent border border-white/10 text-white z-10"
-                                        />
-                                        <span className="text-white">%</span>
-                                    </div>
-                                    <p className="text-sm text-white/70 mt-2">Maximum is 50%</p>
-                                </div> */}
                             </div>
 
                             {/* Create button */}

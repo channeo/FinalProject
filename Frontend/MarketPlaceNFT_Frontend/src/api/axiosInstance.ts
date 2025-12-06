@@ -1,4 +1,4 @@
-// src/utils/axiosInstance.ts (HOÀN CHỈNH – ĐÃ FIX TRIỆT ĐỂ)
+// src/api/axiosInstance.ts
 import axios from 'axios';
 import { toast } from 'react-hot-toast';
 
@@ -56,7 +56,7 @@ api.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config;
-    
+
     // Nếu không phải lỗi 401 hoặc đã retry rồi → bỏ qua
     if (error.response?.status !== 401 || originalRequest._retry) {
       return Promise.reject(error);
@@ -64,7 +64,7 @@ api.interceptors.response.use(
 
     originalRequest._retry = true;
     const refreshToken = getRefreshToken();
-    
+
     if (!refreshToken) {
       console.warn('❌ Không có refresh token trong localStorage');
       clearTokens();
@@ -75,35 +75,35 @@ api.interceptors.response.use(
 
     try {
       console.log('🔄 Đang refresh token...');
-      
+
       // DÙNG REFRESH API RIÊNG → KHÔNG BỊ INTERCEPTOR CHẠM VÀO
       const res = await refreshApi.post('/api/auth/refreshtoken', {
         refreshToken,
       });
 
       const { accessToken, refreshToken: newRefreshToken } = res.data;
-      
+
       if (!accessToken) {
         console.error('❌ Backend không trả về accessToken:', res.data);
         throw new Error('Backend refresh response không có accessToken');
       }
 
       console.log('✅ Refresh thành công, lưu token mới');
-      
+
       // Lưu token mới
       setTokens(accessToken, newRefreshToken);
 
       // Gọi lại request cũ với token mới
       originalRequest.headers.Authorization = `Bearer ${accessToken}`;
       return api(originalRequest);
-      
+
     } catch (refreshError: any) {
       console.error('❌ Refresh token thất bại:', {
         status: refreshError.response?.status,
         data: refreshError.response?.data,
         message: refreshError.message,
       });
-      
+
       clearTokens();
       toast.error('Phiên hết hạn, vui lòng đăng nhập lại');
       window.location.href = '/login';

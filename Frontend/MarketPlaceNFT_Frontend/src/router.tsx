@@ -22,6 +22,7 @@ import DetailNFT from './pages/allNFT/DetailNFT';
 import ResetPasswordPage from './pages/reset-password';
 import UserManager from './pages/admin/UserManager';
 import AdminManager from './pages/admin/AdminManager';
+import ListingsDashboard from './pages/admin/ListingsDashboard';
 const AppRouter: FC = () => {
   const [openCreateModal, setOpenCreateModal] = useState(false);
   const [openTokenMetadata, setOpenTokenMetadata] = useState(false);
@@ -85,6 +86,7 @@ const AppRouter: FC = () => {
       <Route path='/reset-password' element={<ResetPasswordPage />} />
       <Route path="/user-manager" element={<UserManager />} />
       <Route path="/admin-manager" element={<AdminManager />} />
+      <Route path="/nft-dashboard" element={<ListingsDashboard />} />
 
     </Routes>
     // </BrowserRouter>

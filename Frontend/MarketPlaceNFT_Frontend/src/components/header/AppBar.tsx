@@ -65,8 +65,10 @@ export const AppBar: FC<AppBarProps> = ({ children }) => {
   // Định nghĩa menu cho ROLE_ADMIN
   const menuAdmin = [
     { name: "Dashboard", link: "/dashboard" },
+    { name: "NFT Dashboard", link: "/nft-dashboard" },
     { name: "User Manager", link: "/user-manager" },
     { name: "Admin Manager", link: "/admin-manager" },
+    { name: "Profile", link: "/profile" },
   ];
 
   // Chọn menu dựa trên role (ưu tiên ROLE_ADMIN nếu có)
