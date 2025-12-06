@@ -2,7 +2,8 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import "../../styles/product/style.css";
-import { fetchActiveListings } from "../../services/listingServices"; // THÊM IMPORT NÀY
+import { fetchActiveListings } from "../../services/listingServices";
+import { fetchCategories } from "../../services/categoriesServices";
 
 export interface Product {
     id: string;
@@ -13,44 +14,82 @@ export interface Product {
     [k: string]: any;
 }
 
+export interface CategoryDTO {
+    id: number;
+    name: string;
+}
+
 const ProductPage: React.FC = () => {
     const [products, setProducts] = useState<Product[]>([]);
     const [query, setQuery] = useState<string>("");
+    const [categories, setCategories] = useState<CategoryDTO[]>([]);
+    const [selectedCategory, setSelectedCategory] = useState<string>("all");
 
     useEffect(() => {
-        const loadActiveListings = async () => {
+        const loadData = async () => {
             try {
-                const data = await fetchActiveListings();
-                const mapped: Product[] = data.map((l) => ({
+                // Chạy song song 2 API → nhanh gấp đôi
+                const [listingsData, categoriesData] = await Promise.all([
+                    fetchActiveListings(),
+                    fetchCategories(), // ← Dùng hàm mới tạo
+                ]);
+
+                // Map NFT listings
+                const mapped: Product[] = listingsData.map((l: any) => ({
                     id: l.id.toString(),
                     title: l.nftName,
                     image: l.imageUrl,
                     price: `${l.price} ${l.currency}`,
-                    category: l.category,
+                    category: l.category || "Uncategorized",
                 }));
+
                 setProducts(mapped);
+                setCategories(categoriesData);
+
             } catch (err) {
-                console.error("Lỗi load listings:", err);
-                setProducts([]); // fallback
+                console.error("Lỗi tải dữ liệu:", err);
+                setProducts([]);
+                setCategories([]);
             }
 
             window.scrollTo(0, 0);
         };
 
-        loadActiveListings();
+        loadData();
     }, []);
 
     const duplicatedProducts = useMemo(() => [...products, ...products, ...products], [products]);
 
     const filtered = useMemo(() => {
-        const q = query.trim().toLowerCase();
-        if (!q) return products;
-        return products.filter((p) => {
-            const title = (p.title || "").toString().toLowerCase();
-            const cat = (p.category || "").toString().toLowerCase();
-            return title.includes(q) || cat.includes(q);
+        let result = products;
+
+        // Lọc theo category đã chọn
+        if (selectedCategory !== "all") {
+            result = result.filter((p) => p.category === selectedCategory);
+        }
+
+        // Lọc theo từ khóa tìm kiếm
+        if (query.trim()) {
+            const q = query.trim().toLowerCase();
+            result = result.filter((p) => {
+                const title = (p.title || "").toLowerCase();
+                const cat = (p.category || "").toLowerCase();
+                return title.includes(q) || cat.includes(q);
+            });
+        }
+
+        return result;
+    }, [products, selectedCategory, query]);
+
+    const categoryCounts = useMemo(() => {
+        const counts: Record<string, number> = { all: products.length };
+
+        categories.forEach((cat) => {
+            counts[cat.name] = products.filter((p) => p.category === cat.name).length;
         });
-    }, [products, query]);
+
+        return counts;
+    }, [products, categories]);
 
     return (
         <main
@@ -84,7 +123,13 @@ const ProductPage: React.FC = () => {
                                         placeholder="Search by name or category ..."
                                         aria-label="Search NFTs"
                                         onKeyDown={(e) => { if (e.key === "Enter") (e.currentTarget as HTMLInputElement).blur(); }}
-                                        style={{ zIndex: 10 }}
+                                        style={{
+                                            zIndex: 10,
+                                            outline: "none",                    // Bỏ hoàn toàn outline
+                                            boxShadow: "none",                  // Đề phòng một số theme thêm shadow focus
+                                            WebkitAppearance: "none",           // Đặc biệt quan trọng trên macOS/Safari
+                                            borderRadius: "9999px",
+                                        }}
                                     />
 
                                     {/* CLEAR BUTTON */}
@@ -110,6 +155,38 @@ const ProductPage: React.FC = () => {
                     </div>
                 </div>
 
+                {/* CATEGORY TABS */}
+                <div className="flex flex-wrap gap-3 justify-center" style={{ marginBottom: '32px' }}>
+                    <button
+                        onClick={() => setSelectedCategory("all")}
+                        className={`
+                                z-10 px-6 py-3 rounded-full font-semibold text-sm transition-all duration-300
+                                ${selectedCategory === "all"
+                                ? "bg-gradient-to-r from-yellow-400 to-orange-400 text-black shadow-lg ring-2 ring-yellow-400/60"
+                                : "bg-white/5 border border-white/6 text-white/80 hover:ring-2 hover:ring-yellow-400/40"
+                            }
+                        `}
+                    >
+                        All NFTs ({categoryCounts.all || 0})
+                    </button>
+
+                    {categories.map((cat) => (
+                        <button
+                            key={cat.id}
+                            onClick={() => setSelectedCategory(cat.name)}
+                            className={`
+                                    z-10 relative px-6 py-3 rounded-full font-semibold text-sm transition-all
+                                    ${selectedCategory === cat.name
+                                    ? "bg-gradient-to-r from-yellow-400 to-orange-400 text-black shadow-lg ring-2 ring-yellow-400/50 ring-offset-4"
+                                    : "bg-white/5 border border-white/6 text-white/80 hover:ring-2 hover:ring-yellow-400/30 hover:ring-offset-4"
+                                }
+                            `}
+                        >
+                            {cat.name} ({categoryCounts[cat.name] || 0})
+                        </button>
+                    ))}
+                </div>
+
                 {/* Horizontal Scrolling Product List */}
                 <div className="marquee-container mb-8 overflow-hidden whitespace-nowrap">
                     <div className="marquee-items inline-flex animate-marquee">
@@ -130,7 +207,7 @@ const ProductPage: React.FC = () => {
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
                     {filtered.length === 0 ? (
                         <div className="col-span-full text-center py-20 text-white/70">
-                            No results for "<span className="font-semibold text-white">{query}</span>"
+                            No results for "{query || selectedCategory === "all" ? "your search" : selectedCategory}"
                         </div>
                     ) : (
                         filtered.map((p) => (

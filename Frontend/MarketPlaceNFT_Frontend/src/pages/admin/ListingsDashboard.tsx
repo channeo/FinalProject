@@ -312,33 +312,86 @@ const NFTDashboard: React.FC = () => {
                 </Form.Select>
             </Form.Group>
 
-            {/* Cards tổng quan */}
-            <Row className="mb-5 g-4">
-                <Col md={4}>
-                    <Card className="text-center border-0 shadow-lg" style={{ background: 'linear-gradient(135deg, #8b5cf6, #d946ef)' }}>
-                        <Card.Body>
-                            <h5>Tổng Created</h5>
-                            <h2>{stats.created}</h2>
-                        </Card.Body>
-                    </Card>
-                </Col>
-                <Col md={4}>
-                    <Card className="text-center border-0 shadow-lg" style={{ background: 'linear-gradient(135deg, #10b981, #34d399)' }}>
-                        <Card.Body>
-                            <h5>Đã Bán</h5>
-                            <h2>{stats.sold}</h2>
-                        </Card.Body>
-                    </Card>
-                </Col>
-                <Col md={4}>
-                    <Card className="text-center border-0 shadow-lg" style={{ background: 'linear-gradient(135deg, #ef4444, #f87171)' }}>
-                        <Card.Body>
-                            <h5>Đã Hủy</h5>
-                            <h2>{stats.canceled}</h2>
-                        </Card.Body>
-                    </Card>
-                </Col>
-            </Row>
+            <div className="d-flex justify-content-start align-items-start gap-5 mb-5 flex-wrap px-4">
+                {/* Tổng Created */}
+                <div className="text-center">
+                    <div
+                        className="rounded mx-auto mb-2 shadow-sm"
+                        style={{
+                            width: '70px',
+                            height: '14px',
+                            background: 'linear-gradient(90deg, #8b5cf6, #d946ef)',
+                            boxShadow: '0 4px 10px rgba(139, 92, 246, 0.4)'
+                        }}
+                    />
+                    <div className="text-white">
+                        <div className="small opacity-80 fw-medium">Tổng Created</div>
+                        <div className="fs-4 fw-bold">{stats.created}</div>
+                    </div>
+
+                    <div
+                        className="rounded mx-auto mb-2 shadow-sm"
+                        style={{
+                            width: '70px',
+                            height: '14px',
+                            background: 'linear-gradient(90deg, #10b981, #34d399)',
+                            boxShadow: '0 4px 10px rgba(16, 185, 129, 0.4)'
+                        }}
+                    />
+                    <div className="text-white">
+                        <div className="small opacity-80 fw-medium">Đã Bán</div>
+                        <div className="fs-4 fw-bold">{stats.sold}</div>
+                    </div>
+
+                    <div
+                        className="rounded mx-auto mb-2 shadow-sm"
+                        style={{
+                            width: '70px',
+                            height: '14px',
+                            background: 'linear-gradient(90deg, #ef4444, #f87171)',
+                            boxShadow: '0 4px 10px rgba(239, 68, 68, 0.4)'
+                        }}
+                    />
+                    <div className="text-white">
+                        <div className="small opacity-80 fw-medium">Đã Hủy</div>
+                        <div className="fs-4 fw-bold">{stats.canceled}</div>
+                    </div>
+                </div>
+            </div>
+            {/* Đã Bán */}
+            {/* <div className="text-center">
+                    <div
+                        className="rounded mx-auto mb-2 shadow-sm"
+                        style={{
+                            width: '70px',
+                            height: '14px',
+                            background: 'linear-gradient(90deg, #10b981, #34d399)',
+                            boxShadow: '0 4px 10px rgba(16, 185, 129, 0.4)'
+                        }}
+                    />
+                    <div className="text-white">
+                        <div className="small opacity-80 fw-medium">Đã Bán</div>
+                        <div className="fs-4 fw-bold">{stats.sold}</div>
+                    </div>
+                </div> */}
+
+            {/* Đã Hủy */}
+            {/* <div className="text-center">
+                    <div
+                        className="rounded mx-auto mb-2 shadow-sm"
+                        style={{
+                            width: '70px',
+                            height: '14px',
+                            background: 'linear-gradient(90deg, #ef4444, #f87171)',
+                            boxShadow: '0 4px 10px rgba(239, 68, 68, 0.4)'
+                        }}
+                    />
+                    <div className="text-white">
+                        <div className="small opacity-80 fw-medium">Đã Hủy</div>
+                        <div className="fs-4 fw-bold">{stats.canceled}</div>
+                    </div>
+                </div> */}
+            {/* </div> */}
 
             {/* Biểu đồ zigzag */}
             <div ref={chartRef} className="mb-5 p-4 rounded shadow-lg" style={{ background: '#1e1e1e', height: '450px' }}>

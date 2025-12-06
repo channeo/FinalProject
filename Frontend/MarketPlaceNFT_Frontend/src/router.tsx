@@ -10,7 +10,6 @@ import Home from './pages/home';
 import ProductIndex from "./pages/product/index";
 import NFTDetail from "./pages/product/nftDetail";
 import MintNFTPage from './pages/mint';
-import CategoryPage from './pages/category';
 import LoginPage from './pages/login';
 import MarketplacePage from './pages/marketplace';
 import MyNFTsPage from './pages/nft';
@@ -76,7 +75,6 @@ const AppRouter: FC = () => {
       <Route path="/product" element={<ProductIndex />} />
       <Route path="/product/:id" element={<NFTDetail />} />
       <Route path='/mint' element={<MintNFTPage />} />
-      <Route path='/category' element={<CategoryPage />} />
       <Route path='/login' element={<LoginPage />} />
       <Route path="/profile" element={<ProfilePage />} />
       <Route path='/marketplace' element={<MarketplacePage />} />

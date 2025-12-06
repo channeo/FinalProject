@@ -57,7 +57,6 @@ export const AppBar: FC<AppBarProps> = ({ children }) => {
     { name: "Home", link: "/home" },
     { name: "Marketplace", link: "/product" },
     { name: "Mint", link: "/mint" },
-    { name: "Category", link: "/category" },
     { name: "Profile", link: "/profile" },
     { name: "All NFT", link: "/all-nft" },
   ];
