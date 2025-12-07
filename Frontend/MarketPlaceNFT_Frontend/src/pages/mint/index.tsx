@@ -2,11 +2,12 @@ import React, { useState, type ChangeEvent, type FormEvent, useEffect } from "re
 import WalletConnectedBar from "../../components/wallet/WalletConnectedBar";
 import '../../styles/mint/style.css'
 import { FaUpload } from 'react-icons/fa'
-import apiContract from "../../api/axiosInstanceForContract";
 import { useWallet } from "../../contexts/AutoConnectProvider";
 import { mintNft } from "../../services/nftService";
 import { fetchCategories } from "../../services/categoriesServices";
 import type { Category } from '../../services/categoriesServices';
+import api from "../../api/axiosInstance";
+
 interface NFTAttribute {
     trait_type: string;
     value: string;
@@ -74,6 +75,12 @@ const CreateNFTPage: React.FC = () => {
     const [categories, setCategories] = useState<Category[]>([]);
     const [categoryLoading, setCategoryLoading] = useState<boolean>(true);
     const { account } = useWallet();
+
+    // New states for modal
+    const [showNewCategoryModal, setShowNewCategoryModal] = useState<boolean>(false);
+    const [newCategoryName, setNewCategoryName] = useState<string>("");
+    const [createCategoryLoading, setCreateCategoryLoading] = useState<boolean>(false);
+    const [createCategoryError, setCreateCategoryError] = useState<string | null>(null);
 
     const handleAttributeChange = (index: number, field: keyof NFTAttribute, value: string) => {
         const newAttrs = [...attributes];
@@ -217,6 +224,50 @@ const CreateNFTPage: React.FC = () => {
         setWalletAddress(address);
     };
 
+    // New function to handle category selection
+    const handleCategoryChange = async (e: ChangeEvent<HTMLSelectElement>) => {
+        const value = e.target.value;
+        if (value === "new") {
+            setShowNewCategoryModal(true);
+            // Temporarily set to null while modal is open
+            setCategoryId(null);
+        } else {
+            setCategoryId(value ? Number(value) : null);
+        }
+    };
+
+    // New function to create category
+    const handleCreateNewCategory = async () => {
+        if (!newCategoryName.trim()) {
+            setCreateCategoryError("Vui lòng nhập tên category!");
+            return;
+        }
+
+        setCreateCategoryLoading(true);
+        setCreateCategoryError(null);
+
+        try {
+            const response = await api.post<Category>("/api/categories", { name: newCategoryName.trim() });
+            const newCat = response.data;
+
+            // Fetch updated categories
+            const updatedCategories = await fetchCategories();
+            setCategories(updatedCategories);
+
+            // Select the new category
+            setCategoryId(newCat.id);
+
+            // Close modal
+            setShowNewCategoryModal(false);
+            setNewCategoryName("");
+        } catch (err: any) {
+            console.error("Create category error:", err);
+            setCreateCategoryError("Tạo category thất bại: " + (err.message || "Lỗi không xác định"));
+        } finally {
+            setCreateCategoryLoading(false);
+        }
+    };
+
     return (
         <main className="pt-20 min-h-screen text-gray-100" style={{
             background: "radial-gradient(1200px 600px at 10% 10%, rgba(125,61,254,0.08), transparent), linear-gradient(180deg,#0f0d10,#211b20 60%)",
@@ -300,10 +351,10 @@ const CreateNFTPage: React.FC = () => {
                                                         </div>
                                                     ) : (
                                                         <select
-                                                            value={categoryId || ""}
-                                                            onChange={(e) => setCategoryId(e.target.value ? Number(e.target.value) : null)}
+                                                            value={categoryId ? categoryId.toString() : ""}
+                                                            onChange={handleCategoryChange}
                                                             required
-                                                            className="w-32 px-4 py-3 rounded-lg bg-transparent border border-white/10 text-white text-right"
+                                                            className="w-32 px-4 py-3 rounded-lg border border-white/10 text-white text-right"
                                                             style={{
                                                                 backgroundColor: '#1f1f1f',
                                                                 color: 'white',
@@ -321,6 +372,7 @@ const CreateNFTPage: React.FC = () => {
                                                                     {cat.name.charAt(0).toUpperCase() + cat.name.slice(1)}
                                                                 </option>
                                                             ))}
+                                                            <option value="new">New Category</option>
                                                         </select>
                                                     )}
                                                 </div>
@@ -431,6 +483,41 @@ const CreateNFTPage: React.FC = () => {
                     </div>
                 </div>
             </div>
+            {/* New Category Modal */}
+            {showNewCategoryModal && (
+                <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50">
+                    <div className="bg-white/5 backdrop-blur-lg border border-white/20 p-6 rounded-lg shadow-2xl w-96">
+                        <h2 className="text-xl font-bold text-white mb-4">Create New Category</h2>
+                        <input
+                            type="text"
+                            placeholder="Enter new category name"
+                            value={newCategoryName}
+                            onChange={(e) => setNewCategoryName(e.target.value)}
+                            className="w-full px-4 py-3 rounded-lg bg-transparent border border-white/20 text-white placeholder-white/60 mb-4"
+                        />
+                        {createCategoryError && <p className="text-red-500 mb-4">{createCategoryError}</p>}
+                        <div className="flex justify-end gap-4">
+                            <button
+                                onClick={() => {
+                                    setShowNewCategoryModal(false);
+                                    setNewCategoryName("");
+                                    setCreateCategoryError(null);
+                                }}
+                                className="px-4 py-2 bg-gray-600 text-white rounded-xl hover:bg-gray-700"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                onClick={handleCreateNewCategory}
+                                disabled={createCategoryLoading || !newCategoryName.trim()}
+                                className="px-4 py-2 bg-purple-600 text-white rounded-xl hover:bg-purple-700 disabled:opacity-50"
+                            >
+                                {createCategoryLoading ? "Creating..." : "Create"}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </main>
     );
 };
