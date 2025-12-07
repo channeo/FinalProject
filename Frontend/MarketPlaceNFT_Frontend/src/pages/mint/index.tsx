@@ -229,7 +229,7 @@ const CreateNFTPage: React.FC = () => {
 
                 {/* Wallet Connected Bar */}
                 <div className="flex z-10">
-                    <WalletConnectedBar onConnect={handleWalletConnected} />
+                    <WalletConnectedBar />
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
