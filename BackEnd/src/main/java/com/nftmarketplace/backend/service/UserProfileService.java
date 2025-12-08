@@ -37,45 +37,45 @@ public class UserProfileService {
         private final ListingRepository listingRepository;
 
         public UserProfileDTO getProfile(Long userId) {
-        User user = userRepository.findById(userId)
-            .orElseThrow(() -> new RuntimeException("User not found"));
+                User user = userRepository.findById(userId)
+                                .orElseThrow(() -> new RuntimeException("User not found"));
 
-    // Lấy tất cả NFT đang sở hữu
-        List<NftSummaryDTO> ownedNfts = profileQueryRepo.findOwnedNfts(userId)
-            .stream()
-            .map(nftMapper::toSummary)
-            .toList();
+                // Lấy tất cả NFT đang sở hữu
+                List<NftSummaryDTO> ownedNfts = profileQueryRepo.findOwnedNfts(userId)
+                                .stream()
+                                .map(nftMapper::toSummary)
+                                .toList();
 
-    List<Listing> activeListings = listingRepository.findBySellerIdAndStatus(userId, Listing.Status.active);
+                List<Listing> activeListings = listingRepository.findBySellerIdAndStatus(userId, Listing.Status.active);
 
-    // Map: tokenId → Listing
-    Map<Long, Listing> listingMap = activeListings.stream()
-            .collect(Collectors.toMap(
-                listing -> listing.getNft().getTokenId(),
-                listing -> listing
-            ));
+                // Map: tokenId → Listing
+                Map<Long, Listing> listingMap = activeListings.stream()
+                                .collect(Collectors.toMap(
+                                                listing -> listing.getNft().getTokenId(),
+                                                listing -> listing));
 
-    // Gán trạng thái bán cho từng NFT
-    for (NftSummaryDTO nft : ownedNfts) {
-        Listing listing = listingMap.get(nft.getTokenId());
-        if (listing != null) {
-            nft.setForSale(true);
-            nft.setPrice(listing.getPrice().doubleValue());
-            nft.setListingId(listing.getId());
+                // Gán trạng thái bán cho từng NFT
+                for (NftSummaryDTO nft : ownedNfts) {
+                        Listing listing = listingMap.get(nft.getTokenId());
+                        if (listing != null) {
+                                nft.setForSale(true);
+                                nft.setPrice(listing.getPrice().doubleValue());
+                                nft.setListingId(listing.getId());
+                        }
+                        // nếu không có trong map → tự động để forSale = false (đã set mặc định ở
+                        // mapper)
+                }
+
+                UserProfileDTO dto = new UserProfileDTO();
+                dto.setUserId(user.getId());
+                dto.setWalletAddress(user.getWalletAddress());
+                dto.setUsername(user.getUsername());
+                dto.setBio(user.getBio());
+                dto.setAvatarUrl(user.getAvatarUrl());
+                dto.setEmail(user.getEmail());
+                dto.setOwnedNfts(ownedNfts);
+                return dto;
         }
-        // nếu không có trong map → tự động để forSale = false (đã set mặc định ở mapper)
-    }
-
-    UserProfileDTO dto = new UserProfileDTO();
-    dto.setUserId(user.getId());
-    dto.setWalletAddress(user.getWalletAddress());
-    dto.setUsername(user.getUsername());
-    dto.setBio(user.getBio());
-    dto.setAvatarUrl(user.getAvatarUrl());
-    dto.setEmail(user.getEmail());
-    dto.setOwnedNfts(ownedNfts);
-    return dto;
-}
 
         @Transactional
         public boolean updateOwnerAddress(Long userId, String newWalletAddress) {
@@ -83,18 +83,20 @@ public class UserProfileService {
                                 .map(user -> {
                                         // Kiểm tra xem ví mới đã được dùng bởi user khác không
                                         if (newWalletAddress != null && !newWalletAddress.isBlank()) {
-                                                boolean walletExists = userRepository.findByWalletAddress(newWalletAddress)
-                                                        .isPresent();
-                                                
+                                                boolean walletExists = userRepository
+                                                                .findByWalletAddress(newWalletAddress)
+                                                                .isPresent();
+
                                                 if (walletExists) {
                                                         // Nếu ví đã tồn tại, kiểm tra xem có phải của user này không
                                                         String currentWallet = user.getWalletAddress();
                                                         if (!newWalletAddress.equalsIgnoreCase(currentWallet)) {
-                                                                throw new RuntimeException("Địa chỉ ví này đã được đăng ký bởi người dùng khác!");
+                                                                throw new RuntimeException(
+                                                                                "Địa chỉ ví này đã được đăng ký bởi người dùng khác!");
                                                         }
                                                 }
                                         }
-                                        
+
                                         user.setWalletAddress(newWalletAddress);
                                         userRepository.save(user);
                                         return true;
@@ -131,7 +133,32 @@ public class UserProfileService {
                 return getProfile(user.getId());
         }
 
-        // === Upload avatar ===
+        // === Upload avatar === (SỬA: Nhận URL từ Pinata thay vì file)
+        @Transactional
+        public UploadAvatarResponse updateAvatarUrl(Long userId, String avatarUrl) {
+                User user = userRepository.findById(userId)
+                                .orElseThrow(() -> new RuntimeException("User not found"));
+
+                // Validate URL cơ bản (tùy chọn: kiểm tra nếu là IPFS hoặc HTTPS)
+                if (avatarUrl == null || avatarUrl.trim().isEmpty()) {
+                        throw new RuntimeException("Avatar URL không được rỗng");
+                }
+                if (!avatarUrl.startsWith("http") && !avatarUrl.startsWith("ipfs://")) {
+                        throw new RuntimeException("Avatar URL phải là liên kết hợp lệ (HTTPS hoặc IPFS)");
+                }
+
+                // Cập nhật database
+                user.setAvatarUrl(avatarUrl.trim());
+                userRepository.save(user);
+
+                // Trả về response
+                UploadAvatarResponse response = new UploadAvatarResponse();
+                response.setMessage("Cập nhật avatar thành công");
+                response.setAvatarUrl(avatarUrl.trim());
+                return response;
+        }
+
+        // Giữ method cũ cho tương thích (nếu cần upload file local)
         @Transactional
         public UploadAvatarResponse uploadAvatar(Long userId, MultipartFile avatarFile) {
                 User user = userRepository.findById(userId)

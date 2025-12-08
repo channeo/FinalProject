@@ -23,6 +23,8 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import org.springframework.http.ResponseEntity; // Đã có, nhưng đảm bảo import
+
 @RestController
 @RequestMapping("/api/users")
 @RequiredArgsConstructor
@@ -53,6 +55,18 @@ public class UserProfileResource {
         return ResponseEntity.ok(updated);
     }
 
+    // SỬA: Endpoint mới cho update avatar URL từ Pinata (nhận JSON)
+    @PostMapping("/{id}/avatar/url")
+    public ResponseEntity<UploadAvatarResponse> updateAvatarUrl(
+            @PathVariable Long id,
+            @RequestBody Map<String, String> body) {
+
+        String avatarUrl = body.get("avatarUrl");
+        UploadAvatarResponse response = profileService.updateAvatarUrl(id, avatarUrl);
+        return ResponseEntity.ok(response);
+    }
+
+    // Giữ endpoint cũ cho upload file local (tương thích)
     @PostMapping(value = "/{id}/avatar", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<UploadAvatarResponse> uploadAvatar(
             @PathVariable Long id,

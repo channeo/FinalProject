@@ -28,6 +28,44 @@ interface UserProfile {
     ownedNfts: NftSummary[];
 }
 
+// Hàm uploadToPinata (copy từ CreateNFTPage)
+const uploadToPinata = async (file: File): Promise<string> => {
+    const formData = new FormData();
+    formData.append('file', file);
+    const pinataApiKey = '056f7b11d4dbffd5f307';
+    const pinataSecretApiKey = 'ae5ec0ac746dd17b21bb85b21fc13486f0b01b328e61f6f889207d7559cf8bdf'
+
+    if (!pinataApiKey || !pinataSecretApiKey) {
+        throw new Error('Pinata API keys không được thiết lập!');
+    }
+
+    try {
+        const res = await fetch('https://api.pinata.cloud/pinning/pinFileToIPFS', {
+            method: 'POST',
+            headers: {
+                'pinata_api_key': pinataApiKey,
+                'pinata_secret_api_key': pinataSecretApiKey,
+            },
+            body: formData,
+        });
+
+        if (!res.ok) {
+            const errorText = await res.text();
+            throw new Error(`Lỗi upload đến Pinata: ${res.status} - ${errorText}`);
+        }
+
+        const data = await res.json();
+        if (data.IpfsHash) {
+            return `https://gateway.pinata.cloud/ipfs/${data.IpfsHash}`;
+        } else {
+            throw new Error('Không nhận được IpfsHash từ Pinata');
+        }
+    } catch (error) {
+        console.error('Lỗi upload đến Pinata:', error);
+        throw error;
+    }
+};
+
 const ProfilePage: React.FC = () => {
     const [profile, setProfile] = useState<UserProfile | null>(null);
     const [loading, setLoading] = useState(true);
@@ -251,15 +289,14 @@ const ProfilePage: React.FC = () => {
             let didChangePassword = false;
             let uploadedAvatarUrl = profile?.avatarUrl || null;
 
-            // 1. Upload avatar (nếu có)
+            // 1. Upload avatar lên Pinata (nếu có file) và lấy URL IPFS
             if (avatarFile) {
-                const formData = new FormData();
-                formData.append("avatar", avatarFile);
-
-                const uploadRes = await api.post(`/api/users/${userId}/avatar`, formData);
-                uploadedAvatarUrl = uploadRes.data.avatarUrl;
+                const pinataUrl = await uploadToPinata(avatarFile);
+                // Gửi URL lên backend qua endpoint mới /avatar/url
+                const updateRes = await api.post(`/api/users/${userId}/avatar/url`, { avatarUrl: pinataUrl });
+                uploadedAvatarUrl = updateRes.data.avatarUrl || pinataUrl;  // Backend trả về URL đã lưu
                 didUpdateProfile = true;
-                toast.success("Upload avatar thành công!");
+                toast.success("Upload và lưu avatar thành công!");
             }
 
             // 2. Cập nhật username + bio NẾU CÓ THAY ĐỔI
@@ -296,6 +333,9 @@ const ProfilePage: React.FC = () => {
 
             setIsEditModalOpen(false);
             setAvatarFile(null);
+            if (avatarPreview && avatarPreview.startsWith('blob:')) {
+                URL.revokeObjectURL(avatarPreview);  // Revoke local preview URL nếu là blob
+            }
             setAvatarPreview(""); // clear preview
 
         } catch (err: any) {
@@ -335,7 +375,7 @@ const ProfilePage: React.FC = () => {
     }
 
     const displayAvatar = avatarPreview || (profile?.avatarUrl
-        ? `http://localhost:8085${profile.avatarUrl}`
+        ? profile.avatarUrl  // Không cần prefix localhost nữa vì là full URL từ Pinata
         : DefaultAvatar);
 
     return (
@@ -509,7 +549,7 @@ const ProfilePage: React.FC = () => {
                                 <div className="flex flex-col items-center">
                                     <label className="relative cursor-pointer group">
                                         <img
-                                            src={avatarPreview || (profile?.avatarUrl ? `http://localhost:8085${profile.avatarUrl}` : DefaultAvatar)}
+                                            src={avatarPreview || (profile?.avatarUrl || DefaultAvatar)}
                                             alt="Preview"
                                             className="w-32 h-32 rounded-full object-cover border-4 border-purple-500 shadow-xl"
                                         />

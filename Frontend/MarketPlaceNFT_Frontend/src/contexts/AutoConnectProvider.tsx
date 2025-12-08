@@ -20,6 +20,7 @@ export const useWallet = () => {
 export const AutoConnectProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [account, setAccount] = useState<string | null>(null);
   const [connecting, setConnecting] = useState(false);
+
   const connect = async () => {
     if (!window.ethereum) {
       alert('Vui lòng cài MetaMask!');
@@ -28,17 +29,17 @@ export const AutoConnectProvider: React.FC<{ children: React.ReactNode }> = ({ c
     try {
       // Reset account trước khi request (để user có thể chọn ví khác)
       setAccount(null);
-      
+
       // Mở MetaMask để user chọn ví
       const provider = new ethers.BrowserProvider(window.ethereum);
       const accounts = await provider.send('eth_requestAccounts', []);
-      
+
       if (accounts && accounts.length > 0) {
         const selectedAddr = accounts[0];
         console.log("📱 Đã chọn ví từ MetaMask:", selectedAddr);
-        
-        setAccount(selectedAddr);
+
         await updateWalletInDatabase(selectedAddr);
+        setAccount(selectedAddr);
       } else {
         console.warn('Không có ví nào được chọn');
         setAccount(null);
@@ -46,7 +47,7 @@ export const AutoConnectProvider: React.FC<{ children: React.ReactNode }> = ({ c
     } catch (error: any) {
       console.error('Connect failed:', error);
       setAccount(null); // Reset lại nếu có lỗi
-      
+
       if (error.code === 4001) {
         console.warn('User từ chối kết nối MetaMask');
       } else {
@@ -61,7 +62,7 @@ export const AutoConnectProvider: React.FC<{ children: React.ReactNode }> = ({ c
     let userId: number;
     try {
       const user = JSON.parse(userJson);
-        userId = user.id;
+      userId = user.id;
       if (user.walletAddress && user.walletAddress.toLowerCase() === address.toLowerCase()) {
         console.log("Ví đã đúng trong DB, không cần update");
         return;
@@ -80,17 +81,24 @@ export const AutoConnectProvider: React.FC<{ children: React.ReactNode }> = ({ c
         }
       );
       console.log("✅ ĐÃ CẬP NHẬT VÍ VÀO DB:", address);
+
+      // Cập nhật ví vào localStorage
+      const user = JSON.parse(userJson);
+      user.walletAddress = address.toLowerCase();
+      localStorage.setItem("user", JSON.stringify(user));
+
     } catch (err: any) {
       const errorMessage = err.response?.data?.message || err.message;
       console.error("❌ Lỗi cập nhật ví:", errorMessage);
-      
+
       // Nếu ví đã được dùng → disconnect và báo lỗi cho user
       if (errorMessage.includes("đã được đăng ký")) {
         alert(`⚠️ Ví này đã được đăng ký bởi người dùng khác!\n\n${errorMessage}`);
-        setAccount(null);
+
+        setAccount(null); // set lại địa chỉ ví trong state
         return;
       }
-      
+
       // Lỗi khác → báo alert
       alert(`❌ Lỗi kết nối ví: ${errorMessage}`);
       setAccount(null);
@@ -98,7 +106,7 @@ export const AutoConnectProvider: React.FC<{ children: React.ReactNode }> = ({ c
   };
   const disconnect = async () => {
     setAccount(null);
-    
+
     // Xóa walletAddress khỏi localStorage
     const userJson = localStorage.getItem('user');
     if (userJson) {
@@ -111,7 +119,7 @@ export const AutoConnectProvider: React.FC<{ children: React.ReactNode }> = ({ c
         console.error("Lỗi xóa walletAddress:", e);
       }
     }
-    
+
     try {
       const eth = (window as any).ethereum;
       if (!eth) {
