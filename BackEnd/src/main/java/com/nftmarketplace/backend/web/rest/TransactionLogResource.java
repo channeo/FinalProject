@@ -4,9 +4,12 @@ import com.nftmarketplace.backend.domain.TransactionLog;
 import com.nftmarketplace.backend.domain.dto.TransactionLogDTO;
 import com.nftmarketplace.backend.service.TransactionLogService;
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @RestController
@@ -40,5 +43,18 @@ public class TransactionLogResource {
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         transactionLogService.delete(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/filter")
+    public ResponseEntity<List<TransactionLogDTO>> filter(
+            @RequestParam(required = false) Long userId,
+            @RequestParam(required = false) String type,
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) String tokenAddress,
+            @RequestParam(required = false) Long relatedId, // Thêm để filter theo order/listing ID
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime to) {
+        return ResponseEntity.ok(
+                transactionLogService.filter(userId, type, status, tokenAddress, relatedId, from, to));
     }
 }

@@ -66,4 +66,30 @@ public class TransactionLogService {
     public void delete(Long id) {
         transactionLogRepository.deleteById(id);
     }
+
+    public List<TransactionLogDTO> filter(Long userId, String type, String status, String tokenAddress, Long relatedId,
+            LocalDateTime from, LocalDateTime to) {
+        // Sử dụng repository để query động
+        // Ví dụ dùng Specifications hoặc QueryDSL
+        // Dưới đây là ví dụ đơn giản với findAll và filter in-memory (không hiệu quả
+        // cho data lớn, nên dùng query thực)
+        List<TransactionLog> logs = transactionLogRepository.findAll();
+        // Filter in-memory (thay bằng query thực tế)
+        if (userId != null)
+            logs = logs.stream().filter(l -> l.getUser().getId().equals(userId)).toList();
+        if (type != null)
+            logs = logs.stream().filter(l -> l.getType().name().equals(type)).toList();
+        if (status != null)
+            logs = logs.stream().filter(l -> l.getStatus().name().equals(status)).toList();
+        if (tokenAddress != null)
+            logs = logs.stream().filter(l -> l.getTokenAddress().equals(tokenAddress)).toList();
+        if (relatedId != null)
+            logs = logs.stream().filter(l -> l.getRelatedId().equals(relatedId)).toList();
+        if (from != null)
+            logs = logs.stream().filter(l -> l.getCreatedAt().isAfter(from)).toList();
+        if (to != null)
+            logs = logs.stream().filter(l -> l.getCreatedAt().isBefore(to)).toList();
+
+        return logs.stream().map(transactionLogMapper::toDto).toList();
+    }
 }
