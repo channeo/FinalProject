@@ -30,6 +30,8 @@ export const AutoConnectProvider: React.FC<{ children: React.ReactNode }> = ({ c
       // Reset account trước khi request (để user có thể chọn ví khác)
       setAccount(null);
 
+      await disconnect();
+
       // Mở MetaMask để user chọn ví
       const provider = new ethers.BrowserProvider(window.ethereum);
       const accounts = await provider.send('eth_requestAccounts', []);

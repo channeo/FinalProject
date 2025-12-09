@@ -10,11 +10,15 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
     "@formspree/react": "^2.5.1",
     "@fortawesome/fontawesome-free": "^7.1.0",
     "@heroicons/react": "^1.0.6",
     "@hookform/resolvers": "^5.2.2",
     "@metamask/detect-provider": "^2.0.0",
+    "@mui/icons-material": "^7.3.6",
+    "@mui/material": "^7.3.6",
     "axios": "^1.13.2",
     "chart.js": "^4.5.1",
     "daisyui": "^1.24.3",
@@ -39,6 +43,7 @@
     "react-icons": "^4.12.0",
     "react-router-dom": "^6.30.1",
     "react-spinners": "^0.13.5",
+    "recharts": "^3.5.1",
     "wagmi": "^3.0.1",
     "zod": "^4.1.13",
     "zustand": "^3.6.9"

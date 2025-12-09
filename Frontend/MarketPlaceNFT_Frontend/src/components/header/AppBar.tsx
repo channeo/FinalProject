@@ -66,7 +66,7 @@ export const AppBar: FC<AppBarProps> = ({ children }) => {
     { name: "Dashboard", link: "/dashboard" },
     { name: "NFT Dashboard", link: "/nft-dashboard" },
     { name: "User Manager", link: "/user-manager" },
-    { name: "Admin Manager", link: "/admin-manager" },
+    { name: "Order Manager", link: "/order-manager" },
     { name: "Profile", link: "/profile" },
   ];
 
