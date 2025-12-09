@@ -1,13 +1,15 @@
+import { Pi } from "lucide-react";
 import { PinataSDK } from "pinata";
 import type { UploadResponse } from "pinata";
 
 
 const PINATA_JWT = import.meta.env.VITE_PINATA_JWT?.trim();
+const PINATA_CLOUD = import.meta.env.VITE_PINATA_CLOUD?.trim();
 if (!PINATA_JWT) throw new Error("Thiếu PINATA_JWT trong .env");
 
 const pinata = new PinataSDK({
     pinataJwt: PINATA_JWT,
-    pinataGateway: "ivory-characteristic-mastodon-453.mypinata.cloud",
+    pinataGateway: PINATA_CLOUD,
 
 });
 
