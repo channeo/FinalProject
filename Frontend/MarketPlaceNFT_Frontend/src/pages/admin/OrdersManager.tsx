@@ -276,7 +276,7 @@ const OrdersManager: React.FC = () => {
                         size="small"
                         InputLabelProps={{ shrink: true }}
                         value={filters.to}
-                        onChange={(e) => setFilters({ ...filters, from: e.target.value })}
+                        onChange={(e) => setFilters({ ...filters, to: e.target.value })}
                         sx={{
                             '& .MuiOutlinedInput-root': {
                                 bgcolor: '#334155',

@@ -341,6 +341,30 @@ const CreateNFTPage: React.FC = () => {
                             {putOnMarketplace && (
                                 <>
                                     <div className="p-6 mb-8 rounded-xl bg-white/5 border border-white/10">
+                                        <div className="flex justify-between items-center mb-4">
+                                            <label className="text-lg font-medium">Price</label>
+                                            <div className="flex items-center gap-3 z-10">
+                                                <input
+                                                    type="number"
+                                                    step="0.000001"
+                                                    min="0"
+                                                    placeholder="Enter price"
+                                                    value={price}
+                                                    onChange={(e) => setPrice(e.target.value)}
+                                                    className="w-32 px-4 py-3 rounded-lg bg-transparent border border-white/10 text-white text-right"
+                                                />
+                                                <span className="text-white text-lg">ETH</span>
+                                            </div>
+                                        </div>
+
+                                        <div className="text-sm text-white/70 space-y-2">
+                                            <div className="flex justify-between"><span>Price</span><span>{price || "-"} ETH</span></div>
+                                            <div className="flex justify-between"><span>Rarible fee</span><span>1.75%</span></div>
+                                            <div className="flex justify-between font-medium"><span>You will receive</span><span>{price ? (Number(price) * 0.9825).toFixed(4) : "-"} ETH</span></div>
+                                        </div>
+                                    </div>
+
+                                    <div className="p-6 mb-8 rounded-xl bg-white/5 border border-white/10">
                                         <div className="flex justify-between items-center">
                                             <label className="text-lg font-medium">Category</label>
                                             <div className="flex items-center gap-3 z-10">
