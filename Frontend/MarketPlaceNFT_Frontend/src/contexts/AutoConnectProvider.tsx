@@ -2,6 +2,7 @@
 import React, { useEffect, useContext, createContext, useState } from 'react';
 import { ethers } from 'ethers';
 import api from '../api/axiosInstance';
+import Swal from 'sweetalert2';
 interface WalletContextType {
   account: string | null;
   connect: () => Promise<void>;
@@ -20,6 +21,7 @@ export const useWallet = () => {
 export const AutoConnectProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [account, setAccount] = useState<string | null>(null);
   const [connecting, setConnecting] = useState(false);
+  const [check,setCheck] = useState(false);
 
   const connect = async () => {
     if (!window.ethereum) {
@@ -53,7 +55,7 @@ export const AutoConnectProvider: React.FC<{ children: React.ReactNode }> = ({ c
       if (error.code === 4001) {
         console.warn('User từ chối kết nối MetaMask');
       } else {
-        alert('Lỗi kết nối MetaMask: ' + error.message);
+        alert('Lỗi kết nối MetaMask: ');
       }
     }
   };
@@ -94,15 +96,23 @@ export const AutoConnectProvider: React.FC<{ children: React.ReactNode }> = ({ c
       console.error("❌ Lỗi cập nhật ví:", errorMessage);
 
       // Nếu ví đã được dùng → disconnect và báo lỗi cho user
+      
       if (errorMessage.includes("đã được đăng ký")) {
-        alert(`⚠️ Ví này đã được đăng ký bởi người dùng khác!\n\n${errorMessage}`);
-
-        setAccount(null); // set lại địa chỉ ví trong state
+        Swal.fire({
+          icon: 'warning',
+          title: 'Ví đã được đăng ký',
+          text: `⚠️ Ví này đã được đăng ký bởi người dùng khác!\n\n${errorMessage}\n\nNhấn OK để reload trang và thử lại.`,
+          confirmButtonText: 'OK',
+          allowOutsideClick: false, 
+        }).then((result) => {
+          if (result.isConfirmed) {
+            setAccount(null); 
+            window.location.reload();
+          }
+        });
         return;
       }
-
-      // Lỗi khác → báo alert
-      alert(`❌ Lỗi kết nối ví: ${errorMessage}`);
+      alert(`❌ Lỗi kết nối ví`);
       setAccount(null);
     }
   };
