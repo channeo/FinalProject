@@ -44,6 +44,7 @@
     "react-router-dom": "^6.30.1",
     "react-spinners": "^0.13.5",
     "recharts": "^3.5.1",
+    "sweetalert2": "^11.26.4",
     "wagmi": "^3.0.1",
     "zod": "^4.1.13",
     "zustand": "^3.6.9"
