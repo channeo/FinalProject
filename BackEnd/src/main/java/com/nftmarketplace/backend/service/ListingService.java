@@ -14,6 +14,8 @@ import com.nftmarketplace.backend.repository.jpa.TransactionLogRepository;
 import com.nftmarketplace.backend.repository.jpa.UserRepository;
 import com.nftmarketplace.backend.repository.query.ListingQueryRepositoryImpl;
 import lombok.RequiredArgsConstructor;
+
+import org.hibernate.resource.transaction.spi.TransactionStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -271,5 +273,14 @@ public void completePurchases(Long listingId, String buyerWallet, String txHash)
     txLog.setRelatedId(listingId);
     txLog.setStatus(TransactionLog.TxStatus.success);
     transactionLogRepository.save(txLog); 
+    TransactionLog txLog2 = new TransactionLog();
+    txLog2.setUser(listing.getSeller());
+    txLog2.setTxHash(txHash);
+    txLog2.setType(TransactionLog.TxType.sell);
+    txLog2.setAmount(listing.getPrice());
+    txLog2.setTokenAddress(listing.getNft().getContractAddress());
+    txLog2.setRelatedId(listingId);
+    txLog2.setStatus(TransactionLog.TxStatus.success);
+    transactionLogRepository.save(txLog2);
 }
 }

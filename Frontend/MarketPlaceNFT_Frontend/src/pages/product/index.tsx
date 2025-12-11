@@ -340,6 +340,7 @@ const ProductPage: React.FC = () => {
                                 >
                                     <option className="bg-gray-900 text-white" value="USDT">USDT</option>
                                     <option className="bg-gray-900 text-white" value="USDC">USDC</option>
+                                    <option className="bg-gray-900 text-white" value="EURI">EURI</option>
                                 </select>
                             </div>
                         </div>
