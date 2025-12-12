@@ -23,18 +23,38 @@ export const AppBar: FC<AppBarProps> = ({ children }) => {
   // const navigate = useNavigate();
 
   useEffect(() => {
-    const storedUser = localStorage.getItem("user");
-    if (storedUser) {
-      try {
-        const parsedUser: UserInfo = JSON.parse(storedUser);
-        setUser(parsedUser);
-      } catch (error) {
-        console.error("Lỗi parse user từ localStorage:", error);
-        localStorage.removeItem("user");
-      }
-    }
-  }, []);
+    const loadUser = () => {
+      const storedUser = localStorage.getItem("user");
+      if (storedUser) {
+        try {
+          const parsedUser: UserInfo = JSON.parse(storedUser);
+          setUser(parsedUser);
 
+          // Optional: toast chỉ hiện khi vừa đăng nhập
+          // if (!user) toast.success(`Chào mừng ${parsedUser.username}!`);
+        } catch (error) {
+          console.error("Parse user lỗi:", error);
+          localStorage.removeItem("user");
+          setUser(null);
+        }
+      } else {
+        setUser(null);
+      }
+    };
+
+    // Chạy lần đầu
+    loadUser();
+
+    // Lắng nghe thay đổi từ OAuth2Redirect hoặc tab khác
+    window.addEventListener('storage', loadUser);
+    window.addEventListener('userChanged', loadUser);
+
+    // Cleanup
+    return () => {
+      window.removeEventListener('storage', loadUser);
+      window.removeEventListener('userChanged', loadUser);
+    };
+  }, []); // ← dependency array rỗng → chỉ chạy 1 lần khi mount
   // Hàm xử lý logout
   const handleLogout = () => {
     localStorage.removeItem("user");
@@ -58,7 +78,6 @@ export const AppBar: FC<AppBarProps> = ({ children }) => {
     { name: "Marketplace", link: "/product" },
     { name: "Mint", link: "/mint" },
     { name: "Profile", link: "/profile" },
-    { name: "All NFT", link: "/all-nft" },
   ];
 
   // Định nghĩa menu cho ROLE_ADMIN

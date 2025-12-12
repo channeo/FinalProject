@@ -366,7 +366,7 @@ export default function UserManagementDashboard() {
                                     </div>
                                 </div>
                                 <div className="flex gap-4 pt-6">
-                                    <button type="button" onClick={() => setActiveTab('admins')} className="flex-1 py-3 bg-gray-700 hover:bg-gray-600 rounded-xl font-medium transition">Hủy</button>
+                                    <button type="button" onClick={() => setActiveTab('users')} className="flex-1 py-3 bg-gray-700 hover:bg-gray-600 rounded-xl font-medium transition">Hủy</button>
                                     <button type="submit" disabled={creating} className="flex-1 py-3 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 rounded-xl font-medium flex items-center justify-center gap-2 transition disabled:opacity-70">
                                         {creating ? <Loader2 className="animate-spin" size={20} /> : <Plus size={20} />} Tạo
                                     </button>
