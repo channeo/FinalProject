@@ -7,7 +7,7 @@ import { getNftContract } from '../../exContract/nftcontract';
 import { ethers } from 'ethers';
 
 interface SellNFTModalProps {
-    nft: { id: number; name: string; imageUrl: string,tokenId:number};
+    nft: { id: number; name: string; imageUrl: string, tokenId: number };
     onClose: () => void;
     onSuccess: () => void;
 }
@@ -19,7 +19,7 @@ const SellNFTModal: React.FC<SellNFTModalProps> = ({ nft, onClose, onSuccess }) 
 
     const handleSell = async () => {
         // Kiểm tra owner thật
-        
+
 
         if (!price || parseFloat(price) <= 0) {
             toast.error('Vui lòng nhập giá hợp lệ!');
@@ -50,10 +50,10 @@ const SellNFTModal: React.FC<SellNFTModalProps> = ({ nft, onClose, onSuccess }) 
             <div className="absolute inset-0 bg-gradient-to-br from-purple-600/20 to-pink-600/20 blur-3xl" />
 
             <div className="relative w-full max-w-sm">
-                <div className="bg-gray-900/95 backdrop-blur-2xl rounded-2xl shadow-2xl border border-purple-500/40 overflow-hidden">
+                <div className="bg-gray-900 backdrop-blur-2xl rounded-2xl shadow-2xl border border-purple-500/40 overflow-hidden">
                     {/* Header */}
                     <div className="flex items-center justify-between p-5 border-b border-white/10">
-                        <h3 className="text-xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
+                        <h3 className="text-xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-white">
                             Đăng bán NFT #{nft.id}
                         </h3>
                         <button
