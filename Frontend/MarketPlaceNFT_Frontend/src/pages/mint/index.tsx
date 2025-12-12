@@ -167,13 +167,13 @@ const CreateNFTPage: React.FC = () => {
 
     const clearPreview = () => {
         if (filePreview && filePreview.startsWith('blob:')) {
-            URL.revokeObjectURL(filePreview); // Revoke URL local nếu là preview từ file
+            URL.revokeObjectURL(filePreview); 
         }
         setFilePreview(null);
         setSelectedFile(null);
         setMediaType('unknown');
         setMediaName("");
-        setIsUrlInputDisabled(false); // Enable input URL trở lại
+        setIsUrlInputDisabled(false); 
     };
 
     const handleSubmit = async (e: FormEvent) => {

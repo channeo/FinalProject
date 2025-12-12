@@ -67,6 +67,13 @@ public class TransactionLogService {
         transactionLogRepository.deleteById(id);
     }
 
+    public List<TransactionLogDTO> getByUserId(Long userId) {
+        return transactionLogRepository.findByUserId(userId)
+                .stream()
+                .map(transactionLogMapper::toDto)
+                .toList();
+    }
+
     public List<TransactionLogDTO> filter(Long userId, String type, String status, String tokenAddress, Long relatedId,
             LocalDateTime from, LocalDateTime to) {
         // Sử dụng repository để query động

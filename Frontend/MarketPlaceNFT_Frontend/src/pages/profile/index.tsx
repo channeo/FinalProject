@@ -6,6 +6,7 @@ import toast from "react-hot-toast";
 import { Link } from "react-router-dom";
 import SellNFTModal from "../../components/modals/SellNFTModal";
 import { cancelListingOnChain } from '../../services/nftListingServices'
+import TransactionHistory from "../../components/TransactionHistory/TransactionHistory";
 
 interface NftSummary {
     id: number;
@@ -458,9 +459,7 @@ const ProfilePage: React.FC = () => {
                         </div>
                     </div>
                 </div>
-
-                {/* === PHẦN HIỂN THỊ OWNED NFTS === */}
-                {/* === DANH SÁCH NFT CỦA BẠN === */}
+                <TransactionHistory userId={userId} />
                 {profile?.ownedNfts && profile.ownedNfts.length > 0 ? (
                     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6 mt-8">
                         {profile.ownedNfts.map((nft) => (
@@ -533,7 +532,6 @@ const ProfilePage: React.FC = () => {
                 )}            </div>
 
 
-            {/* MODAL EDIT */}
             {isEditModalOpen && (
                 <div className="fixed inset-0 bg-black/80 backdrop-blur-xl z-50 flex items-center justify-center p-4">
                     <div className="bg-white/5 backdrop-blur-2xl border border-white/20 rounded-3xl shadow-2xl max-w-4xl w-full overflow-hidden">
@@ -694,7 +692,7 @@ const ProfilePage: React.FC = () => {
                     onClose={() => setSellNft(null)}
                     onSuccess={() => {
                         setSellNft(null);
-                        fetchProfile(); // Refresh profile để update giá
+                        fetchProfile(); 
                     }}
                 />
             )}

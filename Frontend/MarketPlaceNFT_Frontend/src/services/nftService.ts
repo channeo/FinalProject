@@ -14,7 +14,6 @@ export const mintNft = async (
 ) => {
   const {contract,address} = await getNftContract();
 
-  // 1. Upload ảnh lên Pinata
   let finalImageUrl = imageUrl || "";
   if (imageFile) {
     console.log("Đang upload ảnh lên Pinata...");
@@ -22,7 +21,6 @@ export const mintNft = async (
   }
   if (!finalImageUrl) throw new Error("Không có ảnh để mint!");
 
-  // 2. Tạo metadata chuẩn OpenSea
   const metadata = {
     name,
     description: description || "No description",

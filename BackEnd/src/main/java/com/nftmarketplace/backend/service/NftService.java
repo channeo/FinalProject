@@ -129,7 +129,15 @@ public void syncFromBlockchain(NftDTO dto) {
     nft.setMintedAt(LocalDateTime.now());
     nft.setIsForSale(false);
     nft.setPrice(dto.getPrice());
-    nft.setName(extractNameFromMetadata(dto.getMetadataUrl(), dto));
+
+    // Prefer explicit name sent from frontend. If not present, fall back to metadata extraction.
+    String resolvedName = null;
+    if (dto.getName() != null && !dto.getName().isBlank()) {
+        resolvedName = dto.getName();
+    } else {
+        resolvedName = extractNameFromMetadata(dto.getMetadataUrl(), dto);
+    }
+    nft.setName(resolvedName);
     nft.setDescription(dto.getDescription() != null ? dto.getDescription() : "Minted from blockchain");
 
    Set<Long> categoryIdsToAssign = new HashSet<>();
@@ -165,15 +173,37 @@ for (Long catId : categoryIdsToAssign) {
 }
     log.info("Đã sync thành công NFT #{} thuộc về wallet {}", dto.getTokenId(), walletAddress);
 }
-        private String extractNameFromMetadata(String metadataUrl,NftDTO dto) {
-        if (metadataUrl == null || !metadataUrl.startsWith("data:application/json;base64,")) {
+        private String extractNameFromMetadata(String metadataUrl, NftDTO dto) {
+        if (metadataUrl == null) {
             return "NFT #" + dto.getTokenId();
         }
+
         try {
-            String base64 = metadataUrl.split(",")[1];
-            String json = new String(java.util.Base64.getDecoder().decode(base64));
-            var matcher = java.util.regex.Pattern.compile("\"name\"\\s*:\\s*\"([^\"]+)\"").matcher(json);
-            return matcher.find() ? matcher.group(1) : "Unnamed NFT #" + dto.getTokenId();
+            // 1) Inline base64 JSON (data:application/json;base64,...)
+            if (metadataUrl.startsWith("data:application/json;base64,")) {
+                String base64 = metadataUrl.split(",")[1];
+                String json = new String(java.util.Base64.getDecoder().decode(base64));
+                var matcher = java.util.regex.Pattern.compile("\"name\"\\s*:\\s*\"([^\"]+)\"").matcher(json);
+                return matcher.find() ? matcher.group(1) : "Unnamed NFT #" + dto.getTokenId();
+            }
+
+            if (metadataUrl.startsWith("http://") || metadataUrl.startsWith("https://")) {
+                try (java.io.InputStream in = new java.net.URL(metadataUrl).openStream();
+                     java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.InputStreamReader(in))) {
+                    StringBuilder sb = new StringBuilder();
+                    String line;
+                    while ((line = reader.readLine()) != null) {
+                        sb.append(line);
+                    }
+                    String json = sb.toString();
+                    var matcher = java.util.regex.Pattern.compile("\"name\"\\s*:\\s*\"([^\"]+)\"").matcher(json);
+                    if (matcher.find()) return matcher.group(1);
+                } catch (Exception ex) {
+                    log.warn("Không thể fetch metadata từ URL: {}", metadataUrl);
+                }
+            }
+
+            return "NFT #" + dto.getTokenId();
         } catch (Exception e) {
             return "NFT #" + dto.getTokenId();
         }

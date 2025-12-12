@@ -1,6 +1,5 @@
 package com.nftmarketplace.backend.web.rest;
 
-import com.nftmarketplace.backend.domain.TransactionLog;
 import com.nftmarketplace.backend.domain.dto.TransactionLogDTO;
 import com.nftmarketplace.backend.service.TransactionLogService;
 import lombok.RequiredArgsConstructor;
@@ -43,6 +42,11 @@ public class TransactionLogResource {
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         transactionLogService.delete(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/user/{userId}")
+    public ResponseEntity<List<TransactionLogDTO>> getUserTransactions(@PathVariable Long userId) {
+        return ResponseEntity.ok(transactionLogService.getByUserId(userId));
     }
 
     @GetMapping("/filter")
