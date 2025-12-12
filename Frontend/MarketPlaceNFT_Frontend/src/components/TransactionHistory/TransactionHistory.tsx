@@ -24,6 +24,10 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ userId }) => {
   const [loading, setLoading] = useState(true);
   const [selectedTx, setSelectedTx] = useState<TransactionLogDTO | null>(null);
 
+  // state phân trang
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 6;
+
   useEffect(() => {
     if (!userId) {
       setLoading(false);
@@ -42,7 +46,14 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ userId }) => {
     };
 
     fetchTransactions();
+    setCurrentPage(1); // Reset về trang 1 mỗi khi reload dữ liệu
   }, [userId]);
+
+  // Tính toán giao dịch cho trang hiện tại
+  const totalPages = Math.ceil(transactions.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const currentTransactions = transactions.slice(startIndex, endIndex);
 
   if (loading) return <p className="text-center py-12 text-xl">Đang tải giao dịch...</p>;
   if (!userId) return null;
@@ -56,7 +67,7 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ userId }) => {
       <div className="bg-gray-800/60 backdrop-blur-sm rounded-2xl overflow-hidden shadow-2xl border border-purple-500/20">
         <div className="overflow-x-auto">
           <table className="w-full">
-            <thead className="bg-gradient-to-r from-purple-900/50 to-pink-900/50">
+            <thead className="bg-gradient-to-r from-purple-900/50 to-pink-900/50 border-b border-gray-700">
               <tr>
                 <th className="px-8 py-5 text-left text-gray-200 font-semibold">Ngày</th>
                 <th className="px-8 py-5 text-left text-gray-200 font-semibold">Loại</th>
@@ -65,41 +76,84 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ userId }) => {
               </tr>
             </thead>
             <tbody>
-              {transactions.map((tx) => (
-                <tr
-                  key={tx.id}
-                  className="border-t border-gray-700 hover:bg-white/5 cursor-pointer transition-all duration-200"
-                  onClick={() => setSelectedTx(tx)}
-                >
-                  <td className="px-8 py-6 text-gray-300">
-                    {new Date(tx.createdAt).toLocaleString("vi-VN", {
-                      year: "numeric",
-                      month: "short",
-                      day: "numeric",
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })}
-                  </td>
-                  <td className="px-8 py-6">
-                    <span
-                      className={`px-5 py-2 rounded-full font-bold text-sm shadow-lg ${tx.type === "sell"
-                        ? "bg-red-600/30 text-red-400 border border-red-500/50"
-                        : "bg-green-600/30 text-green-400 border border-green-500/50"
-                        }`}
+              {Array.from({ length: itemsPerPage }, (_, index) => {
+                const tx = currentTransactions[index];
+
+                if (tx) {
+                  return (
+                    <tr
+                      key={tx.id}
+                      className="hover:bg-white/5 cursor-pointer transition-all duration-200"
+                      onClick={() => setSelectedTx(tx)}
                     >
-                      {tx.type === "sell" ? "BÁN" : "MUA"}
-                    </span>
-                  </td>
-                  <td className="px-8 py-6 text-gray-300">
-                    {tx.nftName || "N/A"}
-                  </td>
-                  <td className="px-8 py-6 text-gray-300">
-                    {tx.amount} {tx.currency}
-                  </td>
-                </tr>
-              ))}
+                      <td className="px-8 py-6 text-gray-300">
+                        {new Date(tx.createdAt).toLocaleString("vi-VN", {
+                          year: "numeric",
+                          month: "short",
+                          day: "numeric",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
+                      </td>
+                      <td className="px-8 py-6">
+                        <span
+                          className={`px-5 py-2 rounded-full font-bold text-sm shadow-lg ${tx.type === "sell"
+                            ? "bg-red-600/30 text-red-400 border border-red-500/50"
+                            : "bg-green-600/30 text-green-400 border border-green-500/50"
+                            }`}
+                        >
+                          {tx.type === "sell" ? "BÁN" : "MUA"}
+                        </span>
+                      </td>
+                      <td className="px-8 py-6 text-gray-300">{tx.nftName || "N/A"}</td>
+                      <td className="px-8 py-6 text-gray-300">
+                        {tx.amount} {tx.currency}
+                      </td>
+                    </tr>
+                  );
+                }
+
+                // Dòng trống nếu chưa đủ 6
+                return (
+                  <tr key={`empty-${index}`}>
+                    <td className="px-8 py-6">&nbsp;</td>
+                    <td className="px-8 py-6">&nbsp;</td>
+                    <td className="px-8 py-6">&nbsp;</td>
+                    <td className="px-8 py-6">&nbsp;</td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
+          {totalPages > 1 && (
+            <div className="flex justify-center items-center gap-4 mt-6 pb-4">
+              <button
+                onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
+                disabled={currentPage === 1}
+                className={`px-5 py-2 rounded-lg font-semibold transition ${currentPage === 1
+                  ? "bg-gray-700 text-gray-500 cursor-not-allowed"
+                  : "bg-gray-700 text-white hover:bg-gray-600"
+                  }`}
+              >
+                Previous
+              </button>
+
+              <span className="text-gray-300 font-medium">
+                Trang {currentPage} / {totalPages}
+              </span>
+
+              <button
+                onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
+                disabled={currentPage === totalPages}
+                className={`px-5 py-2 rounded-lg font-semibold transition ${currentPage === totalPages
+                  ? "bg-gray-700 text-gray-500 cursor-not-allowed"
+                  : "bg-gray-700 text-white hover:bg-gray-600"
+                  }`}
+              >
+                Next
+              </button>
+            </div>
+          )}
         </div>
       </div>
 

@@ -1,5 +1,3 @@
-// src/pages/OAuth2Redirect.tsx (hoặc nơi bạn xử lý redirect)
-
 import { useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import api, { setTokens, clearTokens } from '../../api/axiosInstance';

@@ -45,6 +45,10 @@ const NFTDashboard: React.FC = () => {
     const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'sold' | 'canceled'>('all');
     const [selectedListing, setSelectedListing] = useState<Listing | null>(null);
 
+    //thêm state phân trang
+    const [currentPage, setCurrentPage] = useState(1);
+    const itemsPerPage = 8;
+
     // Lấy dữ liệu từ API
     useEffect(() => {
         const fetchData = async () => {
@@ -82,7 +86,25 @@ const NFTDashboard: React.FC = () => {
         return listings.filter((item) => parseISO(item.listedAt) >= cutoff);
     };
 
-    const filtered = getFilteredData();
+    const filtered = useMemo(() => {
+        const now = new Date();
+        let cutoff = now;
+        switch (timeRange) {
+            case 'day':
+                cutoff = startOfDay(now);
+                break;
+            case 'week':
+                cutoff = subWeeks(now, 1);
+                break;
+            case 'month':
+                cutoff = subMonths(now, 1);
+                break;
+            case 'year':
+                cutoff = subYears(now, 1);
+                break;
+        }
+        return listings.filter((item) => parseISO(item.listedAt) >= cutoff);
+    }, [listings, timeRange]);
 
     // Tính tổng
     const stats = {
@@ -218,6 +240,16 @@ const NFTDashboard: React.FC = () => {
             return matchesSearch && matchesStatus;
         });
     }, [filtered, searchTerm, statusFilter]);
+
+    // Phân trang
+    const totalPages = Math.ceil(displayedListings.length / itemsPerPage);
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    const currentListings = displayedListings.slice(startIndex, startIndex + itemsPerPage);
+
+    // Reset về trang 1 khi filter/search thay đổi
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [searchTerm, statusFilter, filtered]);
 
     // Đảm bảo bảng luôn có thể click được khi có overlay
     useEffect(() => {
@@ -358,40 +390,6 @@ const NFTDashboard: React.FC = () => {
                     </div>
                 </div>
             </div>
-            {/* Đã Bán */}
-            {/* <div className="text-center">
-                    <div
-                        className="rounded mx-auto mb-2 shadow-sm"
-                        style={{
-                            width: '70px',
-                            height: '14px',
-                            background: 'linear-gradient(90deg, #10b981, #34d399)',
-                            boxShadow: '0 4px 10px rgba(16, 185, 129, 0.4)'
-                        }}
-                    />
-                    <div className="text-white">
-                        <div className="small opacity-80 fw-medium">Đã Bán</div>
-                        <div className="fs-4 fw-bold">{stats.sold}</div>
-                    </div>
-                </div> */}
-
-            {/* Đã Hủy */}
-            {/* <div className="text-center">
-                    <div
-                        className="rounded mx-auto mb-2 shadow-sm"
-                        style={{
-                            width: '70px',
-                            height: '14px',
-                            background: 'linear-gradient(90deg, #ef4444, #f87171)',
-                            boxShadow: '0 4px 10px rgba(239, 68, 68, 0.4)'
-                        }}
-                    />
-                    <div className="text-white">
-                        <div className="small opacity-80 fw-medium">Đã Hủy</div>
-                        <div className="fs-4 fw-bold">{stats.canceled}</div>
-                    </div>
-                </div> */}
-            {/* </div> */}
 
             {/* Biểu đồ zigzag */}
             <div ref={chartRef} className="mb-5 p-4 rounded shadow-lg" style={{ background: '#1e1e1e', height: '450px' }}>
@@ -463,89 +461,125 @@ const NFTDashboard: React.FC = () => {
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-gray-800">
-                            {displayedListings.map((item) => (
-                                <tr
-                                    key={item.id}
-                                    onClick={() => setSelectedListing(item)}
-                                    className="hover:bg-purple-900/20 cursor-pointer transition-all duration-200 group"
-                                >
-                                    <td className="px-6 py-5 text-sm text-gray-300 font-mono">#{item.id}</td>
-                                    <td className="px-6 py-5">
-                                        <div className="flex items-center gap-3">
-                                            <div className="relative">
-                                                <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-purple-600 to-pink-600 flex items-center justify-center overflow-hidden border border-purple-500/50">
-                                                    {item.imageUrl ? (
-                                                        <img src={item.imageUrl} alt={item.nftName} className="w-full h-full object-cover" />
-                                                    ) : (
-                                                        <span className="text-white text-xs font-bold">NFT</span>
-                                                    )}
-                                                </div>
-                                                {/* <div className="absolute -bottom-1 -right-1 bg-purple-600 text-white text-[10px] px-1 rounded-full border border-purple-400">
-                                                    {item.tokenId}
-                                                </div> */}
-                                            </div>
-                                            <div>
-                                                <div className="font-medium text-white group-hover:text-purple-300 transition">
-                                                    {item.nftName}
-                                                </div>
-                                                <div className="text-xs text-gray-500">{item.category}</div>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td className="px-6 py-5">
-                                        <div className="flex items-center gap-1">
-                                            <span className="text-lg font-bold text-emerald-400">{item.price}</span>
-                                            <span className="text-sm text-gray-400">{item.currency}</span>
-                                        </div>
-                                    </td>
-                                    <td className="px-6 py-5">
-                                        <div className="flex items-center gap-2">
-                                            {/* <div className="w-8 h-8 rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 flex items-center justify-center text-xs text-white font-bold">
-                                                {item.sellerWallet.slice(2, 4).toUpperCase()}
-                                            </div> */}
-                                            <span className="text-sm font-mono text-gray-400">
-                                                {item.sellerWallet.slice(0, 8)}...{item.sellerWallet.slice(-6)}
-                                            </span>
-                                        </div>
-                                    </td>
-                                    <td className="px-6 py-5">
-                                        <span
-                                            className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${item.status === 'sold'
-                                                ? 'bg-emerald-900/60 text-emerald-300 border border-emerald-700'
-                                                : item.status === 'canceled' || item.status === 'cancelled'
-                                                    ? 'bg-red-900/60 text-red-300 border border-red-700'
-                                                    : 'bg-purple-900/60 text-purple-300 border border-purple-700'
-                                                }`}
-                                        >
-                                            {item.status === 'sold' ? 'Đã bán' : item.status === 'canceled' || item.status === 'cancelled' ? 'Đã hủy' : 'Đang bán'}
-                                        </span>
-                                    </td>
-                                    <td className="px-6 py-5 text-sm text-gray-400">
-                                        {format(parseISO(item.listedAt), 'dd/MM/yyyy')}
-                                        <div className="text-xs text-gray-500">{format(parseISO(item.listedAt), 'HH:mm')}</div>
-                                    </td>
-                                    <td className="px-6 py-5 text-right" onClick={(e) => e.stopPropagation()}>
-                                        <div className="flex items-center justify-end gap-2">
-                                            {/* <button className="text-purple-400 hover:text-purple-300 p-2 rounded-lg hover:bg-purple-900/30 transition">
-                                                <Edit size={18} />
-                                            </button> */}
-                                            <button
-                                                onClick={() => window.confirm(`Xóa NFT #${item.id}?`) && handleDelete(item.id)}
-                                                className="text-red-400 hover:text-red-300 p-2 rounded-lg hover:bg-red-900/30 transition"
-                                            >
-                                                <Trash2 size={18} />
-                                            </button>
-                                        </div>
-                                    </td>
-                                </tr>
-                            ))}
+                            {Array.from({ length: itemsPerPage }, (_, index) => {
+                                const item = currentListings[index];
 
-                            {/* Dòng trống giữ layout */}
-                            {Array.from({ length: Math.max(0, 8 - displayedListings.length) }, (_, i) => (
-                                <tr key={`empty-${i}`} className="h-20"><td colSpan={7}></td></tr>
-                            ))}
+                                if (item) {
+                                    return (
+                                        <tr
+                                            key={item.id}
+                                            onClick={() => setSelectedListing(item)}
+                                            className="hover:bg-purple-900/20 cursor-pointer transition-all duration-200 group"
+                                        >
+                                            <td className="px-6 py-5 text-sm text-gray-300 font-mono">#{item.id}</td>
+                                            <td className="px-6 py-5">
+                                                <div className="flex items-center gap-3">
+                                                    <div className="relative">
+                                                        <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-purple-600 to-pink-600 flex items-center justify-center overflow-hidden border border-purple-500/50">
+                                                            {item.imageUrl ? (
+                                                                <img src={item.imageUrl} alt={item.nftName} className="w-full h-full object-cover" />
+                                                            ) : (
+                                                                <span className="text-white text-xs font-bold">NFT</span>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                    <div>
+                                                        <div className="font-medium text-white group-hover:text-purple-300 transition">
+                                                            {item.nftName}
+                                                        </div>
+                                                        <div className="text-xs text-gray-500">{item.category}</div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td className="px-6 py-5">
+                                                <div className="flex items-center gap-1">
+                                                    <span className="text-lg font-bold text-emerald-400">{item.price}</span>
+                                                    <span className="text-sm text-gray-400">{item.currency}</span>
+                                                </div>
+                                            </td>
+                                            <td className="px-6 py-5">
+                                                <div className="flex items-center gap-2">
+                                                    <span className="text-sm font-mono text-gray-400">
+                                                        {item.sellerWallet.slice(0, 8)}...{item.sellerWallet.slice(-6)}
+                                                    </span>
+                                                </div>
+                                            </td>
+                                            <td className="px-6 py-5">
+                                                <span
+                                                    className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${item.status === 'sold'
+                                                        ? 'bg-emerald-900/60 text-emerald-300 border border-emerald-700'
+                                                        : item.status === 'canceled' || item.status === 'cancelled'
+                                                            ? 'bg-red-900/60 text-red-300 border border-red-700'
+                                                            : 'bg-purple-900/60 text-purple-300 border border-purple-700'
+                                                        }`}
+                                                >
+                                                    {item.status === 'sold' ? 'Đã bán' : item.status === 'canceled' || item.status === 'cancelled' ? 'Đã hủy' : 'Đang bán'}
+                                                </span>
+                                            </td>
+                                            <td className="px-6 py-5 text-sm text-gray-400">
+                                                {format(parseISO(item.listedAt), 'dd/MM/yyyy')}
+                                                <div className="text-xs text-gray-500">{format(parseISO(item.listedAt), 'HH:mm')}</div>
+                                            </td>
+                                            <td className="px-6 py-5 text-right" onClick={(e) => e.stopPropagation()}>
+                                                <div className="flex items-center justify-end gap-2">
+                                                    <button
+                                                        onClick={() => window.confirm(`Xóa NFT #${item.id}?`) && handleDelete(item.id)}
+                                                        className="text-red-400 hover:text-red-300 p-2 rounded-lg hover:bg-red-900/30 transition"
+                                                    >
+                                                        <Trash2 size={18} />
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    );
+                                }
+
+                                // Dòng trống để giữ layout
+                                return (
+                                    <tr key={`empty-${index}`} className="h-20">
+                                        <td colSpan={7} className="px-6 py-5"></td>
+                                    </tr>
+                                );
+                            })}
                         </tbody>
                     </table>
+                    {totalPages > 1 && (
+                        <div className="flex justify-center items-center gap-6 py-4 bg-gray-900/90 border-t border-gray-800">
+                            <button
+                                onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
+                                disabled={currentPage === 1}
+                                className={`px-6 py-2 rounded-lg font-semibold transition ${currentPage === 1
+                                    ? 'bg-gray-800 text-gray-500 cursor-not-allowed'
+                                    : 'bg-purple-600 text-white hover:bg-purple-700'
+                                    }`}
+                            >
+                                Previous
+                            </button>
+
+                            <span className="text-gray-300 font-medium">
+                                Trang <span className="text-purple-400 font-bold">{currentPage}</span> / {totalPages}
+                            </span>
+
+                            <button
+                                onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
+                                disabled={currentPage === totalPages}
+                                className={`px-6 py-2 rounded-lg font-semibold transition ${currentPage === totalPages
+                                    ? 'bg-gray-800 text-gray-500 cursor-not-allowed'
+                                    : 'bg-purple-600 text-white hover:bg-purple-700'
+                                    }`}
+                            >
+                                Next
+                            </button>
+                        </div>
+                    )}
+
+                    {/* Thông báo không có dữ liệu */}
+                    {displayedListings.length === 0 && (
+                        <div className="text-center py-16 text-gray-500">
+                            <div className="text-2xl mb-2">Không tìm thấy listing nào</div>
+                            <div className="text-sm">Thử thay đổi từ khóa hoặc bộ lọc</div>
+                        </div>
+                    )}
                 </div>
 
                 {displayedListings.length === 0 && (
