@@ -9,8 +9,8 @@ export const mintNft = async (
   imageFile?: File,           // Ưu tiên upload file
   imageUrl?: string | null,          // Nếu dùng URL có sẵn (Arweave, đã có trên IPFS)
   authHeader?: string,
-  categoryIds: number[] = []
-
+  categoryIds: number[] = [],
+  price: number = 0
 ) => {
   const {contract,address} = await getNftContract();
 
@@ -68,7 +68,8 @@ try {
         contractAddress: import.meta.env.VITE_NFT_CONTRACT_ADDRESS,
         name,
         description,
-        categoryIds: categoryIds.length > 0 ? categoryIds : [1]
+        categoryIds: categoryIds.length > 0 ? categoryIds : [1],
+        price
       },
       authHeader
     );

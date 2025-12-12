@@ -128,7 +128,7 @@ public void syncFromBlockchain(NftDTO dto) {
     nft.setMetadataUrl(dto.getMetadataUrl());
     nft.setMintedAt(LocalDateTime.now());
     nft.setIsForSale(false);
-    nft.setPrice(null);
+    nft.setPrice(dto.getPrice());
     nft.setName(extractNameFromMetadata(dto.getMetadataUrl(), dto));
     nft.setDescription(dto.getDescription() != null ? dto.getDescription() : "Minted from blockchain");
 

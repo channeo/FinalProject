@@ -205,7 +205,8 @@ const CreateNFTPage: React.FC = () => {
                 selectedFile || undefined,        // ưu tiên file
                 selectedFile ? undefined : filePreview, // nếu không có file thì dùng URL
                 auth,
-                categoryId ? [categoryId] : []
+                categoryId ? [categoryId] : [],
+                price ? Number(price) : 0
             );
 
             alert(
@@ -218,10 +219,6 @@ const CreateNFTPage: React.FC = () => {
         } finally {
             setLoading(false);
         }
-    };
-    const handleWalletConnected = (address: string) => {
-        console.log("Wallet connected:", address);  // Thêm log để debug
-        setWalletAddress(address);
     };
 
     // New function to handle category selection
