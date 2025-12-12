@@ -26,8 +26,10 @@ import com.nftmarketplace.backend.service.response.TokenRefreshResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -37,6 +39,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
@@ -228,6 +231,24 @@ public class AuthResource {
             return ResponseEntity.badRequest()
                     .body(new MessageResponse(e.getMessage()));
         }
+    }
+
+    // áp dụng cho login = google
+    @GetMapping("/me")
+    public ResponseEntity<?> getCurrentUser(@AuthenticationPrincipal UserDetailsImpl userDetails) {
+        if (userDetails == null) {
+            return ResponseEntity.status(401).body("Unauthorized");
+        }
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("id", userDetails.getId());
+        response.put("username", userDetails.getUsername()); // TRƯƠNG ĐĂNG
+        response.put("email", userDetails.getEmail());
+        response.put("roles", userDetails.getAuthorities().stream()
+                .map(auth -> auth.getAuthority())
+                .collect(Collectors.toList()));
+
+        return ResponseEntity.ok(response);
     }
 
 }
