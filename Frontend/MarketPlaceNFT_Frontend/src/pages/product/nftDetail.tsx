@@ -36,11 +36,11 @@ const NFTDetail: React.FC = () => {
             if (!id) return;
             try {
                 const listing = await fetchListingById(Number(id));
-                // const nftResponse = await api.get<NftDetail>(`/api/nft/${listing.nftId}`);
-                // setNft(nftResponse.data);
+                const nftResponse = await api.get<NftDetail>(`/api/${listing.nftId}`);
+                setNft(nftResponse.data);
                 const mapped: Product = {
                     id: listing.id.toString(),
-                    title: listing.nftName,
+                    title: listing.nftName || `NFT #${listing.tokenId}`,
                     image: listing.imageUrl,
                     price: `${listing.price} ${listing.currency}`,
                     category: listing.category,
