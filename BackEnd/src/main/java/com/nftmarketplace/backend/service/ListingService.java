@@ -272,6 +272,7 @@ public void completePurchases(Long listingId, String buyerWallet, String txHash)
     txLog.setTokenAddress(listing.getNft().getContractAddress());
     txLog.setRelatedId(listingId);
     txLog.setStatus(TransactionLog.TxStatus.success);
+    txLog.setCreatedAt(LocalDateTime.now());
     transactionLogRepository.save(txLog); 
     TransactionLog txLog2 = new TransactionLog();
     txLog2.setUser(listing.getSeller());
@@ -281,6 +282,7 @@ public void completePurchases(Long listingId, String buyerWallet, String txHash)
     txLog2.setTokenAddress(listing.getNft().getContractAddress());
     txLog2.setRelatedId(listingId);
     txLog2.setStatus(TransactionLog.TxStatus.success);
+    txLog.setCreatedAt(LocalDateTime.now());
     transactionLogRepository.save(txLog2);
 }
 }
