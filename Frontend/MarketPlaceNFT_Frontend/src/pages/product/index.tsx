@@ -7,25 +7,25 @@ import { fetchCategories } from "../../services/categoriesServices";
 import axios from 'axios';
 import { Line } from 'react-chartjs-2';
 import {
-  Chart as ChartJS,
-  CategoryScale,
-  LinearScale,
-  PointElement,
-  LineElement,
-  Title,
-  Tooltip,
-  Legend,
+    Chart as ChartJS,
+    CategoryScale,
+    LinearScale,
+    PointElement,
+    LineElement,
+    Title,
+    Tooltip,
+    Legend,
 } from 'chart.js';
 
 // Đăng ký các thành phần cần thiết cho Chart.js
 ChartJS.register(
-  CategoryScale,
-  LinearScale,
-  PointElement,
-  LineElement,
-  Title,
-  Tooltip,
-  Legend
+    CategoryScale,
+    LinearScale,
+    PointElement,
+    LineElement,
+    Title,
+    Tooltip,
+    Legend
 );
 
 export interface Product {
@@ -43,12 +43,12 @@ export interface CategoryDTO {
 }
 
 interface KLineData {
-  openTime: number;
-  open: string;
-  high: string;
-  low: string;
-  close: string;
-  // Các field khác nếu cần
+    openTime: number;
+    open: string;
+    high: string;
+    low: string;
+    close: string;
+    // Các field khác nếu cần
 }
 
 const ProductPage: React.FC = () => {
@@ -295,108 +295,203 @@ const ProductPage: React.FC = () => {
                     ))}
                 </div>
 
-                {/* Horizontal Scrolling Product List - Cải thiện animation mượt hơn */}
-                <div className="marquee-container mb-8 overflow-hidden whitespace-nowrap">
-                    <div className="marquee-items inline-flex animate-marquee">
-                        {duplicatedProducts.map((p, index) => (
-                            <div key={`${p.id}-${index}`} className="marquee-item flex-shrink-0 mx-2 transition-transform duration-300 hover:scale-105">
-                                <Link to={`/product/${p.id}`} className="block">
-                                    <div className="relative bg-transparent rounded-2xl border border-white/6 backdrop-blur-sm p-3 shadow-md">
-                                        <img src={p.image} alt={p.title} className="w-32 h-32 object-cover rounded-xl" />
-                                        <p className="text-white text-sm mt-2 text-center">{p.title}</p>
-                                    </div>
-                                </Link>
-                            </div>
-                        ))}
+                <div className="relative w-full mb-12 overflow-hidden pr-80 md:pr-96">
+                    {/* LỚP 1: Marquee chạy tự do (không bị mask cắt) */}
+                    <div className="marquee-container py-8">
+                        <div className="marquee-items inline-flex animate-marquee">
+                            {duplicatedProducts.map((p, index) => (
+                                <div
+                                    key={`${p.id}-${index}`}
+                                    className="marquee-item flex-shrink-0 mx-3 transition-all duration-300 hover:scale-110 hover:z-10 relative"
+                                >
+                                    <Link to={`/product/${p.id}`} className="block">
+                                        <div className="relative bg-transparent rounded-2xl border border-white/6 backdrop-blur-sm p-3 shadow-md shadow-lg hover:shadow-yellow-500/30 transition-all">
+                                            <img
+                                                src={p.image}
+                                                alt={p.title}
+                                                className="w-36 h-36 object-cover rounded-xl shadow-md"
+                                            />
+                                            <p className="text-white text-sm mt-3 text-center font-medium">{p.title}</p>
+                                        </div>
+                                    </Link>
+                                </div>
+                            ))}
+                        </div>
                     </div>
-                </div>
 
-                {/* Thêm Chart để theo dõi giá - Với combobox để chọn base và quote coin */}
-                <div className="mb-12 p-6 bg-white/5 border border-white/6 rounded-2xl backdrop-blur-md shadow-xl">
-                    <h2 className="text-2xl font-bold text-white mb-4 text-center">Crypto Price Tracker (Last 24 Hours)</h2>
-                    
-                    {/* Combobox để chọn base và quote coin */}
-                    <div className="flex justify-center gap-4 mb-6">
-                        <div className="flex justify-center gap-8 mb-6">
-                            <div className="flex items-center gap-3">
-                                <label className="text-white text-sm font-semibold whitespace-nowrap">Base Coin:</label>
+                    {/* LỚP 2: Chỉ tạo hiệu ứng fade ở 2 đầu (không ảnh hưởng đến chart) */}
+                    <div className="pointer-events-none absolute inset-y-0 left-0 w-96 bg-gradient-to-r from-[#0f0f1e] via-transparent to-transparent z-10"></div>
+                    <div className="pointer-events-none absolute inset-y-0 right-0 w-96 bg-gradient-to-l from-[#0f0f1e] via-transparent to-transparent z-10"></div>
+
+                    {/* LỚP 3: Chart nổi hoàn toàn lên trên cùng, đè lên marquee */}
+                    <div className="absolute top-1/2 right-6 transform -translate-y-1/2 z-30">
+                        <div className="w-80 md:w-96 bg-gray-900 backdrop-blur-md border border-white/20 rounded-2xl shadow-2xl p-6 
+                            ring-2 ring-yellow-500/20 shadow-yellow-500/10
+                             animate-pulse-glow">
+                            {/* Glow effect nhẹ nhàng */}
+                            <style jsx>
+                                {`
+                                    @keyframes pulse-glow {
+                                    0%, 100% { box-shadow: 0 0 20px rgba(250, 204, 21, 0.15); }
+                                    50% { box-shadow: 0 0 30px rgba(250, 204, 21, 0.3); }
+                                    }
+                                    .animate-pulse-glow {
+                                    animation: pulse-glow 6s ease-in-out infinite;
+                                    }
+                                `}
+                            </style>
+
+                            <div className="flex justify-between items-center mb-3">
+                                <h3 className="text-xl font-bold text-white drop-shadow-md">Crypto Price Tracker</h3>
+                                <span className="text-xs text-yellow-300 font-medium">Last 24h</span>
+                            </div>
+
+                            <div className="flex items-center gap-3 mb-4">
                                 <select
                                     value={baseCoin}
                                     onChange={(e) => setBaseCoin(e.target.value.toUpperCase())}
-                                    className="min-w-32 bg-transparent border border-white rounded-lg px-6 py-2.5 text-white text-center focus:outline-none focus:ring-2 focus:ring-yellow-400 transition-all"
+                                    className="bg-white/10 border border-white/30 rounded-lg px-4 py-2 text-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-yellow-400"
                                 >
-                                    <option className="bg-gray-900 text-white" value="ETH">ETH</option>
-                                    <option className="bg-gray-900 text-white" value="BTC">BTC</option>
-                                    <option className="bg-gray-900 text-white" value="SOL">SOL</option>
+                                    <option className="bg-gray-900" value="ETH">ETH</option>
+                                    <option className="bg-gray-900" value="BTC">BTC</option>
+                                    <option className="bg-gray-900" value="SOL">SOL</option>
                                 </select>
-                            </div>
-
-                            <div className="flex items-center gap-3">
-                                <label className="text-white text-sm font-semibold whitespace-nowrap">Quote Coin:</label>
+                                <span className="text-white/70 text-lg font-bold">/</span>
                                 <select
                                     value={quoteCoin}
                                     onChange={(e) => setQuoteCoin(e.target.value.toUpperCase())}
-                                    className="min-w-40 bg-transparent border border-white rounded-lg px-6 py-2.5 text-white text-center focus:outline-none focus:ring-2 focus:ring-yellow-400 transition-all"
+                                    className="bg-white/10 border border-white/30 rounded-lg px-4 py-2 text-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-yellow-400"
                                 >
-                                    <option className="bg-gray-900 text-white" value="USDT">USDT</option>
-                                    <option className="bg-gray-900 text-white" value="USDC">USDC</option>
-                                    <option className="bg-gray-900 text-white" value="EURI">EURI</option>
+                                    <option className="bg-gray-900" value="USDT">USDT</option>
+                                    <option className="bg-gray-900" value="USDC">USDC</option>
+                                    <option className="bg-gray-900" value="EURI">EURI</option>
                                 </select>
+                            </div>
+
+                            <div className="h-36 -mx-6 -mb-6 mt-4">
+                                {loadingChart ? (
+                                    <div className="h-full flex items-center justify-center text-white/60 text-sm">Loading chart...</div>
+                                ) : errorChart ? (
+                                    <div className="h-full flex items-center justify-center text-red-400 text-sm">{errorChart}</div>
+                                ) : chartData.datasets[0]?.data?.length > 0 ? (
+                                    <Line
+                                        data={chartData}
+                                        options={{
+                                            responsive: true,
+                                            maintainAspectRatio: false,
+                                            interaction: {
+                                                mode: 'index',
+                                                intersect: false,
+                                            },
+                                            plugins: {
+                                                legend: {
+                                                    display: true,
+                                                    position: 'top' as const,
+                                                    labels: {
+                                                        color: '#e2e8f0',
+                                                        font: { size: 12 },
+                                                        padding: 20,
+                                                        usePointStyle: true,
+                                                    },
+                                                },
+                                                title: {
+                                                    display: false,
+                                                },
+                                                tooltip: {
+                                                    enabled: true,
+                                                    backgroundColor: 'rgba(15, 15, 30, 0.95)',
+                                                    borderColor: '#06b6d4',
+                                                    borderWidth: 1,
+                                                    cornerRadius: 8,
+                                                    padding: 12,
+                                                    titleColor: '#e2e8f0',
+                                                    bodyColor: '#e2e8f0',
+                                                    displayColors: false,
+                                                    titleFont: { size: 13, weight: 'bold' },
+                                                    bodyFont: { size: 16, weight: 'bold' },
+                                                    callbacks: {
+                                                        // Thời gian đẹp: 14:30, 02 Dec
+                                                        title: (tooltipItems) => {
+                                                            if (!tooltipItems.length) return '';
+                                                            const idx = tooltipItems[0].dataIndex;
+                                                            const timestamp = rawKLineData[idx]?.openTime || Date.now();
+                                                            const date = new Date(timestamp);
+                                                            return date.toLocaleString('en-GB', {
+                                                                hour: '2-digit',
+                                                                minute: '2-digit',
+                                                                day: '2-digit',
+                                                                month: 'short',
+                                                            }).replace(',', '');
+                                                        },
+                                                        label: (context) => {
+                                                            return context.parsed.y !== null && context.parsed.y !== undefined
+                                                                ? `$${context.parsed.y.toFixed(4)}`
+                                                                : 'N/A';
+                                                        },
+                                                    },
+                                                },
+                                            },
+                                            scales: {
+                                                x: {
+                                                    grid: { color: 'rgba(255, 255, 255, 0.06)' },
+                                                    ticks: {
+                                                        color: '#94a3b8',
+                                                        font: { size: 11 },
+                                                        maxTicksLimit: 10,
+                                                        callback: function (value, index) {
+                                                            const date = new Date(rawKLineData[index]?.openTime || 0);
+                                                            const hours = date.getHours();
+                                                            const minutes = date.getMinutes();
+                                                            // Chỉ hiện giờ:phút ở các mốc đẹp
+                                                            if (hours % 2 === 0 && minutes === 0) {
+                                                                return `${hours}:00`;
+                                                            }
+                                                            if (hours === 0 && minutes === 0) return '00:00';
+                                                            return hours % 4 === 0 ? `${hours}:00` : '';
+                                                        },
+                                                    },
+                                                },
+                                                y: {
+                                                    position: 'right' as const,
+                                                    grid: { color: 'rgba(255, 255, 255, 0.06)' },
+                                                    ticks: {
+                                                        color: '#94a3b8',
+                                                        font: { size: 11 },
+                                                        callback: (value) => `$${Number(value).toFixed(0)}`,
+                                                        maxTicksLimit: 6,
+                                                    },
+                                                    border: { display: false },
+                                                },
+                                            },
+                                            elements: {
+                                                point: {
+                                                    radius: 0,
+                                                    hoverRadius: 6,
+                                                    hoverBackgroundColor: '#06b6d4',
+                                                    hoverBorderWidth: 3,
+                                                },
+                                                line: {
+                                                    borderWidth: 2.5,
+                                                    tension: 0.35,
+                                                    borderColor: '#06b6d4',
+                                                },
+                                            },
+                                            animation: {
+                                                duration: 1200,
+                                                easing: 'easeOutQuart',
+                                            },
+                                        }}
+                                    />
+                                ) : (
+                                    <div className="h-full flex items-center justify-center text-white/40">No price data</div>
+                                )}
                             </div>
                         </div>
                     </div>
-
-                    {loadingChart ? (
-                        <p className="text-center text-white/70">Loading price data...</p>
-                    ) : errorChart ? (
-                        <p className="text-center text-red-400">Error: {errorChart}</p>
-                    ) : (
-                        <div style={{ height: '400px' }}>
-                            <Line
-                                data={chartData}
-                                options={{
-                                    responsive: true,
-                                    maintainAspectRatio: false,
-                                    plugins: {
-                                        legend: { position: 'top', labels: { color: 'white' } },
-                                        title: { display: true, text: `${baseCoin}/${quoteCoin} Price Chart`, color: 'white' },
-                                        tooltip: {
-                                            callbacks: {
-                                                title: (context) => {
-                                                    if (context.length > 0) {
-                                                        const dataIndex = context[0].dataIndex;
-                                                        const date = new Date(rawKLineData[dataIndex].openTime);
-                                                        return date.toLocaleString('en-US', {
-                                                            year: 'numeric',
-                                                            month: 'short',
-                                                            day: 'numeric',
-                                                            hour: '2-digit',
-                                                            minute: '2-digit',
-                                                            hour12: false, // Giữ định dạng 24 giờ
-                                                        });
-                                                    }
-                                                    return '';
-                                                },
-                                                label: (context) => {
-                                                    return context.parsed.y !== null && context.parsed.y !== undefined
-                                                        ? `Price: $${context.parsed.y.toFixed(2)}`
-                                                        : 'Price: N/A';
-                                                }
-                                            }
-                                        }
-                                    },
-                                    scales: {
-                                        x: { ticks: { color: 'white' } },
-                                        y: { ticks: { color: 'white' } },
-                                    },
-                                }}
-                            />
-                        </div>
-                    )}
                 </div>
 
                 {/* grid - Cải thiện hover effects và shadows */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8 mt-8">
                     {filtered.length === 0 ? (
                         <div className="col-span-full text-center py-20 text-white/70">
                             No results for "{query || selectedCategory === "all" ? "your search" : selectedCategory}"

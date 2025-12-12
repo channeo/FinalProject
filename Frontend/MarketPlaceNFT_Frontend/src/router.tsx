@@ -16,13 +16,13 @@ import MyNFTsPage from './pages/nft';
 import type { FC } from 'react';
 import { useState } from 'react';
 import ProfilePage from './pages/profile';
-import NftMarketplace from './pages/allNFT';
 import DetailNFT from './pages/allNFT/DetailNFT';
 import ResetPasswordPage from './pages/reset-password';
 import UserManager from './pages/admin/UserManager';
 import ListingsDashboard from './pages/admin/ListingsDashboard';
 import OrdersManager from './pages/admin/OrdersManager';
 import ChartsDashboard from './pages/admin/Dashboard';
+import OAuth2Redirect from './pages/Oauth2/OAuth2Redirect';
 const AppRouter: FC = () => {
   const [openCreateModal, setOpenCreateModal] = useState(false);
   const [openTokenMetadata, setOpenTokenMetadata] = useState(false);
@@ -80,14 +80,13 @@ const AppRouter: FC = () => {
       <Route path="/profile" element={<ProfilePage />} />
       <Route path='/marketplace' element={<MarketplacePage />} />
       <Route path='/my-nfts' element={<MyNFTsPage />} />
-      <Route path='/all-nft' element={<NftMarketplace />} />
       <Route path='/nft/:id' element={<DetailNFT />} />
       <Route path='/reset-password' element={<ResetPasswordPage />} />
       <Route path="/user-manager" element={<UserManager />} />
       <Route path="/nft-dashboard" element={<ListingsDashboard />} />
       <Route path="/order-manager" element={<OrdersManager />} />
       <Route path="/dashboard" element={<ChartsDashboard />} />
-
+      <Route path="/oauth2/redirect" element={<OAuth2Redirect />} />
     </Routes>
     // </BrowserRouter>
   );
