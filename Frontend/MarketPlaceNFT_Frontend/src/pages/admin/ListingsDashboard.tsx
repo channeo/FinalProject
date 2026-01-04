@@ -63,29 +63,6 @@ const NFTDashboard: React.FC = () => {
         fetchData();
     }, []);
 
-    // Lọc theo thời gian
-    const getFilteredData = () => {
-        const now = new Date();
-        let cutoff = now;
-
-        switch (timeRange) {
-            case 'day':
-                cutoff = startOfDay(now);
-                break;
-            case 'week':
-                cutoff = subWeeks(now, 1);
-                break;
-            case 'month':
-                cutoff = subMonths(now, 1);
-                break;
-            case 'year':
-                cutoff = subYears(now, 1);
-                break;
-        }
-
-        return listings.filter((item) => parseISO(item.listedAt) >= cutoff);
-    };
-
     const filtered = useMemo(() => {
         const now = new Date();
         let cutoff = now;

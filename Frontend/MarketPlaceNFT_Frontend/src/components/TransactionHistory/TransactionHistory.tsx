@@ -7,12 +7,12 @@ import toast from "react-hot-toast";
 interface TransactionLogDTO {
   id: number;
   type: "buy" | "sell";
-  amount: number;
+  price: number;
   currency: string;
   txHash: string;
   createdAt: string;
   nftName?: string;
-  counterpartyWallet?: string;
+  fromAddress?: string;
 }
 
 interface TransactionHistoryProps {
@@ -26,7 +26,7 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ userId }) => {
 
   // state phân trang
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 6;
+  const itemsPerPage = 5;
 
   useEffect(() => {
     if (!userId) {
@@ -36,7 +36,7 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ userId }) => {
 
     const fetchTransactions = async () => {
       try {
-        const res = await api.get<TransactionLogDTO[]>(`/api/transaction-logs/user/${userId}`);
+        const res = await api.get<TransactionLogDTO[]>(`/api/transaction-logs/user/${userId}/details`);
         setTransactions(res.data);
       } catch (err) {
         toast.error("Không tải được lịch sử giao dịch");
@@ -69,10 +69,10 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ userId }) => {
           <table className="w-full">
             <thead className="bg-gradient-to-r from-purple-900/50 to-pink-900/50 border-b border-gray-700">
               <tr>
-                <th className="px-8 py-5 text-left text-gray-200 font-semibold">Ngày</th>
-                <th className="px-8 py-5 text-left text-gray-200 font-semibold">Loại</th>
-                <th className="px-8 py-5 text-left text-gray-200 font-semibold">NFT</th>
-                <th className="px-8 py-5 text-left text-gray-200 font-semibold">Giá trị</th>
+                <th className="px-8 py-5 text-left text-gray-200 font-semibold">Date</th>
+                <th className="px-8 py-5 text-left text-gray-200 font-semibold">Type</th>
+                <th className="px-8 py-5 text-left text-gray-200 font-semibold">Name</th>
+                <th className="px-8 py-5 text-left text-gray-200 font-semibold">Price</th>
               </tr>
             </thead>
             <tbody>
@@ -102,12 +102,12 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ userId }) => {
                             : "bg-green-600/30 text-green-400 border border-green-500/50"
                             }`}
                         >
-                          {tx.type === "sell" ? "BÁN" : "MUA"}
+                          {tx.type === "sell" ? "SELL" : "BUY"}
                         </span>
                       </td>
                       <td className="px-8 py-6 text-gray-300">{tx.nftName || "N/A"}</td>
                       <td className="px-8 py-6 text-gray-300">
-                        {tx.amount} {tx.currency}
+                        {tx.price} {tx.currency}
                       </td>
                     </tr>
                   );
@@ -175,36 +175,36 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ userId }) => {
 
             <div className="space-y-4 text-base">
               <div className="flex justify-between items-center p-3 bg-gray-800 rounded-xl">
-                <span className="text-gray-400">Loại giao dịch</span>
+                <span className="text-gray-400">Transaction type</span>
                 <span
                   className={`px-4 py-2 rounded-full font-bold text-lg ${selectedTx.type === "sell"
                     ? "bg-red-600/30 text-red-400"
                     : "bg-green-600/30 text-green-400"
                     }`}
                 >
-                  {selectedTx.type === "sell" ? "BÁN" : "MUA"}
+                  {selectedTx.type === "sell" ? "SELL" : "BUY"}
                 </span>
               </div>
 
               <div className="flex justify-between p-3 bg-gray-800 rounded-xl">
-                <span className="text-gray-400">NFT</span>
+                <span className="text-gray-400">Name</span>
                 <span className="font-bold text-yellow-400">
                   {selectedTx.nftName || "Không rõ tên NFT"}
                 </span>
               </div>
 
               <div className="flex justify-between p-3 bg-gray-800 rounded-xl">
-                <span className="text-gray-400">Giá trị</span>
+                <span className="text-gray-400">Price</span>
                 <span className="font-bold text-xl text-yellow-400">
-                  {selectedTx.amount} {selectedTx.currency}
+                  {selectedTx.price} {selectedTx.currency}
                 </span>
               </div>
 
               <div className="flex justify-between p-3 bg-gray-800 rounded-xl">
-                <span className="text-gray-400">Đối tác</span>
+                <span className="text-gray-400">Wallet Address</span>
                 <span className="font-mono text-xs text-cyan-400">
-                  {selectedTx.counterpartyWallet
-                    ? `${selectedTx.counterpartyWallet.slice(0, 10)}...${selectedTx.counterpartyWallet.slice(-8)}`
+                  {selectedTx.fromAddress
+                    ? `${selectedTx.fromAddress.slice(0, 10)}...${selectedTx.fromAddress.slice(-8)}`
                     : "N/A"}
                 </span>
               </div>
