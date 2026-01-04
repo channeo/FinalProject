@@ -21,7 +21,7 @@ export const useWallet = () => {
 export const AutoConnectProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [account, setAccount] = useState<string | null>(null);
   const [connecting, setConnecting] = useState(false);
-  const [check,setCheck] = useState(false);
+  const [check, setCheck] = useState(false);
 
   const connect = async () => {
     if (!window.ethereum) {
@@ -96,17 +96,24 @@ export const AutoConnectProvider: React.FC<{ children: React.ReactNode }> = ({ c
       console.error("❌ Lỗi cập nhật ví:", errorMessage);
 
       // Nếu ví đã được dùng → disconnect và báo lỗi cho user
-      
+
       if (errorMessage.includes("đã được đăng ký")) {
         Swal.fire({
           icon: 'warning',
           title: 'Ví đã được đăng ký',
           text: `⚠️ Ví này đã được đăng ký bởi người dùng khác!\n\n${errorMessage}\n\nNhấn OK để reload trang và thử lại.`,
           confirmButtonText: 'OK',
-          allowOutsideClick: false, 
+          allowOutsideClick: false,
+          didOpen: () => {
+            const btn = Swal.getConfirmButton() as HTMLButtonElement;
+            btn.style.backgroundColor = "#6C63FF";
+            btn.style.color = "#fff";
+            btn.style.border = "none";
+            btn.style.boxShadow = "none";
+          },
         }).then((result) => {
           if (result.isConfirmed) {
-            setAccount(null); 
+            setAccount(null);
             window.location.reload();
           }
         });

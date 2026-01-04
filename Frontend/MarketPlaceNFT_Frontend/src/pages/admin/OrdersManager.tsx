@@ -79,6 +79,20 @@ const OrdersManager: React.FC = () => {
     const [txLoading, setTxLoading] = useState(false);
     const [tabValue, setTabValue] = useState(0);
 
+    //state phân trang
+    const [currentPage, setCurrentPage] = useState(1);
+    const itemsPerPage = 10;
+
+    // Phân trang
+    const totalPages = Math.ceil(orders.length / itemsPerPage);
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    const currentOrders = orders.slice(startIndex, startIndex + itemsPerPage);
+
+    // Reset về trang 1 khi filter thay đổi hoặc fetch mới
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [filters]); // Khi bất kỳ filter nào thay đổi → reset trang
+
     const fetchOrders = async () => {
         setLoading(true);
         try {
@@ -236,8 +250,8 @@ const OrdersManager: React.FC = () => {
                         label="Giá đến"
                         type="number"
                         size="small"
-                        value={filters.minPrice}
-                        onChange={(e) => setFilters({ ...filters, minPrice: e.target.value })}
+                        value={filters.maxPrice}
+                        onChange={(e) => setFilters({ ...filters, maxPrice: e.target.value })}
                         sx={{
                             '& .MuiOutlinedInput-root': {
                                 bgcolor: '#334155',
@@ -336,47 +350,99 @@ const OrdersManager: React.FC = () => {
                                     </TableCell>
                                 </TableRow>
                             ) : (
-                                orders.map((order) => (
-                                    <TableRow
-                                        key={order.id}
-                                        sx={{
-                                            bgcolor: '#1e293b',
-                                            '&:hover': { bgcolor: '#334155' },
-                                            transition: 'all 0.2s',
-                                        }}
-                                    >
-                                        <TableCell sx={{ color: '#e2e8f0', fontWeight: 'bold' }}>#{order.id}</TableCell>
-                                        <TableCell>
-                                            <Typography fontFamily="monospace" fontSize="0.9rem" color="#94a3b8">
-                                                {order.buyerWallet.slice(0, 10)}...{order.buyerWallet.slice(-8)}
-                                            </Typography>
-                                        </TableCell>
-                                        <TableCell sx={{ color: '#e2e8f0' }}>{order.listingId}</TableCell>
-                                        <TableCell sx={{ color: '#10b981', fontWeight: 'bold' }}>
-                                            {order.price.toFixed(6)} ETH
-                                        </TableCell>
-                                        <TableCell>{getStatusChip(order.status)}</TableCell>
-                                        <TableCell sx={{ color: '#94a3b8' }}>
-                                            {format(new Date(order.createdAt), 'dd/MM/yyyy HH:mm')}
-                                        </TableCell>
-                                        <TableCell sx={{ color: '#94a3b8' }}>
-                                            {order.completedAt ? format(new Date(order.completedAt), 'dd/MM/yyyy HH:mm') : '—'}
-                                        </TableCell>
-                                        <TableCell>
-                                            <Stack direction="row" spacing={1}>
-                                                <IconButton size="small" sx={{ color: '#3b82f6' }} onClick={() => handleOpenDetail(order)}>
-                                                    <VisibilityIcon fontSize="small" />
-                                                </IconButton>
-                                                {/* <IconButton size="small" sx={{ color: '#f59e0b' }}>
-                                                    <EditIcon fontSize="small" />
-                                                </IconButton> */}
-                                                <IconButton size="small" sx={{ color: '#ef4444' }} onClick={() => handleDelete(order.id)}>
-                                                    <DeleteIcon fontSize="small" />
-                                                </IconButton>
-                                            </Stack>
-                                        </TableCell>
-                                    </TableRow>
-                                ))
+                                <>
+                                    {/* Dòng dữ liệu thực tế */}
+                                    {Array.from({ length: itemsPerPage }, (_, index) => {
+                                        const order = currentOrders[index];
+
+                                        if (order) {
+                                            return (
+                                                <TableRow
+                                                    key={order.id}
+                                                    sx={{
+                                                        bgcolor: '#1e293b',
+                                                        '&:hover': { bgcolor: '#334155' },
+                                                        transition: 'all 0.2s',
+                                                    }}
+                                                >
+                                                    <TableCell sx={{ color: '#e2e8f0', fontWeight: 'bold' }}>#{order.id}</TableCell>
+                                                    <TableCell>
+                                                        <Typography fontFamily="monospace" fontSize="0.9rem" color="#94a3b8">
+                                                            {order.buyerWallet.slice(0, 10)}...{order.buyerWallet.slice(-8)}
+                                                        </Typography>
+                                                    </TableCell>
+                                                    <TableCell sx={{ color: '#e2e8f0' }}>{order.listingId}</TableCell>
+                                                    <TableCell sx={{ color: '#10b981', fontWeight: 'bold' }}>
+                                                        {order.price.toFixed(6)} ETH
+                                                    </TableCell>
+                                                    <TableCell>{getStatusChip(order.status)}</TableCell>
+                                                    <TableCell sx={{ color: '#94a3b8' }}>
+                                                        {format(new Date(order.createdAt), 'dd/MM/yyyy HH:mm')}
+                                                    </TableCell>
+                                                    <TableCell sx={{ color: '#94a3b8' }}>
+                                                        {order.completedAt ? format(new Date(order.completedAt), 'dd/MM/yyyy HH:mm') : '—'}
+                                                    </TableCell>
+                                                    <TableCell>
+                                                        <Stack direction="row" spacing={1}>
+                                                            <IconButton size="small" sx={{ color: '#3b82f6' }} onClick={() => handleOpenDetail(order)}>
+                                                                <VisibilityIcon fontSize="small" />
+                                                            </IconButton>
+                                                            <IconButton size="small" sx={{ color: '#ef4444' }} onClick={() => handleDelete(order.id)}>
+                                                                <DeleteIcon fontSize="small" />
+                                                            </IconButton>
+                                                        </Stack>
+                                                    </TableCell>
+                                                </TableRow>
+                                            );
+                                        }
+
+                                        // Dòng trống để giữ layout cố định 10 dòng
+                                        return (
+                                            <TableRow key={`empty-${index}`} sx={{ height: 73 }}>
+                                                <TableCell colSpan={8} sx={{ py: 0 }} />
+                                            </TableRow>
+                                        );
+                                    })}
+
+                                    {/* Phân trang - chỉ hiện khi có > 1 trang */}
+                                    {totalPages > 1 && (
+                                        <TableRow>
+                                            <TableCell colSpan={8} sx={{ py: 2, bgcolor: '#1e293b', borderTop: '1px solid #334155' }}>
+                                                <Stack direction="row" justifyContent="center" alignItems="center" spacing={4}>
+                                                    <Button
+                                                        onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
+                                                        disabled={currentPage === 1}
+                                                        variant="outlined"
+                                                        sx={{
+                                                            color: currentPage === 1 ? '#64748b' : '#3b82f6',
+                                                            borderColor: currentPage === 1 ? '#334155' : '#3b82f6',
+                                                            '&:hover': { borderColor: '#2563eb', bgcolor: '#2563eb20' },
+                                                        }}
+                                                    >
+                                                        Previous
+                                                    </Button>
+
+                                                    <Typography sx={{ color: '#e2e8f0', fontWeight: 'bold' }}>
+                                                        Trang <span style={{ color: '#3b82f6' }}>{currentPage}</span> / {totalPages}
+                                                    </Typography>
+
+                                                    <Button
+                                                        onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
+                                                        disabled={currentPage === totalPages}
+                                                        variant="outlined"
+                                                        sx={{
+                                                            color: currentPage === totalPages ? '#64748b' : '#3b82f6',
+                                                            borderColor: currentPage === totalPages ? '#334155' : '#3b82f6',
+                                                            '&:hover': { borderColor: '#2563eb', bgcolor: '#2563eb20' },
+                                                        }}
+                                                    >
+                                                        Next
+                                                    </Button>
+                                                </Stack>
+                                            </TableCell>
+                                        </TableRow>
+                                    )}
+                                </>
                             )}
                         </TableBody>
                     </Table>

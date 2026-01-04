@@ -6,7 +6,7 @@ import toast from "react-hot-toast";
 
 interface TransactionLogDTO {
   id: number;
-  type: "buy" | "sell";
+  transactionType: "buy" | "sell";
   price: number;
   currency: string;
   txHash: string;
@@ -97,12 +97,12 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ userId }) => {
                       </td>
                       <td className="px-8 py-6">
                         <span
-                          className={`px-5 py-2 rounded-full font-bold text-sm shadow-lg ${tx.type === "sell"
+                          className={`px-5 py-2 rounded-full font-bold text-sm shadow-lg ${tx.transactionType === "sell"
                             ? "bg-red-600/30 text-red-400 border border-red-500/50"
                             : "bg-green-600/30 text-green-400 border border-green-500/50"
                             }`}
                         >
-                          {tx.type === "sell" ? "SELL" : "BUY"}
+                          {tx.transactionType === "sell" ? "SELL" : "BUY"}
                         </span>
                       </td>
                       <td className="px-8 py-6 text-gray-300">{tx.nftName || "N/A"}</td>
@@ -113,7 +113,7 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ userId }) => {
                   );
                 }
 
-                // Dòng trống nếu chưa đủ 6
+                // Dòng trống nếu chưa đủ 
                 return (
                   <tr key={`empty-${index}`}>
                     <td className="px-8 py-6">&nbsp;</td>
@@ -177,12 +177,12 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ userId }) => {
               <div className="flex justify-between items-center p-3 bg-gray-800 rounded-xl">
                 <span className="text-gray-400">Transaction type</span>
                 <span
-                  className={`px-4 py-2 rounded-full font-bold text-lg ${selectedTx.type === "sell"
+                  className={`px-4 py-2 rounded-full font-bold text-lg ${selectedTx.transactionType === "sell"
                     ? "bg-red-600/30 text-red-400"
                     : "bg-green-600/30 text-green-400"
                     }`}
                 >
-                  {selectedTx.type === "sell" ? "SELL" : "BUY"}
+                  {selectedTx.transactionType === "sell" ? "SELL" : "BUY"}
                 </span>
               </div>
 

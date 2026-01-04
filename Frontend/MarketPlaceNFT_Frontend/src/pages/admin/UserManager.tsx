@@ -48,6 +48,10 @@ export default function UserManagementDashboard() {
     const [saving, setSaving] = useState(false);
     const [deleting, setDeleting] = useState(false);
 
+    //state phân trang
+    const [currentPage, setCurrentPage] = useState(1);
+    const itemsPerPage = 6;
+
     const [createForm, setCreateForm] = useState({
         username: '',
         email: '',
@@ -207,6 +211,16 @@ export default function UserManagementDashboard() {
         item.email.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
+    // Phân trang cho dữ liệu đã lọc
+    const totalPages = Math.ceil(filteredData.length / itemsPerPage);
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    const currentPageData = filteredData.slice(startIndex, startIndex + itemsPerPage);
+
+    // Reset trang 1 khi thay đổi tab hoặc tìm kiếm
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [activeTab, searchTerm]);
+
     const isAdminUser = (user: UserType) => user.roles.some(r => r.name === 'ROLE_ADMIN');
 
     return (
@@ -281,50 +295,109 @@ export default function UserManagementDashboard() {
                                             </tr>
                                         </thead>
                                         <tbody className="divide-y divide-gray-800">
-                                            {filteredData.map((item) => (
-                                                <tr
-                                                    key={item.id}
-                                                    onClick={() => openModal(item)}
-                                                    className="hover:bg-purple-900/20 cursor-pointer transition-all duration-200 group"
-                                                >
-                                                    <td className="px-6 py-5 text-sm text-gray-300 font-mono">#{item.id}</td>
-                                                    <td className="px-6 py-5">
-                                                        <div className="flex items-center gap-3">
-                                                            <div className={`h-9 w-9 rounded-full flex items-center justify-center ${isAdminUser(item)
-                                                                ? 'bg-gradient-to-br from-red-600 to-purple-600'
-                                                                : 'bg-gradient-to-br from-purple-600 to-pink-600'
-                                                                }`}>
-                                                                {isAdminUser(item) ? <Shield size={18} className="text-white" /> : <User size={18} className="text-white" />}
-                                                            </div>
-                                                            <div>
-                                                                <span className="font-medium text-white group-hover:text-purple-300">
-                                                                    {item.username}
-                                                                </span>
-                                                                {isAdminUser(item) && <span className="text-xs text-red-400 ml-2">(Admin)</span>}
-                                                            </div>
-                                                        </div>
-                                                    </td>
-                                                    <td className="px-6 py-5 text-sm text-gray-400">{item.email}</td>
-                                                    <td className="px-6 py-5 text-sm text-gray-400 max-w-md truncate">
-                                                        {item.bio || <span className="italic text-gray-600">Chưa có bio</span>}
-                                                    </td>
-                                                    <td className="px-6 py-5 text-sm text-gray-400">{formatDate(item.createdAt)}</td>
-                                                    <td className="px-6 py-5 text-right">
-                                                        <button
-                                                            onClick={(e) => { e.stopPropagation(); handleDelete(item.id); }}
-                                                            className="text-red-400 hover:text-red-300 p-2 rounded-lg hover:bg-red-900/30 transition"
-                                                        >
-                                                            <Trash2 size={18} />
-                                                        </button>
+                                            {loading ? (
+                                                <tr>
+                                                    <td colSpan={6} className="text-center py-20">
+                                                        <Loader2 className="animate-spin mx-auto mb-4" size={48} />
+                                                        <p className="text-gray-400">Đang tải dữ liệu...</p>
                                                     </td>
                                                 </tr>
-                                            ))}
-                                            {filteredData.length === 0 && (
+                                            ) : filteredData.length === 0 ? (
                                                 <tr>
                                                     <td colSpan={6} className="text-center py-16 text-gray-500">
-                                                        {searchTerm ? "Không tìm thấy kết quả" : "Chưa có dữ liệu"}
+                                                        {searchTerm ? "Không tìm thấy kết quả phù hợp" : "Chưa có dữ liệu người dùng"}
                                                     </td>
                                                 </tr>
+                                            ) : (
+                                                <>
+                                                    {/* Dòng dữ liệu thực tế - luôn đủ 10 dòng */}
+                                                    {Array.from({ length: itemsPerPage }, (_, index) => {
+                                                        const item = currentPageData[index];
+
+                                                        if (item) {
+                                                            return (
+                                                                <tr
+                                                                    key={item.id}
+                                                                    onClick={() => openModal(item)}
+                                                                    className="hover:bg-purple-900/20 cursor-pointer transition-all duration-200 group"
+                                                                >
+                                                                    <td className="px-6 py-5 text-sm text-gray-300 font-mono">#{item.id}</td>
+                                                                    <td className="px-6 py-5">
+                                                                        <div className="flex items-center gap-3">
+                                                                            <div className={`h-9 w-9 rounded-full flex items-center justify-center ${isAdminUser(item)
+                                                                                ? 'bg-gradient-to-br from-red-600 to-purple-600'
+                                                                                : 'bg-gradient-to-br from-purple-600 to-pink-600'
+                                                                                }`}>
+                                                                                {isAdminUser(item) ? <Shield size={18} className="text-white" /> : <User size={18} className="text-white" />}
+                                                                            </div>
+                                                                            <div>
+                                                                                <span className="font-medium text-white group-hover:text-purple-300">
+                                                                                    {item.username}
+                                                                                </span>
+                                                                                {isAdminUser(item) && <span className="text-xs text-red-400 ml-2">(Admin)</span>}
+                                                                            </div>
+                                                                        </div>
+                                                                    </td>
+                                                                    <td className="px-6 py-5 text-sm text-gray-400">{item.email}</td>
+                                                                    <td className="px-6 py-5 text-sm text-gray-400 max-w-md truncate">
+                                                                        {item.bio || <span className="italic text-gray-600">Chưa có bio</span>}
+                                                                    </td>
+                                                                    <td className="px-6 py-5 text-sm text-gray-400">{formatDate(item.createdAt)}</td>
+                                                                    <td className="px-6 py-5 text-right">
+                                                                        <button
+                                                                            onClick={(e) => { e.stopPropagation(); handleDelete(item.id); }}
+                                                                            className="text-red-400 hover:text-red-300 p-2 rounded-lg hover:bg-red-900/30 transition"
+                                                                        >
+                                                                            <Trash2 size={18} />
+                                                                        </button>
+                                                                    </td>
+                                                                </tr>
+                                                            );
+                                                        }
+
+                                                        // Dòng trống để giữ layout cố định
+                                                        return (
+                                                            <tr key={`empty-${index}`} className="h-20">
+                                                                <td colSpan={6} className="px-6 py-5"></td>
+                                                            </tr>
+                                                        );
+                                                    })}
+
+                                                    {/* Phân trang - chỉ hiện khi có nhiều hơn 1 trang */}
+                                                    {totalPages > 1 && (
+                                                        <tr>
+                                                            <td colSpan={6} className="py-4 bg-gray-900/90 border-t border-gray-800">
+                                                                <div className="flex justify-center items-center gap-6">
+                                                                    <button
+                                                                        onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
+                                                                        disabled={currentPage === 1}
+                                                                        className={`px-6 py-2 rounded-lg font-semibold transition ${currentPage === 1
+                                                                            ? 'bg-gray-800 text-gray-500 cursor-not-allowed'
+                                                                            : 'bg-purple-600 text-white hover:bg-purple-700'
+                                                                            }`}
+                                                                    >
+                                                                        Previous
+                                                                    </button>
+
+                                                                    <span className="text-gray-300 font-medium">
+                                                                        Trang <span className="text-purple-400 font-bold">{currentPage}</span> / {totalPages}
+                                                                    </span>
+
+                                                                    <button
+                                                                        onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
+                                                                        disabled={currentPage === totalPages}
+                                                                        className={`px-6 py-2 rounded-lg font-semibold transition ${currentPage === totalPages
+                                                                            ? 'bg-gray-800 text-gray-500 cursor-not-allowed'
+                                                                            : 'bg-purple-600 text-white hover:bg-purple-700'
+                                                                            }`}
+                                                                    >
+                                                                        Next
+                                                                    </button>
+                                                                </div>
+                                                            </td>
+                                                        </tr>
+                                                    )}
+                                                </>
                                             )}
                                         </tbody>
                                     </table>

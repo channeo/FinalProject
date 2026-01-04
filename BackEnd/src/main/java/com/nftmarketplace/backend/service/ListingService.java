@@ -35,7 +35,7 @@ public class ListingService {
     private final ListingMapper listingMapper;
     private final OrderRepository orderRepository;
     private final ListingQueryRepositoryImpl listingQueryRepository;
-    private final TransactionLogRepository transactionLogRepository;    
+    private final TransactionLogRepository transactionLogRepository;
 
     // CREATE
     @Transactional
@@ -110,10 +110,10 @@ public class ListingService {
     }
 
     public List<ListingDTO> filter(String nftName,
-                                   String sellerWallet,
-                                   String status,
-                                   Double minPrice,
-                                   Double maxPrice) {
+            String sellerWallet,
+            String status,
+            Double minPrice,
+            Double maxPrice) {
         return listingQueryRepository.filter(nftName, sellerWallet, status, minPrice, maxPrice)
                 .stream()
                 .map(listingMapper::toDto)
@@ -163,7 +163,7 @@ public class ListingService {
 
         listing.setStatus(Listing.Status.sold);
         listing.setSoldAt(LocalDateTime.now());
-        //listing.setTxHash(txHash);
+        // listing.setTxHash(txHash);
 
         Nft nft = listing.getNft();
         nft.setOwner(buyer);
@@ -178,21 +178,23 @@ public class ListingService {
         return listingRepository.findByNftTokenIdAndStatus(tokenId, Listing.Status.active).isPresent();
     }
 
-
     // THÊM: Lấy listing theo tokenId (nếu cần)
     public Optional<ListingDTO> getByTokenId(Long tokenId) {
         return listingRepository.findByNftTokenId(tokenId)
                 .map(listingMapper::toDto);
     }
-   @Transactional
+
+    @Transactional
     public void cancelListingByTokenId(Long tokenId) {
         int updated = listingRepository.cancelByNftTokenId(tokenId);
         if (updated == 0) {
-            System.out.println("No active listing found for tokenId " + tokenId + " → already cancelled or never existed");
+            System.out.println(
+                    "No active listing found for tokenId " + tokenId + " → already cancelled or never existed");
         }
     }
-    public ListingDTO createListingFromBlockchain(Long tokenId, String sellerWallet, 
-                                                Double price, Long expireTimeSeconds, String txHash) {
+
+    public ListingDTO createListingFromBlockchain(Long tokenId, String sellerWallet,
+            Double price, Long expireTimeSeconds, String txHash) {
         // Kiểm tra đã có listing active chưa
         if (isListingActive(tokenId)) {
             throw new RuntimeException("NFT #" + tokenId + " đã được đăng bán rồi!");
@@ -211,12 +213,11 @@ public class ListingService {
         listing.setCurrency("ETH"); // hoặc lấy từ config
         listing.setStatus(Listing.Status.active);
         listing.setListedAt(LocalDateTime.now());
-        
+
         // expireTime là timestamp giây → chuyển sang LocalDateTime
         listing.setExpireTime(LocalDateTime.ofInstant(
-            java.time.Instant.ofEpochSecond(expireTimeSeconds),
-            java.time.ZoneOffset.UTC
-        ));
+                java.time.Instant.ofEpochSecond(expireTimeSeconds),
+                java.time.ZoneOffset.UTC));
 
         if (txHash != null && !txHash.isBlank()) {
             listing.setTxHash(txHash);
@@ -225,64 +226,68 @@ public class ListingService {
         Listing saved = listingRepository.save(listing);
         return listingMapper.toDto(saved);
     }
+
     public List<ListingDTO> getActiveListingsWithDetails() {
         return listingRepository.findByStatus(Listing.Status.active)
-            .stream()
-            .map(listingMapper::toDto) 
-            .collect(Collectors.toList());
+                .stream()
+                .map(listingMapper::toDto)
+                .collect(Collectors.toList());
     }
+
     // THÊM VÀO ListingService.java (cuối class)
-@Transactional
-public void completePurchases(Long listingId, String buyerWallet, String txHash) {
-    Listing listing = listingRepository.findById(listingId)
-        .orElseThrow(() -> new RuntimeException("Listing not found"));
+    @Transactional
+    public void completePurchases(Long listingId, String buyerWallet, String txHash) {
+        Listing listing = listingRepository.findById(listingId)
+                .orElseThrow(() -> new RuntimeException("Listing not found"));
 
-    if (listing.getStatus() != Listing.Status.active) {
-        throw new RuntimeException("Listing không còn active");
+        if (listing.getStatus() != Listing.Status.active) {
+            throw new RuntimeException("Listing không còn active");
+        }
+
+        User buyer = userRepository.findByWalletAddress(buyerWallet.toLowerCase())
+                .orElseGet(() -> {
+                    User newBuyer = new User();
+                    newBuyer.setWalletAddress(buyerWallet.toLowerCase());
+                    newBuyer.setUsername(
+                            buyerWallet.substring(0, 6) + "..." + buyerWallet.substring(buyerWallet.length() - 4));
+                    newBuyer.setCreatedAt(LocalDateTime.now());
+                    return userRepository.save(newBuyer);
+                });
+        listing.setStatus(Listing.Status.sold);
+        listing.setSoldAt(LocalDateTime.now());
+        listingRepository.save(listing);
+        Nft nft = listing.getNft();
+        nft.setOwner(buyer);
+        nft.setIsForSale(false);
+        nftRepository.save(nft);
+        Order order = new Order();
+        order.setListing(listing);
+        order.setBuyer(buyer);
+        order.setPrice(listing.getPrice());
+        order.setTxHash(txHash);
+        order.setStatus(Order.Status.completed);
+        order.setCreatedAt(LocalDateTime.now());
+        order.setCompletedAt(LocalDateTime.now());
+        orderRepository.save(order);
+        TransactionLog txLog = new TransactionLog();
+        txLog.setUser(buyer);
+        txLog.setTxHash(txHash);
+        txLog.setType(TransactionLog.TxType.buy);
+        txLog.setAmount(listing.getPrice());
+        txLog.setTokenAddress(listing.getNft().getContractAddress());
+        txLog.setRelatedId(listingId);
+        txLog.setStatus(TransactionLog.TxStatus.success);
+        txLog.setCreatedAt(LocalDateTime.now());
+        transactionLogRepository.save(txLog);
+        TransactionLog txLog2 = new TransactionLog();
+        txLog2.setUser(listing.getSeller());
+        txLog2.setTxHash(txHash);
+        txLog2.setType(TransactionLog.TxType.sell);
+        txLog2.setAmount(listing.getPrice());
+        txLog2.setTokenAddress(listing.getNft().getContractAddress());
+        txLog2.setRelatedId(listingId);
+        txLog2.setStatus(TransactionLog.TxStatus.success);
+        txLog.setCreatedAt(LocalDateTime.now());
+        transactionLogRepository.save(txLog2);
     }
-
-    User buyer = userRepository.findByWalletAddress(buyerWallet.toLowerCase())
-        .orElseGet(() -> {
-            User newBuyer = new User();
-            newBuyer.setWalletAddress(buyerWallet.toLowerCase());
-            newBuyer.setUsername(buyerWallet.substring(0, 6) + "..." + buyerWallet.substring(buyerWallet.length() - 4));
-            newBuyer.setCreatedAt(LocalDateTime.now());
-            return userRepository.save(newBuyer);
-        });
-    listing.setStatus(Listing.Status.sold);
-    listing.setSoldAt(LocalDateTime.now());
-    listingRepository.save(listing);
-    Nft nft = listing.getNft();
-    nft.setOwner(buyer);
-    nft.setIsForSale(false);
-    nftRepository.save(nft);
-    Order order = new Order();
-    order.setListing(listing);
-    order.setBuyer(buyer);
-    order.setPrice(listing.getPrice());
-    order.setTxHash(txHash);
-    order.setStatus(Order.Status.completed);
-    order.setCompletedAt(LocalDateTime.now());
-    orderRepository.save(order);
-    TransactionLog txLog = new TransactionLog();
-    txLog.setUser(buyer);
-    txLog.setTxHash(txHash);
-    txLog.setType(TransactionLog.TxType.buy);
-    txLog.setAmount(listing.getPrice());
-    txLog.setTokenAddress(listing.getNft().getContractAddress());
-    txLog.setRelatedId(listingId);
-    txLog.setStatus(TransactionLog.TxStatus.success);
-    txLog.setCreatedAt(LocalDateTime.now());
-    transactionLogRepository.save(txLog); 
-    TransactionLog txLog2 = new TransactionLog();
-    txLog2.setUser(listing.getSeller());
-    txLog2.setTxHash(txHash);
-    txLog2.setType(TransactionLog.TxType.sell);
-    txLog2.setAmount(listing.getPrice());
-    txLog2.setTokenAddress(listing.getNft().getContractAddress());
-    txLog2.setRelatedId(listingId);
-    txLog2.setStatus(TransactionLog.TxStatus.success);
-    txLog.setCreatedAt(LocalDateTime.now());
-    transactionLogRepository.save(txLog2);
-}
 }

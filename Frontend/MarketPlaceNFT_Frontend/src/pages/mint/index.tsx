@@ -167,13 +167,13 @@ const CreateNFTPage: React.FC = () => {
 
     const clearPreview = () => {
         if (filePreview && filePreview.startsWith('blob:')) {
-            URL.revokeObjectURL(filePreview); 
+            URL.revokeObjectURL(filePreview);
         }
         setFilePreview(null);
         setSelectedFile(null);
         setMediaType('unknown');
         setMediaName("");
-        setIsUrlInputDisabled(false); 
+        setIsUrlInputDisabled(false);
     };
 
     const handleSubmit = async (e: FormEvent) => {
@@ -356,7 +356,7 @@ const CreateNFTPage: React.FC = () => {
 
                                         <div className="text-sm text-white/70 space-y-2">
                                             <div className="flex justify-between"><span>Price</span><span>{price || "-"} ETH</span></div>
-                                            <div className="flex justify-between"><span>Rarible fee</span><span>1.75%</span></div>
+                                            <div className="flex justify-between"><span>Solana fee</span><span>1.75%</span></div>
                                             <div className="flex justify-between font-medium"><span>You will receive</span><span>{price ? (Number(price) * 0.9825).toFixed(4) : "-"} ETH</span></div>
                                         </div>
                                     </div>

@@ -115,8 +115,7 @@ const NFTDetail: React.FC = () => {
             // Optional: Reload trang hoặc navigate về list
             navigate("/product");
         } catch (err) {
-            console.error("Mua thất bại:", err);
-            alert("Mua thất bại!");
+            alert("Mua thất bại! Vui lòng kiểm tra giá tiền hoặc tài khoản ví đang sử dụng");
         } finally {
             setLoadingBuy(false);
         }
@@ -220,7 +219,7 @@ const NFTDetail: React.FC = () => {
                             {product.price && (
                                 <div className="mt-4 flex items-baseline gap-3">
                                     <span className="text-2xl font-bold text-yellow-300">{product.price}</span>
-                                    <span className="text-sm text-white/60">≈ ${(parseFloat(product.price.toString()) * 2000).toFixed(2)} USD</span>
+                                    <span className="text-sm text-white/60">≈ ${(parseFloat(product.price.toString()) * 3000).toFixed(2)} USD</span>
                                 </div>
                             )}
                         </div>
